@@ -2490,6 +2490,17 @@ function chipsFor(d,hd,field,coll){
   }).join('');
 }
 function rnHint(hd){return hd.fileTitle?'Word still says “'+esc(hd.fileTitle)+'”. Use “Write anchors and dates to Word” on the file to rename it there too.':''}
+function entityNotesHtml(type,id,notes){
+  notes=notes||[];
+  var h='<div class="chapsec"><h3>Notes</h3>';
+  NOTE_KINDS.forEach(function(kind){
+    var items=notes.filter(function(x){return (x.kind||'Revision')===kind});
+    h+='<div class="nkind">'+kind+(items.length?' <span class="cnt">'+items.length+'</span>':'')+'</div>';
+    h+=items.map(function(x){var st=x.state||'open';return '<div class="note '+st+'"><button class="ns" data-act="entity-note-cycle" data-owner="'+type+'" data-id="'+id+'" data-nid="'+x.id+'" aria-label="'+NOTE_LABEL[st]+'. Change status" title="'+NOTE_LABEL[st]+'">'+ic(st==='done'?'boxcheck':st==='doing'?'boxdash':'box',20)+'</button><div><input class="nin" data-entitynote="'+type+':'+id+':'+x.id+':text" value="'+esc(x.text||'')+'" aria-label="Note"></div><button class="nx" data-act="entity-note-del" data-owner="'+type+'" data-id="'+id+'" data-nid="'+x.id+'" aria-label="Delete note">'+ic('x',14)+'</button></div>'}).join('');
+    h+='<div class="addrow"><input class="in" id="entityNote-'+type+'-'+id+'-'+kind+'" data-enter="entity-note-add" data-owner="'+type+'" data-id="'+id+'" data-kind="'+kind+'" placeholder="Add a '+kind.toLowerCase()+' note" aria-label="New '+kind.toLowerCase()+' note"><button class="btn" data-act="entity-note-add" data-owner="'+type+'" data-id="'+id+'" data-kind="'+kind+'">Add</button></div>';
+  });
+  return h+'</div>';
+}
 function chapterRow(d,hd,oc){
   var pv=nameOf('characters',hd.pov), n=(hd.characterIds||[]).length, k=d.id+':'+hd.id+':';
   var cw=chapWords(d,hd), ak=nameOf('arcs',chapArc(d,hd));
@@ -2506,6 +2517,7 @@ function chapterRow(d,hd,oc){
     '<div><label class="lab" for="cha-'+hd.id+'">Arc</label><select class="in" id="cha-'+hd.id+'" data-chap="'+k+'arcId">'+optList('arcs',hd.arcId,'Same as the file','order')+'</select></div>'+
     '<div><label class="lab" for="chv-'+hd.id+'">Version</label><select class="in" id="chv-'+hd.id+'" data-chap="'+k+'variant"><option value="">Same as the file</option>'+selOpts(VARIANTS.concat([['trashed','Trashed (leave out of reading and timeline)']]),hd.variant||'')+'</select></div>'+
     '<div class="span2"><label class="lab" for="chs-'+hd.id+'">What happens</label><textarea class="in" id="chs-'+hd.id+'" data-chap="'+k+'summary" placeholder="A line or two in your own words">'+esc(hd.summary||'')+'</textarea></div></div>'+
+    entityNotesHtml('chapter',d.id+'|'+hd.id,hd.notes||[])+
     '<div class="chapsec pv">'+pvBlock(d.id+'|'+hd.id)+'</div>'+
     '<div class="chapsec"><span class="lab">Tags</span><div class="chips">'+(hd.tags||[]).map(function(t){return '<span class="chip mut">#'+esc(t)+'<button class="x" data-act="ctag-del" data-id="'+d.id+'" data-hid="'+hd.id+'" data-v="'+esc(t)+'" aria-label="Remove tag '+esc(t)+'">'+ic('x',12)+'</button></span>'}).join('')+'</div><div class="addrow"><input class="in" id="ct-'+hd.id+'" data-enter="ctag-add" data-id="'+d.id+'" data-hid="'+hd.id+'" placeholder="Add tags, separated by commas" aria-label="New tags for this chapter"><button class="btn" data-act="ctag-add" data-id="'+d.id+'" data-hid="'+hd.id+'">Add</button></div></div>'+
     '<div class="chapsec"><span class="lab">Characters</span><div class="chips">'+chipsFor(d,hd,'characterIds','characters')+add('characterIds','characters','character')+'</div></div>'+
@@ -2714,7 +2726,7 @@ function arcCard(a){
   if(aw)h+='<p class="hint">About '+fmtN(aw)+' words in this arc, counted by chapter.</p>';
   if(mine.length)h+='<div class="sbar" role="img" aria-label="Progress by status">'+STATUSES.filter(function(s){return cnt[s]}).map(function(s){return '<i style="flex:'+cnt[s]+';--st:var(--st-'+s.toLowerCase()+')"></i>'}).join('')+'</div><div class="legend">'+STATUSES.filter(function(s){return cnt[s]}).map(function(s){return '<span><i style="--st:var(--st-'+s.toLowerCase()+')"></i>'+cnt[s]+' '+s+'</span>'}).join('')+'</div>';
   h+='<div class="fgrid"><div class="span2"><label class="lab" for="asu-'+a.id+'">Summary</label><textarea class="in" id="asu-'+a.id+'" rows="3" data-bind="arcs:'+a.id+':summary" placeholder="What this arc is about, in a few lines">'+esc(a.summary||'')+'</textarea></div></div>';
-  h+='<div class="fgrid"><div class="span2"><label class="lab" for="an-'+a.id+'">Notes</label><textarea class="in" id="an-'+a.id+'" data-bind="arcs:'+a.id+':notes">'+esc(a.notes||'')+'</textarea></div></div>';
+  h+=entityNotesHtml('arcs',a.id,a.notes||[]);
   var bare=mine.filter(function(d){return !chapters(d).length});
   var byDoc={};achs.forEach(function(x){(byDoc[x.d.id]=byDoc[x.d.id]||{d:x.d,l:[]}).l.push(x.h)});
   var ords=Object.keys(byDoc).map(function(k){return byDoc[k]});
@@ -4410,6 +4422,28 @@ unlink:function(el){
   save('documents',d);render();
 },
 'note-del':function(el){var d=byId('documents',el.dataset.id);d.notes=(d.notes||[]).filter(function(x){return x.id!==el.dataset.nid});save('documents',d);render()},
+'entity-note-add':function(el){
+  var owner=el.dataset.owner,id=el.dataset.id,kind=el.dataset.kind,inp=$('#entityNote-'+owner+'-'+id+'-'+kind),t=(inp&&inp.value||'').trim();if(!t)return;
+  var obj,arr;
+  if(owner==='chapter'){var p=id.split('|');obj=byId('documents',p[0]);var hd=obj&&(obj.headings||[]).find(function(x){return x.id===p[1]});if(!hd)return;arr=hd.notes||(hd.notes=[])}
+  else{obj=byId('arcs',id);if(!obj)return;arr=obj.notes||(obj.notes=[])}
+  arr.push({id:uid(),kind:kind,text:t,state:'open'});save(owner==='chapter'?'documents':'arcs',obj);render();
+},
+'entity-note-cycle':function(el){
+  var owner=el.dataset.owner,obj,arr;
+  if(owner==='chapter'){var p=el.dataset.id.split('|');obj=byId('documents',p[0]);var hd=obj&&(obj.headings||[]).find(function(x){return x.id===p[1]});arr=hd&&hd.notes}
+  else{obj=byId('arcs',el.dataset.id);arr=obj&&obj.notes}
+  var n=(arr||[]).find(function(x){return x.id===el.dataset.nid});if(!n||!obj)return;n.state=NOTE_STATES[(NOTE_STATES.indexOf(n.state||'open')+1)%3];save(owner==='chapter'?'documents':'arcs',obj);render();
+},
+'entity-note-del':function(el){
+  var owner=el.dataset.owner,obj,arr;
+  if(owner==='chapter'){var p=el.dataset.id.split('|');obj=byId('documents',p[0]);var hd=obj&&(obj.headings||[]).find(function(x){return x.id===p[1]});arr=hd&&hd.notes}
+  else{obj=byId('arcs',el.dataset.id);arr=obj&&obj.notes}
+  if(!obj||!arr)return;
+  if(owner==='chapter'){hd.notes=arr.filter(function(x){return x.id!==el.dataset.nid})}
+  else obj.notes=arr.filter(function(x){return x.id!==el.dataset.nid});
+  save(owner==='chapter'?'documents':'arcs',obj);render();
+},
 refresh:function(el){S.refreshId=el.dataset.id;$('#fileRefresh').click()},
 'copy-link':function(el){
   var d=byId('documents',el.dataset.id), u=(d.file&&d.file.url)||'';
@@ -4608,6 +4642,12 @@ function setPath(o,path,val){
 document.addEventListener('input',function(e){
   var t=e.target, d=t.dataset||{};
   if(d.arcpage){var ap=d.arcpage.split(':'),aa=byId('arcs',ap[0]),pp=aa&&aa.pages&&aa.pages[+ap[1]];if(pp){pp[ap[2]]=t.value;save('arcs',aa);return}}
+  if(d.entitynote){
+    var ep=d.entitynote.split(':'),owner=ep[0],obj,arr;
+    if(owner==='chapter'){var cp0=ep[1].split('|');obj=byId('documents',cp0[0]);var hd0=obj&&(obj.headings||[]).find(function(x){return x.id===cp0[1]});arr=hd0&&hd0.notes}
+    else{obj=byId('arcs',ep[1]);arr=obj&&obj.notes}
+    var en=(arr||[]).find(function(x){return x.id===ep[2]});if(!en||!obj)return;en[ep[3]]=t.value;save(owner==='chapter'?'documents':'arcs',obj);return;
+  }
   if(d.note){
     var np=d.note.split(':'), nd=byId('documents',np[0]);if(!nd)return;
     var nn=(nd.notes||[]).find(function(x){return x.id===np[1]});if(!nn)return;
