@@ -803,15 +803,15 @@ function mdModal(){
     '<div role="radiogroup"><label class="chk"><input type="radio" name="mdLay" value="chap"'+(m.lay!=='file'?' checked':'')+'><span><b>One file per chapter</b><small>Best for history. Each chapter gets its own page on GitHub.</small></span></label>'+
     '<label class="chk"><input type="radio" name="mdLay" value="file"'+(m.lay==='file'?' checked':'')+'><span><b>One file per Word file</b><small>Chapters from the same Word file stay together in one Markdown file.</small></span></label></div>'+
     '<label class="chk" style="margin-top:8px"><input type="checkbox" id="mdDate"'+(m.date?' checked':'')+'><span>Write the story date under each chapter title</span></label>'+
-    '<div class="actions"><button class="btn" data-act="gh-open">GitHub settings</button><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="md-go">Export</button></div>';
+    '<label class="lab" for="mdFileName">Filename prefix</label><input class="in" id="mdFileName" value="'+esc(m.filename||'')+'" placeholder="Use generated names">'+(m.lay==='chap'?'<p class="hint">Added before each chapter’s number and title. Leave blank to use the usual names.</p>':'<p class="hint">Used before each Word file’s name. Leave blank to use the usual names.</p>')+'<div class="actions"><button class="btn" data-act="gh-open">GitHub settings</button><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="md-go">Export</button></div>';
 }
 async function mdRun(){
   var m=S.modal,lay=(document.querySelector('input[name="mdLay"]:checked')||{}).value||'chap',wd=!!(document.getElementById('mdDate')||{}).checked;
-  var p=proj(),g=p&&p.gh;if(!g||!ghTok()){ghOpenSetup(function(){S.modal={type:'mdexp',lay:lay,date:wd};renderModal()});return}
+  var filename=(document.getElementById('mdFileName')||{}).value||m.filename||'';var p=proj(),g=p&&p.gh;if(!g||!ghTok()){ghOpenSetup(function(){S.modal={type:'mdexp',lay:lay,date:wd,filename:filename};renderModal()});return}
   var sel=ixSelected();if(!sel.length){closeModal();return}
-  return mdSave(sel,lay,wd);
+  return mdSave(sel,lay,wd,filename);
 }
-async function mdSave(sel,lay,wd){
+async function mdSave(sel,lay,wd,filename){
   var p=proj(),g=p&&p.gh;
   var docs=[],seen={},resolved={};sel.forEach(function(x){if(!seen[x.d.id]){seen[x.d.id]=1;docs.push(x.d)}});
   docs.forEach(function(d){sel.filter(function(x){return x.d.id===d.id}).forEach(function(x){resolved[x.h&&x.h.id]=x.h?(!xReady(d)?arcSourceChapter(d,x.h):null):null})});
@@ -835,11 +835,11 @@ async function mdSave(sel,lay,wd){
       if(!lines[0].startsWith('#')){var tt=(x.h&&x.h.title)||x.d.title;lines.unshift('# '+tt);if(wd&&x.k!=null)lines.splice(1,0,'*'+keyLong(x.k)+'*')}
       return lines.join('\n\n')+'\n';
     }
-    var folder=(g.folder||'manuscript').replace(/^\/+|\/+$/g,''),files=[],used={},skipped=0;
+    var folder=(g.folder||'manuscript').replace(/^\/+|\/+$/g,''),files=[],used={},skipped=0,prefix=mdSlug(filename,0);
     if(lay==='chap'){
       sel.forEach(function(x,j){
         var c=chapMd(x);if(!c){skipped++;return}
-        var pos=rdPosOf(x.d,x.h),nm=String(pos||(j+1)).padStart(3,'0')+'-'+mdSlug(x.h?x.h.title:x.d.title,j+1),n=nm,k=2;
+        var pos=rdPosOf(x.d,x.h),nm=String(pos||(j+1)).padStart(3,'0')+'-'+(prefix?prefix+'-':'')+mdSlug(x.h?x.h.title:x.d.title,j+1),n=nm,k=2;
         while(used[n])n=nm+'-'+(k++);used[n]=1;
         files.push({path:folder+'/'+n+'.md',content:c});
       });
@@ -847,7 +847,7 @@ async function mdSave(sel,lay,wd){
       docs.forEach(function(d,j){
         var parts=[];sel.filter(function(x){return x.d.id===d.id}).forEach(function(x){var c=chapMd(x);if(c)parts.push(c);else skipped++});
         if(!parts.length)return;
-        var nm=mdSlug(d.title,j+1),n=nm,k=2;while(used[n])n=nm+'-'+(k++);used[n]=1;
+        var nm=(prefix?prefix+'-':'')+mdSlug(d.title,j+1),n=nm,k=2;while(used[n])n=nm+'-'+(k++);used[n]=1;
         files.push({path:folder+'/'+n+'.md',content:parts.join('\n')});
       });
     }
@@ -2762,6 +2762,7 @@ function renderModal(){
   else if(m.type==='kit')inner=kitModal();
   else if(m.type==='ghsetup')inner=ghModal();
   else if(m.type==='mdexp')inner=mdModal();
+  else if(m.type==='arcmd')inner=arcMarkdownModal();
   else if(m.type==='mddone')inner=mdDone();
   else if(m.type==='ghadd')inner=ghAddModal();
   else if(m.type==='rdorder')inner=rdOrderHtml(rdItems(),-1,true);
@@ -4508,7 +4509,8 @@ path:function(){S.modal={type:'path',aux:false};renderModal()},
 
 'arc-export':function(el){arcExportRun(el.dataset.id)},
  'arc-export-go':function(){var m=S.modal,id=m.arcId;arcExportRunNow(id)},
- 'arc-export-md':function(el){arcExportMarkdownRun(el.dataset.id)},
+ 'arc-export-md':function(el){var a=byId('arcs',el.dataset.id);if(!a)return;S.modal={type:'arcmd',arcId:a.id,filename:cleanName(a.name||'Arc')};renderModal()},
+ 'arc-md-go':function(){var m=S.modal,id=m.arcId,name=(document.getElementById('arcMdName')||{}).value||m.filename;arcExportMarkdownRun(id,name)},
 'arc-page-add':function(el){var a=byId('arcs',el.dataset.id);if(!a)return;var pages=a.pages||(a.pages=[]);pages.push({id:uid(),kind:el.dataset.kind,title:el.dataset.kind==='title'?(a.name||'Arc'):'',text:''});save('arcs',a);render();},
 'arc-image-open':function(el){arcImagesOpen(el.dataset.id,+el.dataset.i)},
 'arc-image-use':function(el){var m=S.modal,x=m&&m.items&&m.items[+el.dataset.i],a=m&&byId('arcs',m.arcId),pg=a&&a.pages&&a.pages[m.pageIndex];if(!x||!pg)return;pg.image={id:x.id,name:x.name};save('arcs',a);closeModal();render();},
@@ -4984,7 +4986,8 @@ function arcSourceChapter(d,h){
   });
   return found;
 }
-async function arcExportMarkdownRun(id){
+function arcMarkdownModal(){var m=S.modal;return '<h2>Export arc as Markdown</h2><p class="hint">Choose the Markdown filename in the <b>arcs</b> folder. The .md extension is added automatically.</p><label class="lab" for="arcMdName">Filename</label><input class="in" id="arcMdName" value="'+esc(m.filename||'')+'" placeholder="'+esc(cleanName((byId('arcs',m.arcId)||{}).name||'Arc'))+'"><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="arc-md-go">Export</button></div>';}
+async function arcExportMarkdownRun(id,chosenName){
   var a=byId('arcs',id),pr=proj(),g=pr&&pr.gh;
   if(!a)return;
   if(!g||!g.repo||!ghTok()){toast('Connect this story to GitHub first.');ghOpenSetup();return}
@@ -5014,7 +5017,7 @@ async function arcExportMarkdownRun(id){
         seg.forEach(function(p){var lv=Math.max(0,Math.min(6,p.lv||0));lines.push(lv?'#'.repeat(lv+1)+' '+p.text:p.text,'')});
       }
     }
-    var slug=cleanName(a.name||'Arc').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'arc';
+    var slug=cleanName(chosenName||a.name||'Arc').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'arc';
     var path='arcs/'+slug+'.md',content=lines.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n';
     await ghCommit([{path:path,content:content}],'Export arc: '+(a.name||'Arc'));
     closeModal();toast('Arc Markdown saved to GitHub: '+path+'.');
