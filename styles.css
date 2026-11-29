@@ -656,25 +656,25 @@
 /* --- Caligari: German Expressionist cinema --- */
 /* --- Caligari: German Expressionist silent cinema --- */
 [data-theme="caligari"] {
---bg:#0D0D0F;--surface:#17171A;--surface-2:#222226;--line:#3F3D42;--line-strong:#8A857C;
---fg:#EDE9E0;--fg-2:#B8B3A8;--fg-3:#7A756C;--accent:#C2412B;--accent-fg:#F5F0E6;--accent-soft:rgba(194,65,43,.18);--accent-hover:#D9543C;
+--bg:#E8E6E1;--surface:#F8F7F3;--surface-2:#DAD8D2;--line:#B8B5AE;--line-strong:#5A5752;
+--fg:#171719;--fg-2:#454348;--fg-3:#77736D;--accent:#A83224;--accent-fg:#FFFFFF;--accent-soft:rgba(168,50,36,.13);--accent-hover:#C14431;
 --gold:#D4B96A;--info:#7E93A8;--info-soft:rgba(126,147,168,.15);--info-hover:rgba(126,147,168,.28);
 --danger:#D14A3A;--danger-soft:rgba(209,74,58,.16);--danger-hover:rgba(209,74,58,.30);--warning:#D4B96A;--warning-soft:rgba(212,185,106,.16);--warning-hover:rgba(212,185,106,.30);
 --ok:#8C9E7E;--bad:#D14A3A;--st-idea:#7A756C;--st-outlined:#7E93A8;--st-draft:#D4B96A;--st-revised:#C2412B;--st-final:#8C9E7E;
 --scrim:rgba(0,0,0,.88);--overlay:rgba(0,0,0,.88);--overlay-light:rgba(0,0,0,.65);--v-au:#7E93A8;--v-alt:#C2412B;
 --r-a:#C2412B;--r-b:#7E93A8;--r-c:#8C9E7E;--r-d:#D4B96A;--r-e:#7A756C;--r-f:#D14A3A;
-color-scheme:dark;--radius:1px;--shadow:5px 5px 0 rgba(0,0,0,.7),0 0 0 1px rgba(237,233,224,.06);--shadow-sm:3px 3px 0 rgba(0,0,0,.7);
---scrollbar-track:var(--bg);--scrollbar-thumb:var(--line-strong);--chip-bg-subtle:rgba(237,233,224,.06);
+color-scheme:light;--radius:1px;--shadow:5px 5px 0 rgba(0,0,0,.22),0 0 0 1px rgba(0,0,0,.08);--shadow-sm:3px 3px 0 rgba(0,0,0,.7);
+--scrollbar-track:var(--bg);--scrollbar-thumb:var(--line-strong);--chip-bg-subtle:rgba(0,0,0,.045);
 --f-display:'Oswald','Arial Narrow',sans-serif;--f-body:'Courier New',Courier,monospace;--f-mono:'Courier New',Courier,monospace;
 }
 [data-theme="caligari"] body {
-background:linear-gradient(118deg,transparent 0 18%,rgba(237,233,224,.04) 18.1% 18.5%,transparent 18.6% 100%),linear-gradient(62deg,transparent 0 68%,rgba(194,65,43,.08) 68.1% 68.6%,transparent 68.7% 100%),linear-gradient(151deg,transparent 0 40%,rgba(126,147,168,.06) 40.1% 40.5%,transparent 40.6% 100%),repeating-linear-gradient(133deg,transparent 0 64px,rgba(237,233,224,.02) 65px 67px,transparent 68px 130px),linear-gradient(180deg,#131316,#08080A);
+background:linear-gradient(118deg,transparent 0 18%,rgba(255,255,255,.30) 18.1% 18.5%,transparent 18.6% 100%),linear-gradient(62deg,transparent 0 68%,rgba(168,50,36,.07) 68.1% 68.6%,transparent 68.7% 100%),linear-gradient(151deg,transparent 0 40%,rgba(80,85,92,.07) 40.1% 40.5%,transparent 40.6% 100%),repeating-linear-gradient(133deg,transparent 0 64px,rgba(0,0,0,.045) 65px 67px,transparent 68px 130px),linear-gradient(180deg,#F7F6F2,#D8D6D0);
 background-attachment:fixed;
 }
-[data-theme="caligari"] h1,[data-theme="caligari"] h2,[data-theme="caligari"] h3{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.06em;color:var(--fg);text-shadow:3px 3px 0 var(--accent),6px 6px 0 rgba(0,0,0,.8);transform:skewX(-4deg)}
+[data-theme="caligari"] h1,[data-theme="caligari"] h2,[data-theme="caligari"] h3{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.06em;color:var(--fg);text-shadow:2px 2px 0 rgba(168,50,36,.35),4px 4px 0 rgba(0,0,0,.12);transform:skewX(-4deg)}
 [data-theme="caligari"] h1{font-size:34px}
 [data-theme="caligari"] h2{font-size:24px;color:var(--accent)}
-[data-theme="caligari"] h3{font-size:13px;color:var(--info);text-shadow:2px 2px 0 rgba(0,0,0,.8)}
+[data-theme="caligari"] h3{font-size:13px;color:var(--info);text-shadow:1px 1px 0 rgba(0,0,0,.12)}
 [data-theme="caligari"] .list,[data-theme="caligari"] .detail,[data-theme="caligari"] .sheet{border-radius:1px;background:var(--surface);border:2px solid var(--line-strong);box-shadow:6px 6px 0 rgba(0,0,0,.65),inset 0 0 0 1px var(--line);transform:skewX(-1deg)}
 [data-theme="caligari"] .row{border-bottom:1px solid var(--line);border-left:3px solid transparent;font-family:var(--f-body);transform:skewX(-.5deg)}
 [data-theme="caligari"] .row:hover{background:var(--surface-2);border-left-color:var(--accent)}
@@ -683,12 +683,12 @@ background-attachment:fixed;
 [data-theme="caligari"] .btn:hover{background:var(--surface-2);transform:skewX(-3deg) translate(-2px,-2px);box-shadow:5px 5px 0 rgba(0,0,0,.7)}
 [data-theme="caligari"] .btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 [data-theme="caligari"] .btn.primary:hover{background:var(--accent-hover)}
-[data-theme="caligari"] .in{border-radius:0;background:#0A0A0C;border:2px solid var(--line-strong);color:var(--fg);font-family:var(--f-mono);box-shadow:inset 2px 2px 0 rgba(0,0,0,.6)}
+[data-theme="caligari"] .in{border-radius:0;background:#FFFFFF;border:2px solid var(--line-strong);color:var(--fg);font-family:var(--f-mono);box-shadow:inset 2px 2px 0 rgba(0,0,0,.08)}
 [data-theme="caligari"] .in:focus{outline:none;border-color:var(--accent);box-shadow:inset 2px 2px 0 rgba(0,0,0,.6),0 0 0 2px var(--accent-soft)}
 [data-theme="caligari"] .chip{border-radius:0;background:var(--surface-2);border:1px solid var(--line-strong);color:var(--fg-2);font-family:var(--f-mono);text-transform:uppercase;transform:skewX(-2deg)}
 [data-theme="caligari"] .nav{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.06em}
 [data-theme="caligari"] .nav[aria-current="page"]{background:var(--accent);color:var(--accent-fg);border-left:6px solid var(--gold)}
-[data-theme="caligari"] .sbar{background:#08080A;border:1px solid var(--line);height:8px}
+[data-theme="caligari"] .sbar{background:#F8F7F3;border:1px solid var(--line);height:8px}
 [data-theme="caligari"] .sbar i{background:var(--accent);background-image:repeating-linear-gradient(90deg,transparent,transparent 2px,rgba(0,0,0,.7) 2px,rgba(0,0,0,.7) 4px)}
 [data-theme="caligari"] .lab,[data-theme="caligari"] .sec h3,[data-theme="caligari"] .meta dt{color:var(--info);font-family:var(--f-mono);border-bottom:1px solid var(--line);padding-bottom:2px}
 [data-theme="caligari"] .calday.hasch{background:var(--accent-soft);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:bold}
