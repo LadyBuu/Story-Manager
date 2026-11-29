@@ -4542,9 +4542,9 @@ routes:function(){S.modal={type:'routes',edit:null};renderModal()},
 path:function(){S.modal={type:'path',aux:false};renderModal()},
 
 'arc-export':function(el){arcExportRun(el.dataset.id)},
- 'arc-export-go':function(){var m=S.modal,id=m.arcId;arcExportRunNow(id)},
+ 'arc-export-go':function(){var m=S.modal,id=m.arcId;m.order=(document.getElementById('arcExpOrder')||{}).value||'doc';arcExportRunNow(id)},
  'arc-export-md':function(el){var a=byId('arcs',el.dataset.id);if(!a)return;S.modal={type:'arcmd',arcId:a.id,filename:cleanName(a.name||'Arc')};renderModal()},
- 'arc-md-go':function(){var m=S.modal,id=m.arcId,name=(document.getElementById('arcMdName')||{}).value||m.filename;arcExportMarkdownRun(id,name)},
+ 'arc-md-go':function(){var m=S.modal,id=m.arcId,name=(document.getElementById('arcMdName')||{}).value||m.filename;m.order=(document.getElementById('arcMdOrder')||{}).value||'doc';arcExportMarkdownRun(id,name,m.order)},
 'arc-page-add':function(el){var a=byId('arcs',el.dataset.id);if(!a)return;var pages=a.pages||(a.pages=[]);pages.push({id:uid(),kind:el.dataset.kind,title:el.dataset.kind==='title'?(a.name||'Arc'):'',text:''});save('arcs',a);render();},
 'arc-image-open':function(el){arcImagesOpen(el.dataset.id,+el.dataset.i)},
 'arc-image-use':function(el){var m=S.modal,x=m&&m.items&&m.items[+el.dataset.i],a=m&&byId('arcs',m.arcId),pg=a&&a.pages&&a.pages[m.pageIndex];if(!x||!pg)return;pg.image={id:x.id,name:x.name};save('arcs',a);closeModal();render();},
@@ -5026,12 +5026,14 @@ function arcSourceChapter(d,h){
   });
   return found;
 }
-function arcMarkdownModal(){var m=S.modal;return '<h2>Export arc as Markdown</h2><p class="hint">Choose the Markdown filename in the <b>arcs</b> folder. The .md extension is added automatically.</p><label class="lab" for="arcMdName">Filename</label><input class="in" id="arcMdName" value="'+esc(m.filename||'')+'" placeholder="'+esc(cleanName((byId('arcs',m.arcId)||{}).name||'Arc'))+'"><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="arc-md-go">Export</button></div>';}
-async function arcExportMarkdownRun(id,chosenName){
+function arcExportOrder(all,mode){if(mode!=='date')return all;var units=[],pending=[];all.forEach(function(x){if(x.arcPage){pending.push(x);return}var key=autoKey(x.h&&x.h.storyDate||x.d.storyDate);units.push({pages:pending.splice(0),item:x,key:key,seq:units.length})});if(pending.length)units.push({pages:pending,item:null,key:null,seq:units.length});units.sort(function(a,b){if(!a.item)return 1;if(!b.item)return -1;if(a.key==null&&b.key!=null)return 1;if(a.key!=null&&b.key==null)return -1;if(a.key!=null&&b.key!=null&&a.key!==b.key)return a.key-b.key;return a.seq-b.seq});var out=[];units.forEach(function(u){out.push.apply(out,u.pages);if(u.item)out.push(u.item)});return out}
+function arcMarkdownModal(){var m=S.modal;return '<h2>Export arc as Markdown</h2><p class="hint">Choose the Markdown filename in the <b>arcs</b> folder. The .md extension is added automatically.</p><label class="lab" for="arcMdName">Filename</label><input class="in" id="arcMdName" value="'+esc(m.filename||'')+'" placeholder="'+esc(cleanName((byId('arcs',m.arcId)||{}).name||'Arc'))+'"><label class="lab" for="arcMdOrder" style="margin-top:12px">Chapter order</label><select class="in" id="arcMdOrder"><option value="doc"'+(m.order!=='date'?' selected':'')+'>Document order</option><option value="date"'+(m.order==='date'?' selected':'')+'>Story date</option></select><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="arc-md-go">Export</button></div>';}
+async function arcExportMarkdownRun(id,chosenName,order){
   var a=byId('arcs',id),pr=proj(),g=pr&&pr.gh;
   if(!a)return;
   if(!g||!g.repo||!ghTok()){toast('Connect this story to GitHub first.');ghOpenSetup();return}
   var all=rdAttachPages((function(){var o=[];sortBy(P('documents').filter(function(d){return !isTrashed(d)}),'order').forEach(function(d){chapters(d).forEach(function(h){if(chapArc(d,h)===id)o.push({d:d,h:h})})});return o})()).filter(function(x){return x.arcPage?x.d.arcId===id:!!(x.h&&chapArc(x.d,x.h)===id)});
+  all=arcExportOrder(all,order);
   if(!all.length){toast('This arc has no chapters or pages to export.');return}
   var docs=[],seen={},sources={};all.forEach(function(x){if(!x.arcPage&&!seen[x.d.id]){seen[x.d.id]=1;docs.push(x.d);sources[x.d.id]=arcSourceChapter(x.d,x.h)}});
   var missing=docs.filter(function(d){return !xReady(d)&&!(sources[d.id]&&xReady(sources[d.id].d))});
@@ -5063,11 +5065,12 @@ async function arcExportMarkdownRun(id,chosenName){
     closeModal();toast('Arc Markdown saved to GitHub: '+path+'.');
   }catch(e){closeModal();toast('Markdown export failed: '+ghErr(e,g.repo))}
 }
-function arcExportRun(id){var a=byId('arcs',id);if(!a)return;S.modal={type:'arcexp',arcId:id,name:cleanName(a.name||'Arc'),mark:false};renderModal()}
-function arcExpModal(){var m=S.modal,a=byId('arcs',m.arcId),n=0;P('documents').forEach(function(d){chapters(d).forEach(function(h){if(chapArc(d,h)===m.arcId)n++})});return '<h2>Export whole arc to Word</h2><p class="hint">The arc will be saved as one Word file and added to Documents.</p><label class="lab" for="arcExpName">File name</label><input class="in" id="arcExpName" value="'+esc(m.name||'')+'"><label class="chk" style="margin-top:10px"><input type="checkbox" id="arcExpMark"'+(m.mark?' checked':'')+'><span><b>Mark chapters as extracted in the originals</b><small>The exported file takes over from the source chapters, so they won’t count twice. Arc pages are included but aren’t chapter records.</small></span></label><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="arc-export-go">Export</button></div>'}
+function arcExportRun(id){var a=byId('arcs',id);if(!a)return;S.modal={type:'arcexp',arcId:id,name:cleanName(a.name||'Arc'),mark:false,order:'doc'};renderModal()}
+function arcExpModal(){var m=S.modal,a=byId('arcs',m.arcId),n=0;P('documents').forEach(function(d){chapters(d).forEach(function(h){if(chapArc(d,h)===m.arcId)n++})});return '<h2>Export whole arc to Word</h2><p class="hint">The arc will be saved as one Word file and added to Documents.</p><label class="lab" for="arcExpName">File name</label><input class="in" id="arcExpName" value="'+esc(m.name||'')+'"><label class="lab" for="arcExpOrder" style="margin-top:12px">Chapter order</label><select class="in" id="arcExpOrder"><option value="doc"'+(m.order!=='date'?' selected':'')+'>Document order</option><option value="date"'+(m.order==='date'?' selected':'')+'>Story date</option></select><label class="chk" style="margin-top:10px"><input type="checkbox" id="arcExpMark"'+(m.mark?' checked':'')+'><span><b>Mark chapters as extracted in the originals</b><small>The exported file takes over from the source chapters, so they won’t count twice. Arc pages are included but aren’t chapter records.</small></span></label><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="arc-export-go">Export</button></div>'}
 async function arcExportRunNow(id){
   var a=byId('arcs',id),modal=S.modal;if(!a)return;var name=cleanName((document.getElementById('arcExpName')||{}).value||modal.name||a.name||'Arc'),mark=!!((document.getElementById('arcExpMark')||{}).checked);
   var all=rdAttachPages((function(){var o=[];sortBy(P('documents').filter(function(d){return !isTrashed(d)}),'order').forEach(function(d){chapters(d).forEach(function(h){if(chapArc(d,h)===id)o.push({d:d,h:h})})});return o})()).filter(function(x){return x.arcPage?x.d.arcId===id:!!(x.h&&chapArc(x.d,x.h)===id)});
+  all=arcExportOrder(all,modal.order);
   if(!all.length){toast('This arc has no chapters or pages to export.');return}
   var docs=[],seen={};all.forEach(function(x){if(!x.arcPage&&!seen[x.d.id]){seen[x.d.id]=1;docs.push(x.d)}});
   var missing=docs.filter(function(d){return !xReady(d)});if(missing.length){toast('Connect the Word files first: '+missing.slice(0,3).map(function(d){return d.title}).join(', ')+(missing.length>3?'…':'')+'.');return}
