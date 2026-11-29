@@ -714,7 +714,7 @@ function ghErr(e,repo){
   if(s===403)return 'GitHub said no. The key may be missing the permission “Contents: Read and write”, or you are being slowed down. Check step 2, or wait a minute and try again.';
   if(s===404)return 'I cannot find “'+(repo||'that repository')+'” with this key. Check the name in step 1. Also check that in step 2 you picked this repository under “Repository access”.';
   if(s===409||s===422)return 'GitHub refused that change ('+(e.msg||s)+'). If the repository is brand new, open it on GitHub once and try again.';
-  return 'GitHub export failed'+(s?' (HTTP '+s+')':'')+(e&&e.msg?': '+e.msg:'')+'.';
+  var detail=(e&&e.msg)||(e&&e.message)||(e&&e.kind)||(e?String(e):'Unknown error');return 'GitHub export failed'+(s?' (HTTP '+s+')':'')+': '+detail+'.';
 }
 async function ghVerify(tok,repoIn){
   var u=await ghCall(tok,'GET','/user');
