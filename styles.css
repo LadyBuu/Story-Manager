@@ -607,27 +607,46 @@
 
 /* --- Gumball: glittery retro neon --- */
 [data-theme="gumball"] {
-    --bg:#FFF4FC; --surface:#FFFFFF; --surface-2:#F5E3F7;
-    --line:#D7B5E5; --line-strong:#A85AC7;
-    --fg:#321044; --fg-2:#6B3B7A; --fg-3:#9B75A8;
-    --accent:#E83BAA; --accent-fg:#FFFFFF; --accent-soft:rgba(232,59,170,.15);
-    --gold:#F4C84A;
-    --info:#4C9FE8; --info-soft:rgba(76,159,232,.16); --info-hover:rgba(76,159,232,.28);
-    --danger:#D82D61; --danger-soft:rgba(216,45,97,.14); --danger-hover:rgba(216,45,97,.25);
-    --warning:#D99B25; --warning-soft:rgba(217,155,37,.16); --warning-hover:rgba(217,155,37,.28);
-    --ok:#38A88A; --bad:#D82D61;
-    --st-idea:#9B75A8; --st-outlined:#4C9FE8; --st-draft:#E83BAA;
-    --st-revised:#D82D61; --st-final:#38A88A;
-    --scrim:rgba(50,16,68,.72); --overlay:rgba(50,16,68,.72); --overlay-light:rgba(50,16,68,.5);
-    --v-au:#4C9FE8; --v-alt:#E83BAA;
-    --r-a:#E83BAA; --r-b:#4C9FE8; --r-c:#38A88A; --r-d:#F4C84A; --r-e:#9B75A8; --r-f:#D82D61;
-    color-scheme:light; --radius:18px;
-    --shadow:0 0 0 1px rgba(232,59,170,.18),0 8px 26px rgba(168,90,199,.18);
+    --bg:#080311; --surface:#12071F; --surface-2:#1D0B2B;
+    --line:#482052; --line-strong:#8D367F;
+    --fg:#FFB8F2; --fg-2:#F07DDE; --fg-3:#B95BAF;
+    --accent:#FF5BD6; --accent-fg:#18051D; --accent-soft:rgba(255,91,214,.18);
+    --gold:#FFE58A;
+    --info:#8CCBFF; --info-soft:rgba(140,203,255,.16); --info-hover:rgba(140,203,255,.28);
+    --danger:#FF557A; --danger-soft:rgba(255,85,122,.15); --danger-hover:rgba(255,85,122,.27);
+    --warning:#FFD166; --warning-soft:rgba(255,209,102,.16); --warning-hover:rgba(255,209,102,.28);
+    --ok:#72F5C8; --bad:#FF557A;
+    --st-idea:#B95BAF; --st-outlined:#8CCBFF; --st-draft:#FF5BD6;
+    --st-revised:#FF557A; --st-final:#72F5C8;
+    --scrim:rgba(8,3,17,.82); --overlay:rgba(8,3,17,.82); --overlay-light:rgba(8,3,17,.58);
+    --v-au:#8CCBFF; --v-alt:#FF5BD6;
+    --r-a:#FF5BD6; --r-b:#8CCBFF; --r-c:#72F5C8; --r-d:#FFE58A; --r-e:#B95BAF; --r-f:#FF557A;
+    color-scheme:dark; --radius:18px;
+    --shadow:0 0 0 1px rgba(255,91,214,.18),0 8px 30px rgba(0,0,0,.45),0 0 24px rgba(255,91,214,.07);
     --scrollbar-track:var(--bg); --scrollbar-thumb:var(--line);
-    --chip-bg-subtle:rgba(232,59,170,.10);
+    --chip-bg-subtle:rgba(255,91,214,.12);
     --f-display:'Oswald','Instrument Sans',sans-serif;
     --f-body:'Comic Neue','Instrument Sans',sans-serif;
     --f-mono:'IBM Plex Mono',monospace;
+}
+[data-theme="gumball"] body {
+    background-color:#080311;
+    background-image:
+      radial-gradient(1.5px 1.5px at 7% 13%, #fff 50%, transparent 100%),
+      radial-gradient(2px 2px at 18% 72%, #FFE58A 50%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 31% 29%, #E8C8FF 50%, transparent 100%),
+      radial-gradient(2px 2px at 46% 84%, #FFB8F2 50%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 59% 16%, #fff 50%, transparent 100%),
+      radial-gradient(2px 2px at 72% 58%, #8CCBFF 50%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 88% 31%, #FFE58A 50%, transparent 100%),
+      radial-gradient(2px 2px at 96% 87%, #fff 50%, transparent 100%),
+      radial-gradient(1px 1px at 13% 46%, #FF5BD6 50%, transparent 100%),
+      radial-gradient(1px 1px at 39% 61%, #fff 50%, transparent 100%),
+      radial-gradient(1px 1px at 66% 39%, #E8C8FF 50%, transparent 100%),
+      radial-gradient(1px 1px at 81% 91%, #FFB8F2 50%, transparent 100%),
+      radial-gradient(ellipse at 50% 0%, rgba(107,25,121,.25), transparent 58%),
+      #080311;
+    background-size: 390px 310px, 530px 430px, 610px 490px, 470px 380px, 570px 460px, 430px 350px, 650px 520px, 510px 410px, 350px 280px, 590px 470px, 450px 360px, 620px 500px, 100% 100%, 100% 100%;
 }
 
 /* --- 22. Nautical Tile (Portuguese Azulejo) --- */
