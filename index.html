@@ -965,7 +965,7 @@ async function ghAddGo(){
   }catch(e){closeModal();toast(e&&e.kind?ghErr(e,g&&g.repo):'Could not read the files ('+((e&&e.message)||'error')+').')}
 }
 async function appendChapterNotes(out,d,h){var ns=(d.notes||[]).filter(function(n){return !h||!n.h||n.h===h.title});if(!ns.length)return;out.push({lv:1,text:'Notes'});ns.forEach(function(n){out.push({lv:0,text:'['+(n.kind||'Revision')+' · '+({open:'Open',doing:'In progress',done:'Done'}[n.state||'open']||'Open')+'] '+(n.text||'')})});}
-function ixRun(){
+async function ixRun(){
   var m=S.modal,nm=(document.getElementById('ixName')||{}).value||m.name,wd=!!(document.getElementById('ixDate')||{}).checked,pb=!!(document.getElementById('ixPb')||{}).checked,notesOn=!!(document.getElementById('ixNotes')||{}).checked,mark=!!(document.getElementById('ixMark')||{}).checked;
   var sel=ixSelected();if(!sel.length){closeModal();return}
   var docs=[],seen={};sel.forEach(function(x){if(!seen[x.d.id]){seen[x.d.id]=1;docs.push(x.d)}});
