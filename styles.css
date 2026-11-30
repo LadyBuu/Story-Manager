@@ -1924,3 +1924,21 @@ html[data-theme="ukiyo-e"] .row.sel { border-left:6px solid var(--ukiyo-seal); }
 
 /* Keep chapter date controls inside their own full-width field; portrait crop uses the same focal point in avatars. */
 .av img{object-fit:cover;}
+
+
+/* Mobile interaction groundwork: comfortable touch targets and contained detail scrolling. */
+@media (max-width: 959px) {
+  .app.has-sel .detail { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .app.has-sel .detail-in { min-height: 100%; padding-bottom: calc(20px + env(safe-area-inset-bottom,0px)); }
+  .detail .actions, .detail .openrow { flex-wrap: wrap; }
+  .detail .actions > .btn, .detail .openrow > .btn { flex: 1 1 140px; }
+  .detail .chap summary { min-height: 44px; }
+  .detail .icb, .detail .back, .detail .chip button, .detail .seg button { min-height: 40px; }
+}
+@media (max-width: 560px) {
+  .detail-in { padding-inline: 12px; }
+  .detail .fgrid { grid-template-columns: minmax(0,1fr); }
+  .detail .fgrid > .span2 { grid-column: 1 / -1; }
+  .detail .dbar { gap: 6px; flex-wrap: wrap; }
+  .detail .dbar .crumb { flex: 1 1 auto; }
+}
