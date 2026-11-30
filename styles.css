@@ -1639,8 +1639,8 @@ textarea.in{min-height:88px;resize:vertical;line-height:1.5}
   .back{display:inline-flex}
   .detail-in{padding-inline:16px}
 }
-.dpick{display:grid;grid-template-columns:76px minmax(0,1fr) 92px auto auto;gap:6px;align-items:center}
-@media(max-width:480px){.dpick{grid-template-columns:64px minmax(0,1fr) 78px}}
+.dpick{display:grid;grid-template-columns:minmax(56px,.7fr) minmax(90px,1.2fr) minmax(72px,.8fr) auto auto;gap:6px;align-items:center;min-width:0}.dpick>*{min-width:0}.dpick .btn{white-space:nowrap}
+@media(max-width:700px){.dpick{grid-template-columns:64px minmax(0,1fr) 78px auto auto}}@media(max-width:480px){.dpick{grid-template-columns:58px minmax(0,1fr) 68px}.dpick .btn{grid-row:2}.dpick .btn:nth-last-child(2){grid-column:2}.dpick .btn:last-child{grid-column:3}}
 .date-field-wrap{display:block;min-width:0;width:100%;max-width:100%;box-sizing:border-box}
 .date-field-wrap>.cal{display:block;position:relative;clear:both;width:min(360px,100%);min-width:0;max-width:100%;box-sizing:border-box}
 .cal{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2,transparent);width:100%;max-width:360px;box-sizing:border-box}
@@ -1921,3 +1921,6 @@ html[data-theme="ukiyo-e"] .row.sel { border-left:6px solid var(--ukiyo-seal); }
 .pcol.on{border-color:var(--fg);box-shadow:0 0 0 2px var(--bg,#fff)}
 .pcol.pclear{background:none;border:1px dashed var(--line);color:var(--fg-2);font-size:14px}
 .pcol.pclear.on{border-style:solid;border-color:var(--fg)}
+
+/* Keep chapter date controls inside their own full-width field; portrait crop uses the same focal point in avatars. */
+.av img{object-fit:cover;}
