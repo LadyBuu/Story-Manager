@@ -390,9 +390,11 @@ function calChapMap(){
     list.forEach(function(x){
       var k=autoKey(x.t);if(k==null)return;
       var y=Math.floor(k/10000);if(y<100)return;
-      ys[y]=1;
-      var mo=Math.floor(k/100)%100, da=k%100;if(!mo||!da)return;
-      (map[k]=map[k]||[]).push({d:d,h:x.h});
+      var endText=x.h&&x.h.storyEndDate||'', ek=endText?autoKey(endText):null, dur=parseInt(x.h&&x.h.storyDuration,10);
+      if(ek==null&&dur>0){var st={y:y,m:Math.floor(k/100)%100,d:k%100}, en=ymdShift(st,dur-1);if(en)ek=ymdKey(en)}
+      if(ek==null)ek=k;
+      if(ek<k)ek=k;
+      for(var day=k;day<=ek;){var yy=Math.floor(day/10000),mm=Math.floor(day/100)%100,dd=day%100;ys[yy]=1;if(mm&&dd)(map[day]=map[day]||[]).push({d:d,h:x.h});var nx=ymdShift({y:yy,m:mm,d:dd},1);if(!nx)break;day=ymdKey(nx);if(day<=0)break;}
     });
   });
   var a=Object.keys(ys).map(Number).sort(function(p,q){return p-q}), years=a;
@@ -2512,7 +2514,7 @@ function chapterRow(d,hd,oc){
   function add(field,coll,noun){return '<button class="btn sm" data-act="chap-pick" data-id="'+d.id+'" data-hid="'+hd.id+'" data-field="'+field+'" data-coll="'+coll+'" data-noun="'+noun+'">'+ic('plus',14)+'Add</button>'}
   var trashed=chapVariant(d,hd)==='trashed';
   return '<details class="chap'+(trashed?' trash':'')+'" style="margin-left:'+Math.min(Math.max(hd.level-1,0),4)*10+'px" data-hid="'+hd.id+'"'+(S.chapOpen&&S.chapOpen[hd.id]?' open':'')+'><summary><span class="hlab">'+esc(label(hd.level)||('H'+hd.level))+'</span><span class="t">'+esc(hd.title)+'</span>'+(trashed?'<span class="trash-pill">Trashed</span>':'')+(oc?'<span class="nb">'+oc+' open</span>':'')+(sum?'<small>'+esc(sum)+'</small>':'')+'</summary><div class="chapbody">'+
-    '<div class="fgrid"><div class="span2"><label class="lab" for="chn-'+hd.id+'">Name</label><input class="in" id="chn-'+hd.id+'" data-chap="'+k+'title" value="'+esc(hd.title)+'" maxlength="200"><small class="hint rnhint" style="display:block;margin-top:4px">'+rnHint(hd)+'</small></div><div class="span2"><label class="lab" for="chd-'+hd.id+'">Story date</label>'+(dateMode()==='auto'?dateField('c:'+d.id+':'+hd.id,hd.storyDate,'chd-'+hd.id)+'<small class="hint" id="dh-'+hd.id+'" style="display:block;margin-top:4px">'+esc(dateHint(hd.storyDate))+'</small>':'<input class="in" id="chd-'+hd.id+'" data-chap="'+k+'storyDate" value="'+esc(hd.storyDate||'')+'" placeholder="Any label, for example Year 3, spring" aria-describedby="dh-'+hd.id+'"><small class="hint" id="dh-'+hd.id+'" style="display:block;margin-top:4px">'+esc(dateHint(hd.storyDate))+'</small>')+'</div>'+
+    '<div class="fgrid"><div class="span2"><label class="lab" for="chn-'+hd.id+'">Name</label><input class="in" id="chn-'+hd.id+'" data-chap="'+k+'title" value="'+esc(hd.title)+'" maxlength="200"><small class="hint rnhint" style="display:block;margin-top:4px">'+rnHint(hd)+'</small></div><div><label class="lab" for="chd-'+hd.id+'">Story date</label><input class="in" id="chd-'+hd.id+'" data-chap="'+k+'storyDate" value="'+esc(hd.storyDate||'')+'" placeholder="12 August 1248"></div><div><label class="lab" for="che-'+hd.id+'">End date</label><input class="in" id="che-'+hd.id+'" data-chap="'+k+'storyEndDate" value="'+esc(hd.storyEndDate||'')+'" placeholder="Optional"></div><div><label class="lab" for="chdur-'+hd.id+'">Duration (days)</label><input class="in" id="chdur-'+hd.id+'" type="number" min="1" step="1" data-chap="'+k+'storyDuration" value="'+esc(hd.storyDuration||'')+'" placeholder="Optional"></div>
     (dateMode()==='manual'?'<div><label class="lab" for="chk-'+hd.id+'">Sort number</label><input class="in" id="chk-'+hd.id+'" type="number" inputmode="decimal" data-chap="'+k+'dateKey" value="'+esc(hd.dateKey==null?'':hd.dateKey)+'" placeholder="For example story day 340"></div>':'')+
     (unread?'<p class="hint span2" style="margin:0">That date is not one I can sort, so this chapter follows its file. Write it like 12 August 1248, or switch to sort numbers in Settings.</p>':'')+
     (hd.level===chapLvl(d)&&rdPosOf(d,hd)?'<div><label class="lab" for="chr-'+hd.id+'">Reading position</label><input class="in mono" id="chr-'+hd.id+'" type="number" min="1" max="'+RDM.n+'" value="'+rdPosOf(d,hd)+'" data-change="rd-pos" data-id="'+d.id+'" data-hid="'+hd.id+'"></div>':'')+
@@ -3702,7 +3704,7 @@ function hollowName(c){
   if(dp.first!==false&&c.firstName)parts.push(c.firstName);
   if(dp.middle&&c.middleName)parts.push(c.middleName);
   if(dp.last!==false&&c.lastName)parts.push(c.lastName);
-  if(dp.nickname&&c.nickname)parts.push('“'+c.nickname+'”');
+  if(dp.nickname&&c.nickname)parts.push(c.nickname);
   if(dp.alias&&c.alias)parts.push('('+c.alias+')');
   return parts.join(' ')||[c.firstName,c.lastName].filter(Boolean).join(' ')||c.nickname||c.alias||'';
 }
@@ -4671,8 +4673,11 @@ document.addEventListener('input',function(e){
       var dt0=t.closest('details.chap');if(dt0){var tt0=dt0.querySelector('summary .t');if(tt0)tt0.textContent=nv;var ph0=dt0.querySelector('.rnhint');if(ph0)ph0.innerHTML=rnHint(ch)}
       renderRows();return;
     }
-    ch[cp[2]]=t.value;save('documents',cd);
-    if(cp[2]==='storyDate'){var dh=document.getElementById('dh-'+cp[1]);if(dh)dh.textContent=dateHint(t.value)}
+    ch[cp[2]]=t.value;
+    if(cp[2]==='storyDate'){ch.storyEndDate='';ch.storyDuration=''}
+    if(cp[2]==='storyEndDate'&&t.value.trim()){var sk=autoKey(ch.storyDate),ek=autoKey(t.value);if(sk!=null&&ek!=null&&ek>=sk){var sp=dateParts(ch.storyDate),ep=dateParts(t.value);ch.storyDuration=spanDays(sp.y,sp.m,sp.d,ep.y,ep.m,ep.d)}}
+    if(cp[2]==='storyDuration'&&+t.value>0){var sk2=autoKey(ch.storyDate);if(sk2!=null){var st2={y:Math.floor(sk2/10000),m:Math.floor(sk2/100)%100,d:sk2%100},en2=ymdShift(st2,+t.value-1);if(en2)ch.storyEndDate=canonDate(en2.d+' '+mname(en2.y,ordId(en2.y,en2.m))+' '+en2.y)}}
+    save('documents',cd);
     if(t.tagName==='SELECT'){render();return}
     var sm=$('.summ');if(sm)sm.outerHTML=fileSummary(cd);
     renderRows();return;
