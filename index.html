@@ -5092,7 +5092,7 @@ async function arcExportRunNow(id){
         }else{if(p.title)out.push({lv:1,text:p.title});(p.text||'').split(/\\n+/).forEach(function(t){if(t.trim())out.push({lv:0,text:t})})}
       }else{
         var seg=x.h?rdSlice(x.d,x.h,cache[x.d.id]):cache[x.d.id];if(!seg)throw new Error('Could not find chapter '+x.h.title+' in '+x.d.title);
-        seg.forEach(function(p){out.push({lv:p.lv,text:p.text})});
+        seg.forEach(function(p){out.push({lv:p.lv,text:p.text})});if(notesOn)appendChapterNotes(out,x.d,x.h);
       }
     }
     var blob=new Blob([await buildDocx(out)],{type:DOCX_MIME}),saved=await EXT.save(name,blob,docs[0]),fname=saved.name||name,ts=new Date().toISOString(),nd=null,moved=0;
