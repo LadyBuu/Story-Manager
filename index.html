@@ -832,6 +832,7 @@ async function mdSave(sel,lay,wd,filename){
         if(q.lv>0){lines.push('#'.repeat(Math.max(1,Math.min(6,q.lv-base+1)))+' '+t);if(first&&wd&&x.k!=null){lines.push('*'+keyLong(x.k)+'*')}first=false}
         else{if(first&&x.h){}lines.push(t)}
       });
+      if(notesOn){var ns=(x.d.notes||[]).filter(function(n){return !x.h||!n.h||n.h===x.h.title});if(ns.length){lines.push('## Notes');ns.forEach(function(n){lines.push('- **'+mdEscape(n.kind||'Revision')+' · '+mdEscape(({open:'Open',doing:'In progress',done:'Done'}[n.state||'open']||'Open'))+'**: '+mdEscape(n.text||''))})}}
       if(!lines.length)return null;
       if(!lines[0].startsWith('#')){var tt=(x.h&&x.h.title)||x.d.title;lines.unshift('# '+tt);if(wd&&x.k!=null)lines.splice(1,0,'*'+keyLong(x.k)+'*')}
       return lines.join('\n\n')+'\n';
