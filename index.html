@@ -802,12 +802,13 @@ function mdModal(){
   return '<h2>Export as Markdown</h2><p class="hint" style="margin-top:0">'+sel.length+' chapter'+(sel.length===1?'':'s')+' from '+Object.keys(docs).length+' file'+(Object.keys(docs).length===1?'':'s')+', saved to your private repository <b>'+esc(g.repo||'')+'</b> in the folder <b>'+esc(g.folder||'manuscript')+'</b> as one single save (a “commit”). Your Word files are not touched.</p>'+
     '<div role="radiogroup"><label class="chk"><input type="radio" name="mdLay" value="chap"'+(m.lay!=='file'?' checked':'')+'><span><b>One file per chapter</b><small>Best for history. Each chapter gets its own page on GitHub.</small></span></label>'+
     '<label class="chk"><input type="radio" name="mdLay" value="file"'+(m.lay==='file'?' checked':'')+'><span><b>One file per Word file</b><small>Chapters from the same Word file stay together in one Markdown file.</small></span></label></div>'+
+    '<label class="chk"><input type="checkbox" id="mdNotes"'+(m.notes?' checked':'')+'><span>Include notes after each chapter</span></label>'+
     '<label class="chk" style="margin-top:8px"><input type="checkbox" id="mdDate"'+(m.date?' checked':'')+'><span>Write the story date under each chapter title</span></label>'+
     '<label class="lab" for="mdFileName">Filename prefix</label><input class="in" id="mdFileName" value="'+esc(m.filename||'')+'" placeholder="Use generated names">'+(m.lay==='chap'?'<p class="hint">Added before each chapter’s number and title. Leave blank to use the usual names.</p>':'<p class="hint">Used before each Word file’s name. Leave blank to use the usual names.</p>')+'<div class="actions"><button class="btn" data-act="gh-open">GitHub settings</button><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="md-go">Export</button></div>';
 }
 async function mdRun(){
-  var m=S.modal,lay=(document.querySelector('input[name="mdLay"]:checked')||{}).value||'chap',wd=!!(document.getElementById('mdDate')||{}).checked;
-  var filename=(document.getElementById('mdFileName')||{}).value||m.filename||'';var p=proj(),g=p&&p.gh;if(!g||!ghTok()){ghOpenSetup(function(){S.modal={type:'mdexp',lay:lay,date:wd,filename:filename};renderModal()});return}
+  var m=S.modal,lay=(document.querySelector('input[name="mdLay"]:checked')||{}).value||'chap',wd=!!(document.getElementById('mdDate')||{}).checked,notesOn=!!(document.getElementById('mdNotes')||{}).checked;
+  var filename=(document.getElementById('mdFileName')||{}).value||m.filename||'';var p=proj(),g=p&&p.gh;if(!g||!ghTok()){ghOpenSetup(function(){S.modal={type:'mdexp',lay:lay,date:wd,notes:notesOn,filename:filename};renderModal()});return}
   var sel=ixSelected();if(!sel.length){closeModal();return}
   return mdSave(sel,lay,wd,filename);
 }
