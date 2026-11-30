@@ -1169,14 +1169,16 @@ async function injectChapter(file,items,after){
   if(!tpl)for(q=0;q<info.length&&!tpl;q++)if(info[q].p.localName==='p'&&info[q].lv===0&&info[q].plain)tpl=info[q].p;
   var tplPr=tpl&&tpl.getElementsByTagNameNS(W,'pPr')[0];
   var mk=function(name,attrs){var e=doc.createElementNS(W,'w:'+name);for(var k in attrs)e.setAttributeNS(W,'w:'+k,attrs[k]);return e};
+  var maxBm=0;[].forEach.call(doc.getElementsByTagNameNS(W,'bookmarkStart'),function(b){var n=parseInt(b.getAttributeNS(W,'id'),10);if(n>maxBm)maxBm=n});
   var ref=at<kids.length?kids[at]:null, made=0;
   items.forEach(function(it){
-    var p=mk('p',{});
+    var p=mk('p',{}), bms=(it.bm||[]).filter(function(n){return /^so_/.test(n)});
     if(it.lv>0){
       var pp=mk('pPr',{}), sid=byName['heading '+it.lv]||('Heading'+it.lv);
       pp.appendChild(mk('pStyle',{val:sid}));p.appendChild(pp);
     }else if(tplPr)p.appendChild(tplPr.cloneNode(true));
     var parts=String(it.text||'').split('\n');
+    bms.forEach(function(name){var id=++maxBm;p.appendChild(mk('bookmarkStart',{id:id,name:name}));});
     if(String(it.text||'').trim()||it.lv>0){
       var r=mk('r',{});
       parts.forEach(function(t,i){
@@ -1185,6 +1187,7 @@ async function injectChapter(file,items,after){
       });
       p.appendChild(r);
     }
+    bms.forEach(function(name){var st=[].slice.call(p.getElementsByTagNameNS(W,'bookmarkStart')).filter(function(x){return x.getAttributeNS(W,'name')===name}).pop();var id=st&&st.getAttributeNS(W,'id');if(id)p.appendChild(mk('bookmarkEnd',{id:id}));});
     body.insertBefore(p,ref);made++;
   });
   if(!made)return {blob:null,report:{added:0,missing:[]}};
@@ -1238,8 +1241,8 @@ async function acRun(){
       var top=9;sl.forEach(function(x){if(x.lv>0&&x.lv<top)top=x.lv});if(top===9)top=lv;
       sl.forEach(function(x){
         var t=String(x.text||'');
-        if(x.lv>0)items.push({lv:Math.max(1,Math.min(9,x.lv-top+lv)),text:x.plain&&x.plain.length<200?x.text:t});
-        else items.push({lv:0,text:t});
+        if(x.lv>0)items.push({lv:Math.max(1,Math.min(9,x.lv-top+lv)),text:x.plain&&x.plain.length<200?x.text:t,bm:x.bm||[]});
+        else items.push({lv:0,text:t,bm:x.bm||[]});
       });
       while(items.length&&!items[items.length-1].text.trim()&&!items[items.length-1].lv)items.pop();
     }else{
@@ -1938,13 +1941,13 @@ function dateHead(hd,heads,cl,d){
 }
 function dateField(target,text,id){
   var t=(text||'').trim(), pt=dateParts(t), odd=t&&autoKey(t)==null, dy=defYearFor(target);
-  return '<div class="dpick" data-dpw="'+target+'"><input class="in dp-d" id="'+id+'" type="number" min="1" max="'+CAL.maxd+'" inputmode="numeric" placeholder="Day" aria-label="Day" data-change="dp" value="'+esc(pt.d)+'">'+
+  return '<div class="date-field-wrap" data-dpw="'+target+'"><div class="dpick"><input class="in dp-d" id="'+id+'" type="number" min="1" max="'+CAL.maxd+'" inputmode="numeric" placeholder="Day" aria-label="Day" data-change="dp" value="'+esc(pt.d)+'">'+
     '<select class="in dp-m" aria-label="Month" data-change="dp"><option value="">Month</option>'+monthOptsHtml(pt.y||dy||0,pt.m?mname(pt.y,pt.m):'')+'</select>'+
     '<input class="in dp-y" type="number" min="100" max="9999" inputmode="numeric" placeholder="'+(dy?esc(dy):'Year')+'" aria-label="Year" data-change="dp" value="'+esc(pt.y)+'">'+
     '<button class="btn sm" type="button" data-act="cal-open" data-t="'+target+'" aria-label="Open calendar" title="Calendar">'+ic('cal',16)+'</button>'+
     (t?'<button class="btn sm" type="button" data-act="dp-clear" data-t="'+target+'">Clear</button>':'')+'</div>'+
     (S.cal&&S.cal.t===target?calHtml(target,pt):'')+
-    (odd?'<small class="hint" style="display:block;margin-top:4px">Currently “'+esc(t)+'”, which is not a real date. Pick one to replace it.</small>':'');
+    (odd?'<small class="hint" style="display:block;margin-top:4px">Currently “'+esc(t)+'”, which is not a real date. Pick one to replace it.</small>':'')+'</div>';
 }
 function dpSet(target,val){
   var a=target.split(':'),o;
