@@ -61,7 +61,7 @@ function migAU(){
 var AUX_KINDS=['outline','notes','research'];
 var ROUTE_COLORS=[['a','Rose'],['b','Blue'],['c','Green'],['d','Amber'],['e','Violet'],['f','Clay']];
 var DEFAULT_LABELS={1:'Section',2:'Chapter',3:'Subsection',4:'Sub-subsection'};
-var NAV=[['documents','Documents','doc'],['arcs','Arcs','layers'],['index','Chapters','list'],['timeline','Timeline','clock'],['calendar','Calendar','cal'],['characters','Characters','users'],['locations','Locations','pin']];
+var NAV=[['documents','Documents','doc'],['research','Research','book-open'],['arcs','Arcs','layers'],['index','Chapters','list'],['timeline','Timeline','clock'],['calendar','Calendar','cal'],['characters','Characters','users'],['locations','Locations','pin']];
 
 var S={projects:[],documents:[],characters:[],locations:[],events:[],arcs:[],routes:[],
   pid:null,view:'documents',sel:null,seg:'chron',filter:{status:'',arc:'',tag:'',q:''},
@@ -2274,7 +2274,7 @@ function renderBanner(){
   $('#bannerbox').innerHTML=S.banner?'<div class="banner">'+esc(S.banner)+(S.bannerAct||[]).map(function(a){return ' <button class="btn sm" data-act="'+a.act+'">'+esc(a.label)+'</button>'}).join('')+'</div>':'';
 }
 function counts(){
-  return {documents:eff('documents').length,characters:P('characters').length,locations:P('locations').length,timeline:eff('events').length,arcs:eff('arcs').length,index:rdItemsBase().length,calendar:(proj()&&proj().calItems||[]).length};
+  return {documents:eff('documents').filter(function(d){return ['notes','research'].indexOf(kindOf(d))<0}).length,research:eff('documents').filter(function(d){return ['notes','research'].indexOf(kindOf(d))>-1}).length,characters:P('characters').length,locations:P('locations').length,timeline:eff('events').length,arcs:eff('arcs').length,index:rdItemsBase().length,calendar:(proj()&&proj().calItems||[]).length};
 }
 function renderRail(){
   var has=!!proj(), c=counts();
@@ -2355,7 +2355,7 @@ function hay(d){return [d.title,d.file&&d.file.name,d.storyDate,kindLabel(d.kind
 
 var VIEWS={
 documents:function(){
-  var docs=sortBy(eff('documents'),'order'), rp=posMap('documents','order'), cp=posMap('documents','chron');
+  var docs=sortBy(eff('documents').filter(function(d){return S.view==='research'?['notes','research'].indexOf(kindOf(d))>-1:['notes','research'].indexOf(kindOf(d))<0}),'order'), rp=posMap('documents','order'), cp=posMap('documents','chron');
   var trashed=sortBy(P('documents').filter(isTrashed),'order'), trashView=S.vis==='trash';
   var f=S.filter, q=f.q.trim().toLowerCase();
   var base=trashView?trashed:docs.filter(visOk);
@@ -2367,7 +2367,7 @@ documents:function(){
   var tagSet={};docs.forEach(function(d){docTags(d).forEach(function(t){tagSet[t]=1})});
   var tags=Object.keys(tagSet).sort();
   var p=proj(), folder=safeUrl(p&&p.folderUrl);
-  var head='<div class="lhead"><div class="ltitle"><h1>Documents</h1><span class="cnt">'+docs.length+(words?' · '+fmtN(words)+' words':'')+(trashed.length?' · '+trashed.length+' in trash':'')+'</span></div>'+
+  var head='<div class="lhead"><div class="ltitle"><h1>'+ (S.view==='research'?'Research & Notes':'Documents') +'</h1><span class="cnt">'+docs.length+(words?' · '+fmtN(words)+' words':'')+(trashed.length?' · '+trashed.length+' in trash':'')+'</span></div>'+
     '<div class="lact"><button class="btn primary" data-act="add-files">'+ic('upload')+'Add Word files</button>'+
     (docs.length?'<button class="btn" data-act="read-open">'+ic('open')+'Read</button>':'')+
     (S.mode==='od'&&p&&p.odFolder?'<button class="btn" data-act="od-sync">'+ic('refresh')+'Sync</button>':'')+
@@ -2406,6 +2406,7 @@ documents:function(){
   }
   return {head:head,rows:rows};
 },
+research:function(){return VIEWS.documents()},
 characters:function(){
   var q=S.filter.q.trim().toLowerCase(), docs=P('documents');
   var list=P('characters').slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'')}).filter(function(c){return !q||charHay(c).indexOf(q)>-1});
