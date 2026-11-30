@@ -93,7 +93,7 @@ function showAv(){try{return localStorage.getItem('so-av')==='1'}catch(e){return
 function portraitOf(c){return (window.SO_PORTRAITS&&window.SO_PORTRAITS[c.id])||c.portrait||''}
 function avatar(c,sz){
   var u=safeUrl(portraitOf(c)), ini=(c.name||'?').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w.charAt(0).toUpperCase()}).join('');
-  return '<span class="av" style="--s:'+sz+'px" aria-hidden="true">'+esc(ini)+(u?'<img src="'+esc(u)+'" alt="" referrerpolicy="no-referrer" loading="lazy">':'')+'</span>';
+  return '<span class="av" data-portrait-char="'+c.id+'" style="--s:'+sz+'px" aria-label="Drag to reposition portrait">'+esc(ini)+(u?'<img src="'+esc(u)+'" alt="" referrerpolicy="no-referrer" loading="lazy" style="object-position:'+Math.max(0,Math.min(100,c.portraitX==null?50:c.portraitX))+'% '+Math.max(0,Math.min(100,c.portraitY==null?50:c.portraitY))+'%">':'')+'</span>';
 }
 function charHay(c){
   var p=c.personality||{};
@@ -2409,12 +2409,12 @@ documents:function(){
 research:function(){return VIEWS.documents()},
 characters:function(){
   var q=S.filter.q.trim().toLowerCase(), docs=P('documents');
-  var list=P('characters').slice().sort(function(a,b){var x=a.listOrder==null?999999:a.listOrder,y=b.listOrder==null?999999:b.listOrder;return x-y||(a.name||'').localeCompare(b.name||'')}).filter(function(c){return !q||charHay(c).indexOf(q)>-1});
+  var list=P('characters').slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'')}).filter(function(c){return !q||charHay(c).indexOf(q)>-1});
   var head='<div class="lhead"><div class="ltitle"><h1>Characters</h1><span class="cnt">'+P('characters').length+'</span></div><div class="lact"><button class="btn primary" data-act="new-char">'+ic('plus')+'New character</button><button class="btn" data-act="import-backup">'+ic('upload')+'Import characters</button>'+clearBtn('characters',P('characters').length)+'</div></div>'+
     '<div class="filters"><input class="in" type="search" data-filter="q" placeholder="Filter characters" value="'+esc(S.filter.q)+'" aria-label="Filter characters"></div>';
   var rows=list.length?list.map(function(c){
     var a=docs.filter(function(d){return docChars(d).indexOf(c.id)>-1}).length;
-    return '<div class="row plain'+(S.sel===c.id?' sel':'')+'" role="listitem" tabindex="0" data-act="select" data-id="'+c.id+'">'+(showAv()?avatar(c,32):'')+'<div class="rb"><div class="rt">'+(esc(c.name)||'Unnamed')+'</div>'+(c.role?'<div class="rm">'+esc(c.role)+'</div>':'')+'<div class="char-move"><button class="btn sm" data-act="char-order" data-id="'+c.id+'" data-dir="-1" aria-label="Move up">↑</button><button class="btn sm" data-act="char-order" data-id="'+c.id+'" data-dir="1" aria-label="Move down">↓</button></div></div><span class="num">'+a+' doc'+(a===1?'':'s')+'</span></div>';
+    return '<div class="row plain'+(S.sel===c.id?' sel':'')+'" role="listitem" tabindex="0" data-act="select" data-id="'+c.id+'">'+(showAv()?avatar(c,32):'')+'<div class="rb"><div class="rt">'+(esc(c.name)||'Unnamed')+'</div>'+(c.role?'<div class="rm">'+esc(c.role)+'</div>':'')+'</div><span class="num">'+a+' doc'+(a===1?'':'s')+'</span></div>';
   }).join(''):'<div class="empty"><h1>No characters</h1><p>Add the people in your story. Link them to documents to see where each one appears.</p></div>';
   return {head:head,rows:rows};
 },
@@ -4045,7 +4045,6 @@ clear:function(el){
 'ix-all':function(el){var s=ixSt(),on=el.dataset.v==='1',items=s.sort==='read'?rdItemsBase().map(function(x){return {d:x.d,h:x.h,k:x.h?itemKey(x.h):itemKey(x.d),key:rdKey(x)}}):ixItems();ixShown(items,ixBounds()).forEach(function(x){if(on)s.on[x.key]=1;else delete s.on[x.key]});render()},
 'ix-open':function(el){S.view='documents';S.sel=el.dataset.id;render()},
 'ix-sel':function(el){S.sel=el.dataset.id;render();var dt=$('#detail');if(dt)dt.scrollTop=0},
-'char-order':function(el){var a=P('characters').slice().sort(function(x,y){return (x.listOrder==null?999999:x.listOrder)-(y.listOrder==null?999999:y.listOrder)||(x.name||'').localeCompare(y.name||'')}),i=a.findIndex(function(x){return x.id===el.dataset.id}),j=i+(+el.dataset.dir);if(i<0||j<0||j>=a.length)return;var x=a[i];a.splice(i,1);a.splice(j,0,x);a.forEach(function(c,n){c.listOrder=n;save('characters',c)});render()},
 'char-sched-import':function(el){charScheduleOpen(el.dataset.id)},
 'char-sched-view':function(el){S.modal={type:'char-sched-view',charId:el.dataset.id,scheduleId:el.dataset.sid};renderModal()},
 'char-sched-save':function(){var m=S.modal,c=m&&byId('characters',m.charId);if(!c)return;var d=m.data;c.schedules=c.schedules||[];c.schedules.push({id:uid(),name:(document.getElementById('cs-name').value||'').trim()||'Weekly timetable',disciplines:d.disciplines,slots:d.slots});save('characters',c,true);closeModal();render();toast('Timetable added to '+(c.name||'character')+'.')},
@@ -4677,6 +4676,11 @@ pos:function(t){
 };
 
 /* ---------- events ---------- */
+var portraitDrag=null;
+document.addEventListener('pointerdown',function(e){var av=e.target.closest&&e.target.closest('[data-portrait-char]');if(!av||!av.querySelector('img'))return;var c=byId('characters',av.dataset.portraitChar);if(!c)return;portraitDrag={id:c.id,x:e.clientX,y:e.clientY,px:c.portraitX==null?50:c.portraitX,py:c.portraitY==null?50:c.portraitY,el:av};av.setPointerCapture&&av.setPointerCapture(e.pointerId);e.preventDefault()});
+document.addEventListener('pointermove',function(e){if(!portraitDrag)return;var r=portraitDrag.el.getBoundingClientRect(),c=byId('characters',portraitDrag.id);if(!c)return;c.portraitX=Math.max(0,Math.min(100,portraitDrag.px-(e.clientX-portraitDrag.x)/Math.max(1,r.width)*100));c.portraitY=Math.max(0,Math.min(100,portraitDrag.py-(e.clientY-portraitDrag.y)/Math.max(1,r.height)*100));var im=portraitDrag.el.querySelector('img');if(im)im.style.objectPosition=c.portraitX+'% '+c.portraitY+'%'});
+function savePortraitDrag(){if(!portraitDrag)return;var c=byId('characters',portraitDrag.id);if(c)save('characters',c);portraitDrag=null}
+document.addEventListener('pointerup',savePortraitDrag);document.addEventListener('pointercancel',savePortraitDrag);
 document.addEventListener('click',function(e){
   if(e.target.closest('[data-handle]')||e.target.closest('.ixck'))return;
   var el=e.target.closest('[data-act]');if(!el)return;
