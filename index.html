@@ -4428,7 +4428,7 @@ unlink:function(el){
 },
 'note-del':function(el){var d=byId('documents',el.dataset.id);d.notes=(d.notes||[]).filter(function(x){return x.id!==el.dataset.nid});save('documents',d);render()},
 'entity-note-add':function(el){
-  var owner=el.dataset.owner,id=el.dataset.id,kind=el.dataset.kind,inp=$('#entityNote-'+owner+'-'+id+'-'+kind),t=(inp&&inp.value||'').trim();if(!t)return;
+  var owner=el.dataset.owner,id=el.dataset.id,kind=el.dataset.kind,inp=document.getElementById('entityNote-'+owner+'-'+id+'-'+kind),t=(inp&&inp.value||'').trim();if(!t)return;
   var obj,arr;
   if(owner==='chapter'){var p=id.split('|');obj=byId('documents',p[0]);var hd=obj&&(obj.headings||[]).find(function(x){return x.id===p[1]});if(!hd)return;arr=hd.notes||(hd.notes=[])}
   else{obj=byId('arcs',id);if(!obj)return;arr=obj.notes||(obj.notes=[])}
