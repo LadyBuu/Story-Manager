@@ -2570,6 +2570,9 @@ function fileSummary(d){
   return '<div class="sec summ"><h3>What is in this file</h3><dl class="meta"><dt>Chapters</dt><dd>'+chs.length+(dated?' ('+dated+' dated)':'')+'</dd>'+(span?'<dt>Story time</dt><dd>'+esc(span)+'</dd>':'')+'</dl>'+
     '<div class="lab">POV</div><div class="chips">'+chips(pc,'characters')+'</div><div class="lab">Characters</div><div class="chips">'+chips(cnt,'characters')+'</div><div class="lab">Locations</div><div class="chips">'+chips(lc,'locations')+'</div></div>';
 }
+function docExportSelect(d){var items=rdItemsBase().filter(function(x){return x.d.id===d.id&&!x.arcPage}),on={};items.forEach(function(x){on[rdKey(x)]=true});ixSt().on=on;ixSt().sort='read';ixSt().from='';ixSt().to='';ixSt().arc='';ixSt().route='';return items.length}
+function docExportWord(id){var d=byId('documents',id);if(!d)return;var n=docExportSelect(d);if(!n){toast('No chapters available to export.');return}S.modal={type:'ixexp',name:cleanName(d.title||'Document'),date:true,pb:true,notes:false,mark:false};renderModal()}
+function docExportMarkdown(id){var d=byId('documents',id);if(!d)return;var n=docExportSelect(d);if(!n){toast('No chapters available to export.');return}if(!ghLinked()){ghOpenSetup(function(){S.modal={type:'mdexp',lay:'chap',date:true,filename:cleanName(d.title||'Document')};renderModal()});return}S.modal={type:'mdexp',lay:'chap',date:true,filename:cleanName(d.title||'Document')};renderModal()}
 function docCard(d){
   var f=d.file||{}, rp=posMap('documents','order'), cp=posMap('documents','chron'), n=eff('documents').filter(inOrder).length;
   var url=safeUrl(f.url), heads=d.headings||[], notes=d.notes||[], hv;
@@ -2580,6 +2583,7 @@ function docCard(d){
   h+='<div class="seg" role="group" aria-label="Status">'+STATUSES.map(function(s){return '<button data-act="status" data-id="'+d.id+'" data-v="'+s+'" aria-pressed="'+((d.status||'Idea')===s)+'">'+s+'</button>'}).join('')+'</div>';
   h+=typeGrid(d);
   h+='<label class="ck"><input type="checkbox" data-change="in-order" data-id="'+d.id+'"'+(inOrder(d)?' checked':'')+'>Include in reading order and timeline'+(AUX_KINDS.indexOf(kindOf(d))>-1&&d.inOrder==null?' <small>(left out by default for '+esc(kindLabel(d.kind)).toLowerCase()+')</small>':'')+'</label>';
+  h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="doc-export-word" data-id="'+d.id+'">Export chapters to Word</button><button class="btn sm" data-act="doc-export-md" data-id="'+d.id+'">Export chapters as Markdown</button></div>';
   h+='<div class="openrow">'+(url?'<a class="btn primary wide" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+ic('open')+'Open in Word</a><button class="btn" data-act="copy-link" data-id="'+d.id+'">Copy link</button>':'<button class="btn primary wide" disabled>'+ic('open')+'Open in Word</button>')+(inOrder(d)?'<button class="btn" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read this</button>':'')+'</div>';
   h+='<label class="lab" for="u-'+d.id+'">Word link</label><input class="in" id="u-'+d.id+'" data-bind="documents:'+d.id+':file.url" value="'+esc(f.url||'')+'" placeholder="Paste the OneDrive link to this file" inputmode="url">';
   h+='<div class="fgrid">'+
@@ -4030,6 +4034,8 @@ clear:function(el){
 'ix-open':function(el){S.view='documents';S.sel=el.dataset.id;render()},
 'ix-sel':function(el){S.sel=el.dataset.id;render();var dt=$('#detail');if(dt)dt.scrollTop=0},
 'ix-sort':function(el){ixSt().sort=el.dataset.v;render()},
+'doc-export-word':function(el){docExportWord(el.dataset.id)},
+'doc-export-md':function(el){docExportMarkdown(el.dataset.id)},
 'ix-export':function(){var s=ixSt(),nm='Chapters';if((s.from||'').trim()||(s.to||'').trim())nm+=' '+((s.from||'').trim()||'start')+' to '+((s.to||'').trim()||'end');else nm+=' in story order';S.modal={type:'ixexp',name:nm,date:true,pb:true,mark:false};renderModal()},
 'ix-export-go':function(){ixRun()},
 'cal-mode':function(el){S.calMode=el.dataset.v;render()},
