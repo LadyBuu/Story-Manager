@@ -2409,12 +2409,12 @@ documents:function(){
 research:function(){return VIEWS.documents()},
 characters:function(){
   var q=S.filter.q.trim().toLowerCase(), docs=P('documents');
-  var list=P('characters').slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'')}).filter(function(c){return !q||charHay(c).indexOf(q)>-1});
+  var list=P('characters').slice().sort(function(a,b){var x=a.listOrder==null?999999:a.listOrder,y=b.listOrder==null?999999:b.listOrder;return x-y||(a.name||'').localeCompare(b.name||'')}).filter(function(c){return !q||charHay(c).indexOf(q)>-1});
   var head='<div class="lhead"><div class="ltitle"><h1>Characters</h1><span class="cnt">'+P('characters').length+'</span></div><div class="lact"><button class="btn primary" data-act="new-char">'+ic('plus')+'New character</button><button class="btn" data-act="import-backup">'+ic('upload')+'Import characters</button>'+clearBtn('characters',P('characters').length)+'</div></div>'+
     '<div class="filters"><input class="in" type="search" data-filter="q" placeholder="Filter characters" value="'+esc(S.filter.q)+'" aria-label="Filter characters"></div>';
   var rows=list.length?list.map(function(c){
     var a=docs.filter(function(d){return docChars(d).indexOf(c.id)>-1}).length;
-    return '<div class="row plain'+(S.sel===c.id?' sel':'')+'" role="listitem" tabindex="0" data-act="select" data-id="'+c.id+'">'+(showAv()?avatar(c,32):'')+'<div class="rb"><div class="rt">'+(esc(c.name)||'Unnamed')+'</div>'+(c.role?'<div class="rm">'+esc(c.role)+'</div>':'')+'</div><span class="num">'+a+' doc'+(a===1?'':'s')+'</span></div>';
+    return '<div class="row plain'+(S.sel===c.id?' sel':'')+'" role="listitem" tabindex="0" data-act="select" data-id="'+c.id+'">'+(showAv()?avatar(c,32):'')+'<div class="rb"><div class="rt">'+(esc(c.name)||'Unnamed')+'</div>'+(c.role?'<div class="rm">'+esc(c.role)+'</div>':'')+'</div><span class="num">'+a+' doc'+(a===1?'':'s')+'</span><span class="rowtools"><button class="btn sm" data-act="char-order" data-id="'+c.id+'" data-dir="-1" aria-label="Move up">↑</button><button class="btn sm" data-act="char-order" data-id="'+c.id+'" data-dir="1" aria-label="Move down">↓</button></span></div>';
   }).join(''):'<div class="empty"><h1>No characters</h1><p>Add the people in your story. Link them to documents to see where each one appears.</p></div>';
   return {head:head,rows:rows};
 },
@@ -2679,6 +2679,15 @@ function charSections(c){
   var nm=magic.length&&shown.length?' ('+shown.length+')':'';
   return csec(c,'identity','Identity',true,ident)+csec(c,'look','Appearance',true,look)+csec(c,'combat','Combat',false,combat)+csec(c,'magic','Magic'+nm,false,magic)+csec(c,'pers','Personality',false,pers);
 }
+function charTimetable(s){
+  var days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],cols=['Time'].concat(days),times=uniq((s.slots||[]).map(function(x){return x.start})).sort();
+  var pal={lilac:'#b9a2d8',blue:'#8eb7e8',mint:'#8bcbb0',peach:'#e9b18f',rose:'#df9eae',yellow:'#e5d27a'};
+  var rows=times.map(function(t){var cells=[t];for(var d=1;d<=7;d++){var slots=(s.slots||[]).filter(function(x){return x.day===d&&x.start===t});cells.push(slots.map(function(x){var sub=(s.disciplines||[]).find(function(z){return z.id===x.disciplineId})||{},hrs=+x.duration||1;return '<div style="background:'+(pal[sub.color]||'#aab4c4')+'33;border-left:3px solid '+(pal[sub.color]||'#aab4c4')+';padding:5px;margin:2px 0;border-radius:4px"><b>'+esc(sub.name||'Class')+'</b><small style="display:block">'+esc(x.start)+' · '+hrs+'h</small></div>'}).join('')||'');}return '<tr>'+cells.map(function(v,i){return i?'<td>'+v+'</td>':'<th scope="row">'+esc(v)+'</th>'}).join('')+'</tr>'});
+  return '<div class="tblw"><table class="sch"><thead><tr>'+cols.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div><p class="hint">'+(s.disciplines||[]).map(function(x){return esc(x.name)+' · '+esc(x.semester||'')+' · '+esc(x.weeklyHours)+' h/week'}).join(' &nbsp; | &nbsp;')+'</p>';
+}
+function charScheduleOpen(id){var c=byId('characters',id);if(!c)return;var inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.addEventListener('change',function(){var f=inp.files&&inp.files[0];if(!f)return;readText(f).then(function(raw){try{var data=JSON.parse(raw);if(data.app!=='discipline-timetable'||!Array.isArray(data.disciplines)||!Array.isArray(data.slots))throw new Error('Unsupported timetable JSON');S.modal={type:'char-sched-import',charId:id,file:f.name,title:(f.name||'').replace(/\\.json$/i,'').replace(/[-_]+/g,' '),data:data};renderModal()}catch(e){toast('That JSON is not a supported discipline timetable.')}})});inp.click()}
+function charScheduleImportModal(){var m=S.modal,d=m.data||{};return '<h2>Import character timetable</h2><p class="hint">'+(d.disciplines||[]).length+' disciplines and '+(d.slots||[]).length+' weekly class slots found in '+esc(m.file)+'.</p><label class="lab" for="cs-name">Schedule name</label><input class="in" id="cs-name" value="'+esc(m.title||'Weekly timetable')+'"><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="char-sched-save">Save schedule</button></div>'}
+function charScheduleViewModal(){var m=S.modal,c=byId('characters',m.charId),a=c&&(c.schedules||[]).find(function(x){return x.id===m.scheduleId});return '<h2>'+esc(a&&a.name||'Timetable')+'</h2>'+(a?charTimetable(a):'<p>Schedule not found.</p>')+'<div class="actions"><button class="btn" data-act="close">Close</button></div>'}
 function charCard(c){
   var docs=sortBy(P('documents').filter(function(d){return !isTrashed(d)}),'order'), rp=posMap('documents','order');
   var app=docs.filter(function(d){return docChars(d).indexOf(c.id)>-1});
@@ -2694,6 +2703,7 @@ function charCard(c){
   var others=P('characters').filter(function(o){return o.id!==c.id}).sort(function(a,b){return (a.name||'').localeCompare(b.name||'')});
   var h=dbar('Character','characters',c.id);
   h+='<div class="chead">'+avatar(c,64)+'<input class="title-in" data-bind="characters:'+c.id+':name" value="'+esc(c.name)+'" aria-label="Name" placeholder="Name"></div>';
+  h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="char-sched-import" data-id="'+c.id+'">Import timetable JSON</button></div>'+(c.schedules&&c.schedules.length?'<div class="sec"><h3>Schedules</h3>'+c.schedules.map(function(x){return '<div class="actions" style="justify-content:space-between"><b>'+esc(x.name)+'</b><button class="btn sm" data-act="char-sched-view" data-id="'+c.id+'" data-sid="'+x.id+'">Visualise</button></div>'}).join('')+'</div>':'');
   h+='<div class="stats"><div><b>'+app.length+'</b>Documents</div><div><b>'+pov.length+'</b>POV</div><div><b>'+men.length+'</b>Mentions</div><div><b>'+evs.length+'</b>Events</div></div>';
   h+='<div class="fgrid"><div class="span2"><label class="lab" for="rl-'+c.id+'">Role</label><input class="in" id="rl-'+c.id+'" data-bind="characters:'+c.id+':role" value="'+esc(c.role||'')+'" placeholder="Protagonist, mentor, rival"></div>'+
     '<div class="span2"><label class="lab" for="cn-'+c.id+'">Notes</label><textarea class="in" id="cn-'+c.id+'" data-bind="characters:'+c.id+':notes">'+esc(c.notes||'')+'</textarea></div></div>';
@@ -2830,6 +2840,8 @@ function renderModal(){
   else if(m.type==='calset')inner=calModal();
   else if(m.type==='world')inner=wModal();
   else if(m.type==='schimp')inner=schImpModal();
+  else if(m.type==='char-sched-import')inner=charScheduleImportModal();
+  else if(m.type==='char-sched-view')inner=charScheduleViewModal();
   else if(m.type==='revpass')inner=revModal();
   else if(m.type==='missmove'){
     var md=byId('documents',m.id), mh=md&&(md.headings||[]).find(function(x){return x.id===m.hid});
@@ -4033,6 +4045,10 @@ clear:function(el){
 'ix-all':function(el){var s=ixSt(),on=el.dataset.v==='1',items=s.sort==='read'?rdItemsBase().map(function(x){return {d:x.d,h:x.h,k:x.h?itemKey(x.h):itemKey(x.d),key:rdKey(x)}}):ixItems();ixShown(items,ixBounds()).forEach(function(x){if(on)s.on[x.key]=1;else delete s.on[x.key]});render()},
 'ix-open':function(el){S.view='documents';S.sel=el.dataset.id;render()},
 'ix-sel':function(el){S.sel=el.dataset.id;render();var dt=$('#detail');if(dt)dt.scrollTop=0},
+'char-order':function(el){var a=P('characters').slice().sort(function(x,y){return (x.listOrder==null?999999:x.listOrder)-(y.listOrder==null?999999:y.listOrder)||(x.name||'').localeCompare(y.name||'')}),i=a.findIndex(function(x){return x.id===el.dataset.id}),j=i+(+el.dataset.dir);if(i<0||j<0||j>=a.length)return;var x=a[i];a.splice(i,1);a.splice(j,0,x);a.forEach(function(c,n){c.listOrder=n;save('characters',c)});render()},
+'char-sched-import':function(el){charScheduleOpen(el.dataset.id)},
+'char-sched-view':function(el){S.modal={type:'char-sched-view',charId:el.dataset.id,scheduleId:el.dataset.sid};renderModal()},
+'char-sched-save':function(){var m=S.modal,c=m&&byId('characters',m.charId);if(!c)return;var d=m.data;c.schedules=c.schedules||[];c.schedules.push({id:uid(),name:(document.getElementById('cs-name').value||'').trim()||'Weekly timetable',disciplines:d.disciplines,slots:d.slots});save('characters',c,true);closeModal();render();toast('Timetable added to '+(c.name||'character')+'.')},
 'ix-sort':function(el){ixSt().sort=el.dataset.v;render()},
 'doc-export-word':function(el){docExportWord(el.dataset.id)},
 'doc-export-md':function(el){docExportMarkdown(el.dataset.id)},
