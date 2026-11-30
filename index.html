@@ -2231,11 +2231,34 @@ function render(){
   $('#app').classList.toggle('calview',S.view==='calendar');
   renderTop();renderBanner();renderRail();renderList();renderDetail();pvHydrate();
 }
-function selObj(){
+/* Shared item references keep selection and actions independent of the view
+   that happened to expose the item. Chapters are addressed by parent + heading. */
+function itemRef(type,id,parentId){
+  return {type:type,id:id,parentId:parentId||null};
+}
+function resolveItemRef(ref){
+  if(!ref||!ref.type||!ref.id)return null;
+  if(ref.type==='chapter'){
+    var d=byId('documents',ref.parentId),hd=d&&(d.headings||[]).find(function(x){return x.id===ref.id});
+    return d&&hd?{ref:ref,document:d,chapter:hd}:null;
+  }
+  var coll={document:'documents',character:'characters',location:'locations',arc:'arcs',event:'events'}[ref.type];
+  var item=coll&&byId(coll,ref.id);
+  return item?{ref:ref,collection:coll,item:item}:null;
+}
+function selectedItemRef(){
   if(!S.sel)return null;
-  if(S.view==='index')return byId('documents',String(S.sel).split('|')[0]);
-  var c=S.view==='documents'?'documents':S.view==='characters'?'characters':S.view==='locations'?'locations':S.view==='arcs'?'arcs':(S.seg==='events'?'events':'documents');
-  return byId(c,S.sel);
+  if(S.view==='index'){
+    var a=String(S.sel).split('|');
+    return a[1]?itemRef('chapter',a[1],a[0]):itemRef('document',a[0]);
+  }
+  var c=selColl(),type={documents:'document',characters:'character',locations:'location',arcs:'arc',events:'event'}[c];
+  return itemRef(type,S.sel);
+}
+function selObj(){
+  var resolved=resolveItemRef(selectedItemRef());
+  if(!resolved)return null;
+  return resolved.ref.type==='chapter'?resolved.document:resolved.item;
 }
 function selColl(){return S.view==='documents'?'documents':S.view==='characters'?'characters':S.view==='locations'?'locations':S.view==='arcs'?'arcs':(S.seg==='events'?'events':'documents')}
 
