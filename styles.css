@@ -1943,3 +1943,10 @@ html[data-theme="ukiyo-e"] .row.sel { border-left:6px solid var(--ukiyo-seal); }
   .detail .dbar { gap: 6px; flex-wrap: wrap; }
   .detail .dbar .crumb { flex: 1 1 auto; }
 }
+
+/* Mobile taskbar: icon-only navigation keeps all tabs usable on narrow screens. */
+@media (max-width: 959px) {
+  .tab { justify-content:center; gap:0; min-width:0; padding:8px 0; }
+  .tab span { display:none !important; }
+  .tab svg { width:22px; height:22px; }
+}
