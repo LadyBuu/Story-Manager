@@ -821,7 +821,7 @@ function mdOf(p){
     return m[1]+o+m[3];
   }).join('').replace(/\s*\n\s*/g,'  \n').trim();
 }
-function mdSlug(s,n){var o=slugOf(s).slice(0,60);return o||('chapter-'+n)}
+function mdSlug(s,n){var raw=String(s||'').replace(/\.(docx?|md|txt)$/i,'');var o=slugOf(raw).slice(0,60);return o||('chapter-'+n)}
 function mdSelection(){var m=S.modal;if(m&&m.docId){var d=byId('documents',m.docId);return d?chapters(d).map(function(h){return {d:d,h:h,k:itemKey(h),key:rdKey({d:d,h:h})}}):[]}return ixSelected()}
 function mdModal(){
   var m=S.modal,sel=mdSelection(),g=(proj()||{}).gh||{},docs={};sel.forEach(function(x){docs[x.d.id]=1});
@@ -2604,7 +2604,7 @@ function fileSummary(d){
 }
 function docExportSelect(d){var items=chapters(d).map(function(h){return {d:d,h:h}}),on={};items.forEach(function(x){on[rdKey(x)]=true});ixSt().on=on;ixSt().sort='read';ixSt().from='';ixSt().to='';ixSt().arc='';ixSt().route='';return items.length}
 function docExportWord(id){var d=byId('documents',id);if(!d)return;var n=docExportSelect(d);if(!n){toast('No chapters available to export.');return}S.modal={type:'ixexp',name:cleanName(d.title||'Document'),date:true,pb:true,notes:false,mark:false};renderModal()}
-function docExportMarkdown(id){var d=byId('documents',id);if(!d)return;var n=docExportSelect(d);if(!n){toast('No chapters available to export.');return}if(!ghLinked()){ghOpenSetup(function(){S.modal={type:'mdexp',lay:'chap',date:true,docId:id,filename:cleanName(d.title||'Document')};renderModal()});return}S.modal={type:'mdexp',lay:'chap',date:true,docId:id,filename:cleanName(d.title||'Document')};renderModal()}
+function docExportMarkdown(id){var d=byId('documents',id);if(!d)return;var n=docExportSelect(d);if(!n){toast('No chapters available to export.');return}if(!ghLinked()){ghOpenSetup(function(){S.modal={type:'mdexp',lay:'chap',date:true,docId:id,filename:''};renderModal()});return}S.modal={type:'mdexp',lay:'chap',date:true,docId:id,filename:cleanName(d.title||'Document')};renderModal()}
 function docCard(d){
   var f=d.file||{}, rp=posMap('documents','order'), cp=posMap('documents','chron'), n=eff('documents').filter(inOrder).length;
   var url=safeUrl(f.url), heads=d.headings||[], notes=d.notes||[], hv;
