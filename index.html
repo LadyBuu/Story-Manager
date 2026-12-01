@@ -285,15 +285,15 @@ function parseSchedule(text){
   // Hollow Blades character schedule exports are fixed-width weekly grids,
   // with class names on the hour row and instructors on the following row.
   if(/Character Schedule Export/i.test(source)){
-    var head=lines.find(function(l){return /Mon\\s+Tue\\s+Wed\\s+Thu\\s+Fri\\s+Sat\\s+Sun/.test(l)}), starts=[];
+    var head=lines.find(function(l){return /Mon\s+Tue\s+Wed\s+Thu\s+Fri\s+Sat\s+Sun/.test(l)}), starts=[];
     if(head){var hr=/Mon|Tue|Wed|Thu|Fri|Sat|Sun/g,hm;while((hm=hr.exec(head)))starts.push(hm.index)}
     if(head&&starts.length===7){
       var rows=[], pending=null;
       function cells(line){return starts.map(function(st,i){return line.slice(st,i<6?starts[i+1]:undefined).trim()})}
       lines.forEach(function(line){
-        var tm=/^\\s*(\\d{2}:\\d{2})\\s+/.exec(line);
+        var tm=/^\s*(\d{2}:\d{2})\s+/.exec(line);
         if(tm){if(pending)rows.push(pending);var vals=cells(line);pending=[tm[1]].concat(vals.map(function(v){return v==='—'||v==='-'?'':v}))}
-        else if(pending&&/^\\s{5,}/.test(line)){
+        else if(pending&&/^\s{5,}/.test(line)){
           var names=cells(line);for(var i=0;i<7;i++)if(names[i]&&pending[i+1])pending[i+1]+=' — '+names[i];
         }
       });
