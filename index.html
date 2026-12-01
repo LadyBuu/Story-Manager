@@ -1572,6 +1572,10 @@ function schTermModal(){
   var own=Array.isArray(m.rest),curR=own?m.rest:schoolRest();
   h+='<fieldset class="schf"><legend>Rest days for this term</legend><label class="chk"><input type="checkbox" data-act="sch-trest-def"'+(own?'':' checked')+'><span>Same as the default for every term</span></label><div class="schr" style="margin-top:6px">'+WEEKDAYS.map(function(n,i){return '<button type="button" class="calrest" data-act="sch-trest" data-w="'+i+'" aria-pressed="'+(curR.indexOf(i)>-1)+'"'+(own?'':' disabled')+' title="'+esc(n)+'">'+esc(n.slice(0,3))+'</button>'}).join('')+'</div></fieldset>';
   h+=schPrevHtml(m);
+  var refs=m.scheduleRefs||[], chars=P('characters').filter(function(c){return c.schedules&&c.schedules.length});
+  h+='<fieldset class="schf"><legend>Character schedules</legend><p class="hint">Choose the character timetables that apply during this term. They remain attached to their characters.</p>';
+  h+=chars.length?chars.map(function(c){return '<div style="margin:8px 0"><b>'+esc(c.name||'Character')+'</b>'+c.schedules.map(function(a){var key=c.id+'|'+a.id;return '<label class="chk"><input type="checkbox" data-term-schedule="'+esc(key)+'"'+(refs.some(function(r){return r.charId===c.id&&r.scheduleId===a.id})?' checked':'')+'><span>'+esc(a.name||'Timetable')+'</span></label>'}).join('')+'</div>'}).join(''):'<p class="hint">Import a timetable from a character first.</p>';
+  h+='</fieldset>';
   h+='<div class="actions"><button class="btn" data-act="close">Cancel</button>'+(m.id?'<button class="btn danger" data-act="sch-term-del">'+(m.armed?'Really delete?':'Delete')+'</button>':'<button class="btn" data-act="sch-term-save" data-next="1">Save and add next</button>')+'<button class="btn primary" data-act="sch-term-save">Save</button></div>';
   return h;
 }
@@ -1694,6 +1698,9 @@ function calDayModal(){
   h+='<div class="sec"><h3>Colour</h3><div class="calpaint">'+PAINT.map(function(c,i){return '<button type="button" class="pcol'+(cur===i?' on':'')+'" data-act="paint-day" data-c="'+i+'" style="--pc:'+c+';width:22px;height:22px;border-radius:50%;padding:0;cursor:pointer;background:'+c+';border:2px solid '+(cur===i?'var(--fg,#fff)':'transparent')+'" aria-label="Colour '+(i+1)+'" aria-pressed="'+(cur===i)+'"></button>'}).join('')+(cur!=null?'<button type="button" class="btn sm" data-act="paint-day" data-c="-1">Remove colour</button>':'')+'</div></div>';
   if(!PL)h+='<div class="sec"><h3>Chapters</h3>'+(ch.length?ch.map(function(c){var pv=(c.h&&c.h.pov)||c.d.pov;return '<button class="lk" data-act="cal-chap" data-id="'+c.d.id+'" data-hid="'+(c.h?c.h.id:'')+'"><span class="n">'+(ARCC[chArc(c)]?'<i class="calsw" style="--rc:'+ARCC[chArc(c)]+'"></i>':'')+'</span><span><span class="lkt">'+(esc(c.h?c.h.title:c.d.title)||'Untitled')+'</span><small>'+esc([c.d.title,chArc(c)?nameOf('arcs',chArc(c)):'',pv?'POV '+nameOf('characters',pv):''].filter(Boolean).join(' · '))+'</small></span></button>'}).join(''):'<p class="hint">No chapter is set on this day.</p>')+'</div>';
   h+=schoolDayHtml(y,mo,d);
+  var dayCanon=canon, schoolInfo=schoolCalc().days[k], terms=schoolInfo?(schoolInfo.all||[schoolInfo]).map(function(z){return z.term}):[], linked=[];
+  terms.forEach(function(t){(t.scheduleRefs||[]).forEach(function(ref){var c=byId('characters',ref.charId),a=c&&(c.schedules||[]).find(function(x){return x.id===ref.scheduleId});if(a)linked.push({c:c,a:a,t:t})})});
+  h+='<div class="sec"><h3>Character schedules</h3>'+(linked.length?linked.map(function(x){return '<div class="actions" style="justify-content:space-between"><span><b>'+esc(x.c.name||'Character')+'</b><small style="display:block">'+esc(x.a.name||'Timetable')+' · '+esc(x.t.name||'Term')+'</small></span><button class="btn sm" data-act="char-sched-view" data-id="'+x.c.id+'" data-sid="'+x.a.id+'">Visualise</button></div>'}).join(''):'<p class="hint">No character timetable is linked to the term for this day.</p>')+'</div>';
   h+=relDayHtml(y,mo,d);
   h+='<div class="sec"><h3>Calendar items</h3>'+(its.length?its.map(function(it){
     var who=it.charId?nameOf('characters',it.charId):'', ag=itemAge(it,y);
@@ -4100,6 +4107,7 @@ clear:function(el){
 },
 'sch-term-save':function(el){
   var m=S.modal;schCapture();
+  m.scheduleRefs=Array.prototype.slice.call(document.querySelectorAll('[data-term-schedule]:checked')).map(function(e){var p=e.getAttribute('data-term-schedule').split('|');return {charId:p[0],scheduleId:p[1]}});
   var nm=(m.name||'').trim()||'Term',t=schPreview(m);
   if(!ymdOk(t.s)||!ymdOk(t.e)){toast('Those settings do not give a real first and last day yet.');return}
   if(ymdKey(t.e)<ymdKey(t.s)){toast('The term ends before it starts.');return}
@@ -4117,6 +4125,7 @@ clear:function(el){
     if((m.school||'').trim())cur.school=m.school.trim();else delete cur.school;
     if(Array.isArray(m.rest))cur.rest=m.rest.slice().sort(function(p,q){return p-q});else delete cur.rest;
     cur.name=nm;cur.s={y:+t.s.y,m:+t.s.m,d:+t.s.d};cur.e={y:+t.e.y,m:+t.e.m,d:+t.e.d};
+    cur.scheduleRefs=Array.isArray(m.scheduleRefs)?m.scheduleRefs.slice():[];
     if(t.sr)cur.sr=t.sr;else delete cur.sr;
     if(t.er)cur.er=t.er;else delete cur.er;
     if(yr.terms.indexOf(cur)<0)yr.terms.push(cur);
