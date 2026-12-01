@@ -2775,14 +2775,18 @@ function arcCard(a){
   h+=entityNotesHtml('arcs',a.id,a.notes||[]);
   var bare=mine.filter(function(d){return !chapters(d).length});
   var byDoc={};achs.forEach(function(x){(byDoc[x.d.id]=byDoc[x.d.id]||{d:x.d,l:[]}).l.push(x.h)});
-  var ords=Object.keys(byDoc).map(function(k){return byDoc[k]});
-  h+='<div class="sec"><h3>Chapters in this arc</h3>'+(ords.length?ords.map(function(g){
+  var ords=Object.keys(byDoc).map(function(k){return byDoc[k]}), arcOrder=(proj()||{}).arcChapterOrder||'document';
+  if(arcOrder==='date'){
+    var flat=[];ords.forEach(function(g){var hs=g.d.headings||[];g.l.forEach(function(x){var i=hs.indexOf(x),e=i+1;while(e<hs.length&&hs[e].level>x.level)e++;hs.slice(i,e).filter(function(y){return !y.missing&&!y.moved}).forEach(function(y){flat.push({d:g.d,h:y,docOrder:g.d.order||0,headOrder:hs.indexOf(y),key:itemKey(y)||itemKey(g.d)})})})});
+    flat.sort(function(a,b){if(a.key==null&&b.key!=null)return 1;if(b.key==null&&a.key!=null)return -1;return (a.key==null?0:a.key-b.key)||(a.docOrder-b.docOrder)||(a.headOrder-b.headOrder)});
+  }
+  h+='<div class="sec"><h3>Chapters in this arc</h3><div class="actions" style="justify-content:flex-start;margin:0 0 8px"><button class="btn sm" data-act="arc-chapter-order" aria-pressed="'+(arcOrder==='date')+'">'+(arcOrder==='date'?'Ordered by date · Show by document':'Ordered by document · Show by date')+'</button></div>'+(arcOrder==='date'?(flat.length?'<div class="links">'+flat.map(function(x){return '<div class="arcdoc-h"><b>'+esc(x.d.title)+'</b></div>'+chapterRow(x.d,x.h,chapOpenN(x.d,x.h))}).join('')+'</div>':''):(ords.length?ords.map(function(g){
     var hs=g.d.headings||[];
     return '<div class="arcdoc"><div class="arcdoc-h"><b>'+esc(g.d.title)+'</b><button class="btn sm" data-act="goto" data-view="documents" data-id="'+g.d.id+'">Open the file</button></div>'+g.l.map(function(x){
       var i=hs.indexOf(x),e=i+1;while(e<hs.length&&hs[e].level>x.level)e++;
       return hs.slice(i,e).filter(function(y){return !y.missing&&!y.moved}).map(function(y){return chapterRow(g.d,y,chapOpenN(g.d,y))}).join('');
     }).join('')+'</div>';
-  }).join(''):'<p class="hint">No chapters in this arc yet. Set the arc on a chapter, in Documents, Chapters or here.</p>')+'</div>';
+  }).join(''):'<p class="hint">No chapters in this arc yet. Set the arc on a chapter, in Documents, Chapters or here.</p>'))+'</div>';
   if(bare.length)h+='<div class="sec"><h3>Files without chapters</h3><div class="links">'+bare.map(function(d){return linkRow('documents','',d.id,rp[d.id],d.title,d.status)}).join('')+'</div></div>';
   var pages=a.pages||[];
   h+='<div class="sec"><h3>Arc pages</h3><p class="hint">Add front matter, passage pages or illustrations and arrange them in the reading order. Illustrations are selected from your OneDrive illustrations folder.</p><div class="actions" style="justify-content:flex-start"><button class="btn sm" data-act="arc-page-add" data-id="'+a.id+'" data-kind="title">Add title page</button><button class="btn sm" data-act="arc-page-add" data-id="'+a.id+'" data-kind="passage">Add passage page</button><button class="btn sm" data-act="arc-page-add" data-id="'+a.id+'" data-kind="image"'+(!(proj()||{}).illustrationFolder?' disabled title="Choose an illustrations folder in OneDrive settings first"':'')+'>Add illustrated page</button></div>';
@@ -3747,7 +3751,7 @@ function hollowName(c){
   if(dp.first!==false&&c.firstName)parts.push(c.firstName);
   if(dp.middle&&c.middleName)parts.push(c.middleName);
   if(dp.last!==false&&c.lastName)parts.push(c.lastName);
-  if(dp.nickname&&c.nickname)parts.push(c.nickname);
+  if(dp.nickname&&c.nickname)parts.push(String(c.nickname).replace(/^[\u0022\u0027\u201c\u201d\u2018\u2019]+|[\u0022\u0027\u201c\u201d\u2018\u2019]+$/g,''));
   if(dp.alias&&c.alias)parts.push('('+c.alias+')');
   return parts.join(' ')||[c.firstName,c.lastName].filter(Boolean).join(' ')||c.nickname||c.alias||'';
 }
@@ -4343,6 +4347,7 @@ clear:function(el){
 'x-pdf':function(){runPdfXport()},
 'read-chron':function(){var pr=proj();if(!pr)return;pr.readChron=!pr.readChron;save('projects',pr);rdRefresh()},
 'chap-sort':function(){var pr=proj();if(!pr)return;pr.chapSort=pr.chapSort==='file'?'date':'file';save('projects',pr);render()},
+'arc-chapter-order':function(){var pr=proj();if(!pr)return;pr.arcChapterOrder=pr.arcChapterOrder==='date'?'document':'date';save('projects',pr);render()},
 'read-canon':function(){var pr=proj();if(!pr)return;pr.readCanon=!pr.readCanon;save('projects',pr);rdRefresh()},
 'read-reset':function(){rdReset();rdRefresh()},
 'read-target':function(el){RD.target=el.dataset.t||'';RD.meta=true;var m=$('#reader .rd-meta');if(m)m.hidden=false;var b=$('#reader [data-act="read-meta"]');if(b)b.setAttribute('aria-pressed','true');rdRefreshAside();var n=$('#rdNote');if(n)n.focus()},
