@@ -2285,7 +2285,7 @@ function renderRail(){
     return '<button class="nav" data-act="nav" data-view="'+n[0]+'"'+(S.view===n[0]?' aria-current="page"':'')+'>'+ic(n[2])+'<span>'+n[1]+'</span><span class="c">'+c[n[0]]+'</span></button>';
   }).join('')+(PL?'<a class="nav" href="index.html">'+ic('doc')+'<span>Story manager</span></a>':'')+'<div class="sync'+(S.mode==='od'&&OD.state!=='error'?'':' local')+'"><i></i><span>'+syncText()+'</span></div>':'';
   $('#tabs').innerHTML=has?NAV.map(function(n){
-    return '<button class="tab" data-act="nav" data-view="'+n[0]+'"'+(S.view===n[0]?' aria-current="page"':'')+'>'+ic(n[2],20)+'<span>'+n[1]+'</span></button>';
+    return '<button class="tab" data-act="nav" data-view="'+n[0]+'" aria-label="'+n[1]+'" title="'+n[1]+'"'+(S.view===n[0]?' aria-current="page"':'')+'>'+ic(n[2],22)+'<span>'+n[1]+'</span></button>';
   }).join(''):'';
   $('#tabs').style.display=has&&!PL?'':'none';
 }
