@@ -836,9 +836,10 @@ async function mdRun(){
   var m=S.modal,lay=(document.querySelector('input[name="mdLay"]:checked')||{}).value||'chap',wd=!!(document.getElementById('mdDate')||{}).checked,notesOn=!!(document.getElementById('mdNotes')||{}).checked;
   var filename=(document.getElementById('mdFileName')||{}).value||m.filename||'';var p=proj(),g=p&&p.gh;if(!g||!ghTok()){ghOpenSetup(function(){S.modal={type:'mdexp',lay:lay,date:wd,notes:notesOn,filename:filename};renderModal()});return}
   var sel=mdSelection();if(!sel.length){closeModal();return}
-  return mdSave(sel,lay,wd,filename);
+  return mdSave(sel,lay,wd,filename,notesOn);
 }
-async function mdSave(sel,lay,wd,filename){
+async function mdSave(sel,lay,wd,filename,notesOn){
+  notesOn=!!notesOn;
   var p=proj(),g=p&&p.gh;
   var docs=[],seen={},resolved={};sel.forEach(function(x){if(!seen[x.d.id]){seen[x.d.id]=1;docs.push(x.d)}});
   docs.forEach(function(d){sel.filter(function(x){return x.d.id===d.id}).forEach(function(x){resolved[x.h&&x.h.id]=x.h?(!xReady(d)?arcSourceChapter(d,x.h):null):null})});
