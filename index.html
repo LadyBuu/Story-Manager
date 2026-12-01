@@ -280,7 +280,27 @@ var DHS={v:''};
 function schedList(){var pr=proj();return (pr&&pr.schedules)||[]}
 function schedFor(canon){return schedList().filter(function(s){return canonDate(s.date)===canon})}
 function parseSchedule(text){
-  var lines=String(text||'').replace(/^\uFEFF/,'').split(/\r?\n/).filter(function(l){return l.trim()});
+  var source=String(text||'').replace(/^\uFEFF/,'');
+  var lines=source.split(/\r?\n/).filter(function(l){return l.trim()});
+  // Hollow Blades character schedule exports are fixed-width weekly grids,
+  // with class names on the hour row and instructors on the following row.
+  if(/Character Schedule Export/i.test(source)){
+    var head=lines.find(function(l){return /Mon\\s+Tue\\s+Wed\\s+Thu\\s+Fri\\s+Sat\\s+Sun/.test(l)}), starts=[];
+    if(head){var hr=/Mon|Tue|Wed|Thu|Fri|Sat|Sun/g,hm;while((hm=hr.exec(head)))starts.push(hm.index)}
+    if(head&&starts.length===7){
+      var rows=[], pending=null;
+      function cells(line){return starts.map(function(st,i){return line.slice(st,i<6?starts[i+1]:undefined).trim()})}
+      lines.forEach(function(line){
+        var tm=/^\\s*(\\d{2}:\\d{2})\\s+/.exec(line);
+        if(tm){if(pending)rows.push(pending);var vals=cells(line);pending=[tm[1]].concat(vals.map(function(v){return v==='—'||v==='-'?'':v}))}
+        else if(pending&&/^\\s{5,}/.test(line)){
+          var names=cells(line);for(var i=0;i<7;i++)if(names[i]&&pending[i+1])pending[i+1]+=' — '+names[i];
+        }
+      });
+      if(pending)rows.push(pending);
+      if(rows.length)return {cols:['Time','Mon','Tue','Wed','Thu','Fri','Sat','Sun'],rows:rows};
+    }
+  }
   if(lines.length<2)return null;
   var tok=function(l){var out=[],re=/\S+(?: \S+)*/g,m;l=l.replace(/\t/g,'    ');while((m=re.exec(l)))out.push({t:m[0],s:m.index});return out};
   var head=tok(lines[0]);if(head.length<2)return null;
@@ -1891,7 +1911,7 @@ function schedModal(){
   var title=m.date?'Schedule · '+esc(longDate(m.date)):'Schedules';
   var body=list.map(function(s){
     var who=s.charId?nameOf('characters',s.charId):'';
-    return '<div class="sch-card"><div class="sch-h"><div><b>'+esc(s.title||'Schedule')+'</b><small>'+esc(longDate(s.date)||'No date')+(who&&(s.title||'').indexOf(who)<0?' · '+esc(who):'')+'</small></div><button class="btn sm" data-act="sch-del" data-id="'+s.id+'">Delete</button></div>'+schedTable(s)+'</div>';
+    return '<div class="sch-card"><div class="sch-h"><div><b>'+esc(s.title||'Schedule')+'</b><small>'+esc(longDate(s.date)||'No date')+(who?' · '+esc(who):' · Unassigned')+'</small></div><button class="btn sm" data-act="sch-del" data-id="'+s.id+'">Delete</button></div><label class="lab">Character</label><select class="in" data-act="sch-char-assign" data-id="'+s.id+'">'+optList('characters',s.charId,'None')+'</select>'+schedTable(s)+'</div>';
   }).join('');
   return '<h2>'+title+'</h2><div data-hl style="max-height:62vh;overflow:auto">'+(body||'<p class="hint">'+(m.date?'No schedule is attached to this date yet.':'No schedules yet. Import a .txt timetable and attach it to a date.')+'</p>')+'</div>'+
     '<div class="actions"><button class="btn" data-act="close">Close</button>'+(m.date?'<button class="btn" data-act="sched-all">All schedules</button>':'')+'<button class="btn primary" data-act="sched-import" data-date="'+esc(m.date||'')+'" data-pov="'+esc(m.pov||'')+'">'+ic('upload')+'Import .txt</button></div>';
@@ -4313,6 +4333,7 @@ clear:function(el){
   var date=el.dataset.date||'', pov=el.dataset.pov||'', inp=document.createElement('input');inp.type='file';inp.accept='.txt,text/plain';inp.multiple=true;
   inp.addEventListener('change',function(){schedFiles(inp.files,date,pov)});inp.click();
 },
+'sch-char-assign':function(el){var pr=proj();if(!pr)return;var item=(pr.schedules||[]).find(function(s){return s.id===el.dataset.id});if(!item)return;item.charId=el.value||'';save('projects',pr);renderModal();render();toast('Character assignment saved.')},
 'sch-del':function(el){var pr=proj();if(!pr)return;pr.schedules=(pr.schedules||[]).filter(function(s){return s.id!==el.dataset.id});save('projects',pr);renderModal();render();toast('Schedule deleted.')},
 'sch-go':function(){
   var m=S.modal,pr=proj();if(!pr)return;var out=[],bad=0;
