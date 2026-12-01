@@ -621,14 +621,14 @@ function pvHydrate(){Array.prototype.forEach.call(document.querySelectorAll('det
 document.addEventListener('toggle',function(e){var t=e.target;if(t&&t.tagName==='DETAILS'&&t.open)Array.prototype.forEach.call(t.querySelectorAll('.pvbox[data-pv]'),function(b){pvFill(b)})},true);
 
 /* ---------- chapter index ---------- */
-function ixSt(){S.ix=S.ix||{from:'',to:'',off:{},on:{}};S.ix.on=S.ix.on||{};return S.ix}
+function ixSt(){S.ix=S.ix||{from:'',to:'',off:{},on:{},tag:''};S.ix.on=S.ix.on||{};return S.ix}
 function ixOff(shown){var s=ixSt(),o={};shown.forEach(function(x){if(!s.on[x.key])o[x.key]=1});return o}
 function ixItems(){return rdByDate(rdItemsBase()).map(function(x){return {d:x.d,h:x.h,k:x.ek,key:rdKey(x)}})}
 function ixBounds(){
   var s=ixSt(),lo=null,hi=null,bad='';
   if((s.from||'').trim()){var a=autoKey(s.from);if(a==null)bad='I could not read the “from” date.';else lo=a}
   if((s.to||'').trim()){var b=autoKey(s.to);if(b==null)bad=bad||'I could not read the “to” date.';else hi=(b%10000===0)?b+9999:(b%100===0?b+99:b)}
-  return {lo:lo,hi:hi,bad:bad,on:lo!=null||hi!=null||!!s.arc||!!s.route};
+  return {lo:lo,hi:hi,bad:bad,on:lo!=null||hi!=null||!!s.arc||!!s.route||!!s.tag};
 }
 function ixShown(items,b){
   var s=ixSt(), as={}, rs={};
@@ -637,13 +637,16 @@ function ixShown(items,b){
   return items.filter(function(x){
     if(s.arc&&!as[chapArc(x.d,x.h||{})])return false;
     if(s.route&&!rs[routeOf(x.d)])return false;
+    if(s.tag){var ts=(x.h&&x.h.tags)||x.d.tags||[];if(ts.indexOf(s.tag)<0)return false;}
     if(b.lo==null&&b.hi==null)return true;
     if(x.k==null)return false;return (b.lo==null||x.k>=b.lo)&&(b.hi==null||x.k<=b.hi)});
 }
 function ixFilters(s){
-  var arcs=arcTree(P('arcs')), rl=routeList();
+  var arcs=arcTree(P('arcs')), rl=routeList(), tags={};
+  rdItemsBase().forEach(function(x){(x.h&&x.h.tags||x.d.tags||[]).forEach(function(t){if(t)tags[t]=1})});
   return '<select class="in" data-change="ix-flt" data-k="arc" aria-label="Only this arc"><option value="">All arcs</option>'+arcs.map(function(t){return '<option value="'+t.a.id+'"'+(s.arc===t.a.id?' selected':'')+'>'+esc(arcPath(t.a))+'</option>'}).join('')+'</select>'+
-    (rl.length>1?'<select class="in" data-change="ix-flt" data-k="route" aria-label="Only this route"><option value="">All routes</option>'+rl.map(function(x){return '<option value="'+x.r.id+'"'+(s.route===x.r.id?' selected':'')+'>'+esc(x.r.name||'Route')+'</option>'}).join('')+'</select>':'');
+    (rl.length>1?'<select class="in" data-change="ix-flt" data-k="route" aria-label="Only this route"><option value="">All routes</option>'+rl.map(function(x){return '<option value="'+x.r.id+'"'+(s.route===x.r.id?' selected':'')+'>'+esc(x.r.name||'Route')+'</option>'}).join('')+'</select>':'')+
+    '<select class="in" data-change="ix-flt" data-k="tag" aria-label="Only this tag"><option value="">All tags</option>'+Object.keys(tags).sort().map(function(t){return '<option value="'+esc(t)+'"'+(s.tag===t?' selected':'')+'>#'+esc(t)+'</option>'}).join('')+'</select>';
 }
 function ixSelected(){var on=ixSt().on,mode=ixSt().sort==='read'?'read':'date',items=mode==='read'?rdItemsBase().map(function(x){return {d:x.d,h:x.h,k:x.h?itemKey(x.h):itemKey(x.d),key:rdKey(x)}}):ixItems();return ixShown(items,ixBounds()).filter(function(x){return !!on[x.key]})}
 function ixView(){
@@ -2704,7 +2707,7 @@ function charCard(c){
   var h=dbar('Character','characters',c.id);
   h+='<div class="chead">'+avatar(c,64)+'<input class="title-in" data-bind="characters:'+c.id+':name" value="'+esc(c.name)+'" aria-label="Name" placeholder="Name"></div>';
   h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="char-sched-import" data-id="'+c.id+'">Import timetable JSON</button></div>'+(c.schedules&&c.schedules.length?'<div class="sec"><h3>Schedules</h3>'+c.schedules.map(function(x){return '<div class="actions" style="justify-content:space-between"><b>'+esc(x.name)+'</b><button class="btn sm" data-act="char-sched-view" data-id="'+c.id+'" data-sid="'+x.id+'">Visualise</button></div>'}).join('')+'</div>':'');
-  h+='<div class="stats"><div><b>'+app.length+'</b>Documents</div><div><b>'+pov.length+'</b>POV</div><div><b>'+men.length+'</b>Mentions</div><div><b>'+evs.length+'</b>Events</div></div>';
+  h+='<div class="stats"><div><b>'+charScenes(c).length+'</b>Chapters</div><div><b>'+pov.length+'</b>POV</div><div><b>'+men.length+'</b>Mentions</div><div><b>'+evs.length+'</b>Events</div></div>';
   h+='<div class="fgrid"><div class="span2"><label class="lab" for="rl-'+c.id+'">Role</label><input class="in" id="rl-'+c.id+'" data-bind="characters:'+c.id+':role" value="'+esc(c.role||'')+'" placeholder="Protagonist, mentor, rival"></div>'+
     '<div class="span2"><label class="lab" for="cn-'+c.id+'">Notes</label><textarea class="in" id="cn-'+c.id+'" data-bind="characters:'+c.id+':notes">'+esc(c.notes||'')+'</textarea></div></div>';
   h+=charSections(c);
@@ -2714,7 +2717,7 @@ function charCard(c){
     ins.map(function(r){return '<div class="relrow"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.from.id+'">'+esc(r.from.name)+'</button><span class="l">'+esc(r.label||'related')+' (set on their card)</span></div>'}).join('')+
     (!outs.length&&!ins.length?'<p class="hint">No relationships yet.</p>':'')+
     (others.length?'<div class="relform"><select class="in" id="relOther" aria-label="Other character">'+others.map(function(o){return '<option value="'+o.id+'">'+esc(o.name)+'</option>'}).join('')+'</select><input class="in" id="relLabel" data-enter="rel-add" data-id="'+c.id+'" placeholder="partner, mother, rival" aria-label="Relationship"><button class="btn" data-act="rel-add" data-id="'+c.id+'">Add</button></div>':'')+'</div>';
-  h+='<div class="sec"><h3>Documents</h3><div class="links">'+(app.length?app.map(function(d){return linkRow('documents','',d.id,rp[d.id],d.title,docSub(d,c.id,'char'))}).join(''):'<p class="hint">Not linked to any document. Add this character from a document card.</p>')+'</div></div>';
+  h+='<div class="sec"><h3>Chapters</h3><div class="links">'+(charScenes(c).length?charScenes(c).map(function(it,i){return sceneLinkRow(it,i+1,'')}).join(''):'<p class="hint">No chapters in the reading order list this character. Add them to a chapter’s Characters or POV fields.</p>')+'</div></div>';
   h+=charTimeline(c);h+=charSchedules(c);h+=calItemsSection(c);
   if(men.length)h+='<div class="sec"><h3>Mentioned in</h3><div class="links">'+men.map(function(d){return linkRow('documents','',d.id,rp[d.id],d.title)}).join('')+'</div></div>';
   if(evs.length)h+='<div class="sec"><h3>Events</h3><div class="links">'+evs.map(function(e){return linkRow('timeline','events',e.id,'',e.title,e.dateText)}).join('')+'</div></div>';
