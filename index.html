@@ -682,7 +682,7 @@ function ixView(){
   if(!all.length)rows='<div class="empty"><h1>No chapters yet</h1><p>Add Word files in the reading order and give their chapters story dates.</p></div>';
   else if(!shown.length)rows='<div class="empty"><h1>Nothing in that range</h1><p>No chapter has a story date between those two dates.</p></div>';
   shown.forEach(function(x){
-    if(x.arcPage){rows+='<div class="ixg ix-titlepage">'+esc(x.arcPage.title||x.arcPage.arcName||'Title page')+'</div>';return}
+    if(x.arcPage){if(x.arcPage.kind==='title')rows+='<div class="ixg ix-titlepage">'+esc(x.arcPage.title||x.arcPage.arcName||'Title page')+'</div>';return}
     var d=x.d,hd=x.h,dt=x.k!=null?keyLong(x.k):'No date',arc=chapArc(d,hd||{}),pov=(hd&&hd.pov)||d.pov||'',o=!!off[x.key], pos=rdPosOf(d,hd);
     if(mode==='date'&&dt!==last){rows+='<div class="ixg">'+esc(dt)+'</div>';last=dt}
     rows+='<div class="row'+(canDrag?'':' nohandle')+(S.sel===x.key?' sel':'')+(o?' off':'')+'" role="listitem" tabindex="0" data-act="ix-sel" data-id="'+esc(x.key)+'">'+(canDrag?'<button class="handle" data-handle aria-label="Move '+esc(hd?hd.title:d.title)+'. Use arrow keys or drag.">'+ic('grip',16)+'</button>':'')+
