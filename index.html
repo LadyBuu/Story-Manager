@@ -5788,13 +5788,24 @@ async function odCheck(p){
   var linked={},changed=[],renamed=0,renList=[],missing=[];
   var autoTrash=0,revived=0;
   docs.forEach(function(d){
-    var f=byOd[d.file.od.id];if(!f){if(!isTrashed(d)&&!d.file.inDel)missing.push(d);return}
+    var f=byOd[d.file.od.id];
+    if(!f){
+      if(!isTrashed(d)&&!d.file.inDel&&!d.file.missing){
+        missing.push(d);
+        d.prevVariant=d.variant||'canon';d.variant='trashed';d.file.missing=true;autoTrash++;save('documents',d,false);
+      }else if(d.file.missing)missing.push(d);
+      return;
+    }
     linked[f.id]=1;
     if(f.del){
       if(!isTrashed(d)){d.prevVariant=d.variant||'canon';d.variant='trashed';autoTrash++}
       d.file.inDel=true;save('documents',d,false);return;
     }
-    if(d.file.inDel){d.file.inDel=false;delete d.file.delFrom;if(isTrashed(d)){d.variant=(d.prevVariant&&d.prevVariant!=='trashed')?d.prevVariant:'canon';d.prevVariant='';revived++}save('documents',d,false)}
+    if(d.file.inDel||d.file.missing){
+      d.file.inDel=false;d.file.missing=false;delete d.file.delFrom;
+      if(isTrashed(d)){d.variant=(d.prevVariant&&d.prevVariant!=='trashed')?d.prevVariant:'canon';d.prevVariant='';revived++}
+      save('documents',d,false);
+    }
     var stale=f.mtime!==d.file.od.mtime;
     if(stale&&!isTrashed(d))changed.push(f);
     var oldNm=d.file.name, ren=renameFollow(d,f.name), ch=ren;
