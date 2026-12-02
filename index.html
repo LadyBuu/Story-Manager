@@ -1986,7 +1986,7 @@ function chapSortBar(d,heads,cl){
 }
 function dateHead(hd,heads,cl,d){
   if(hd===heads[0])DHS.v='';
-  if(hd.level!==cl||hd.missing||hd.moved||chapVariant(d,hd)==='trashed')return '';
+  if(hd.level!==cl||hd.missing||hd.moved||hd.titlePage||chapVariant(d,hd)==='trashed')return '';
   var t=(hd.storyDate||'').trim();if(!t||t===DHS.v)return '';
   DHS.v=t;var cn=canonDate(t)||t, n=schedFor(cn).length, pv=hd.pov||(d&&d.pov)||'';
   return '<button type="button" class="dhead" data-act="sched-open" data-date="'+esc(cn)+'" data-pov="'+esc(pv)+'" aria-label="Schedule for '+esc(longDate(t))+'">'+esc(longDate(t))+(n?' <span class="dh-s">· schedule'+(n>1?'s '+n:'')+'</span>':'')+'</button>';
@@ -2586,6 +2586,7 @@ function entityNotesHtml(type,id,notes){
   return h+'</div>';
 }
 function chapterRow(d,hd,oc){
+  if(hd.titlePage)return '<div class="ixg ix-titlepage">'+esc(hd.title||'Title page')+' <small>Title page · not a chapter</small></div>';
   var pv=nameOf('characters',hd.pov), n=(hd.characterIds||[]).length, k=d.id+':'+hd.id+':';
   var cw=chapWords(d,hd), ak=nameOf('arcs',chapArc(d,hd));
   var sum=[hd.storyDate,pv&&('POV '+pv),n&&(n+' character'+(n>1?'s':'')),ak&&hd.arcId&&('Arc '+ak),hd.variant&&variantLabel(hd.variant),(hd.tags||[]).length&&(hd.tags||[]).map(function(t){return '#'+t}).join(' '),cw!=null&&(fmtN(cw)+' words')].filter(Boolean).join(' · ');
