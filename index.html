@@ -5194,7 +5194,7 @@ async function arcExportMarkdownRun(id,chosenName,order){
       var x=all[j];if(j)lines.push('','---','');
       if(x.arcPage){
         var p=x.arcPage;
-        if(p.kind==='title'){lines.push('## '+(p.title||a.name||'Arc'),'');(p.text||'').split(/\n+/).forEach(function(t){if(t.trim())lines.push(t,'')})}
+        if(p.kind==='title'){lines.push('## '+(p.title||a.name||'Arc'),'');var passage=p.text||p.passage||p.body||p.content||'';String(passage).split(/\n+/).forEach(function(t){if(t.trim())lines.push(t,'')})}
         else if(p.kind==='image'){if(p.title)lines.push('## '+p.title,'');lines.push('> Illustration: '+(p.image&&p.image.name||'image not selected'),'');}
         else{if(p.title)lines.push('## '+p.title,'');(p.text||'').split(/\n+/).forEach(function(t){if(t.trim())lines.push(t,'')})}
       }else{
