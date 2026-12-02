@@ -6010,32 +6010,46 @@ async function odFilesGet(list,rootName){
     var files=await odDownload(list,rootName,function(n,t){S.modal={type:'busy',msg:'Downloading '+n+' of '+t+'.'};renderModal()});
     if(!files.length){if(purpose==='ixexp'&&ixModal){S.modal=ixModal;renderModal()}else closeModal();toast('Those files could not be downloaded.');return}
     if(purpose==='ixexp'&&ixModal){
-      var targets=[],seen={};
+      var targets=[],seen={},assigned={},used={};
       ixSelected().forEach(function(x){if(!seen[x.d.id]){seen[x.d.id]=1;targets.push(x.d)}});
-      var normHeads=function(hs){var o={};(hs||[]).forEach(function(h){if(h.missing||h.moved)return;var k=(h.title||'').toLowerCase().replace(/\\s+/g,' ').trim();if(k)o[k]=1});return o};
-      for(var fi=0;fi<files.length;fi++){
-        var f=files[fi],candidates=targets.filter(function(d){return d.file&&d.file.od&&d.file.od.id===f._od.id&&(!(d.file.od.drive&&f._od.drive)||d.file.od.drive===f._od.drive)});
-        var d=candidates.length===1?candidates[0]:null;
-        if(!d){candidates=targets.filter(function(x){return x.file&&x.file.name&&x.file.name.toLowerCase()===f.name.toLowerCase()});if(candidates.length===1)d=candidates[0]}
-        if(!d){
+      var normHeads=function(hs){var o={};(hs||[]).forEach(function(h){if(h.missing||h.moved)return;var k=(h.title||'').toLowerCase().replace(/\s+/g,' ').trim();if(k)o[k]=1});return o};
+      var matches=files.map(function(f){return {file:f,doc:null}});
+      // First reserve every unambiguous ID or filename match. Do this for all
+      // files before heading guesses, so a renamed file cannot steal another
+      // file's exact match.
+      matches.forEach(function(m){
+        var f=m.file,cs=targets.filter(function(d){return d.file&&d.file.od&&d.file.od.id===f._od.id&&(!(d.file.od.drive&&f._od.drive)||d.file.od.drive===f._od.drive)&&!used[d.id]});
+        if(cs.length===1)m.doc=cs[0];
+      });
+      matches.forEach(function(m){
+        if(m.doc)return;
+        var f=m.file,cs=targets.filter(function(d){return !used[d.id]&&d.file&&d.file.name&&d.file.name.toLowerCase()===f.name.toLowerCase()});
+        if(cs.length===1)m.doc=cs[0];
+      });
+      // For renamed/replaced OneDrive items, compare chapter headings only
+      // against documents not already claimed by another selected file.
+      for(var fi=0;fi<matches.length;fi++){
+        var m=matches[fi],f=m.file;
+        if(!m.doc){
           try{
             var info=await parseDocx(f),mine=normHeads(info.headings),mk=Object.keys(mine),best=null,bs=0,amb=false;
             targets.forEach(function(x){
-              if(!x.headings||!x.headings.length)return;
+              if(used[x.id]||!x.headings||!x.headings.length)return;
               var theirs=normHeads(x.headings),keys=Object.keys(theirs),inter=mk.filter(function(k){return theirs[k]}).length,uni=mk.length+keys.length-inter,score=uni?inter/uni:0;
               if(inter>=2||(mk.length===1&&keys.length===1&&inter===1)){
                 if(score>bs){bs=score;best=x;amb=false}else if(score===bs&&score>0)amb=true;
               }
             });
-            if(best&&bs>=0.6&&!amb)d=best;
+            if(best&&bs>=0.6&&!amb)m.doc=best;
           }catch(e){}
         }
-        if(d){
-          RDF[d.id]=f;delete RDP[d.id];
-          d.file=d.file||{name:f.name};renameFollow(d,f.name);
-          d.file.od={id:f._od.id,drive:f._od.drive||'',etag:f._od.etag,mtime:f._od.mtime};
-          d.file.url=f._od.url||d.file.url||'';d.file.stale=false;d.file.missing=false;
-          save('documents',d,true);
+        if(m.doc){
+          used[m.doc.id]=1;
+          RDF[m.doc.id]=f;delete RDP[m.doc.id];
+          m.doc.file=m.doc.file||{name:f.name};renameFollow(m.doc,f.name);
+          m.doc.file.od={id:f._od.id,drive:f._od.drive||'',etag:f._od.etag,mtime:f._od.mtime};
+          m.doc.file.url=f._od.url||m.doc.file.url||'';m.doc.file.stale=false;m.doc.file.missing=false;
+          save('documents',m.doc,true);
         }
       }
       var still=[],seen2={};ixSelected().forEach(function(x){if(!seen2[x.d.id]){seen2[x.d.id]=1;if(!xReady(x.d))still.push(x.d)}});
