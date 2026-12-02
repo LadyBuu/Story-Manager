@@ -716,7 +716,8 @@ function ixExpModal(){
     '<label class="chk" style="margin-top:10px"><input type="checkbox" id="ixDate"'+(m.date?' checked':'')+'><span>Put the story date above each chapter</span></label>'+
     '<label class="chk"><input type="checkbox" id="ixPb"'+(m.pb?' checked':'')+'><span>Start each chapter on a new page</span></label>'+'<label class="chk"><input type="checkbox" id="ixNotes"'+(m.notes?' checked':'')+'><span>Include notes after each chapter</span></label>'+
     '<label class="chk"><input type="checkbox" id="ixMark"'+(m.mark?' checked':'')+'><span><b>Mark them as extracted in the originals</b><small>Off: the new file is added but left out of reading order and the timeline, so nothing counts twice. On: the new file takes over from the originals, like Extract.</small></span></label>'+
-    (m.missing&&m.missing.length?'<p class="hint">These source files need to be selected before export: <b>'+m.missing.map(esc).join(', ')+'</b>. Choose all the Word files in one go.</p><p><button class="btn" data-act="ix-pick-files">Pick Word files</button></p>':'')+\n    '<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="ix-export-go">Export</button></div>';
+    (m.missing&&m.missing.length?'<p class="hint">These source files need to be selected before export: <b>'+m.missing.map(esc).join(', ')+'</b>. Choose all the Word files in one go.</p><p><button class="btn" data-act="ix-pick-files">Pick Word files</button></p>':'')+
+    '<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="ix-export-go">Export</button></div>';
 }
 /* ---------- GitHub: one private repository per story, Markdown export ---------- */
 var GH={api:'https://api.github.com'};
@@ -4093,7 +4094,8 @@ clear:function(el){
 'doc-export-word':function(el){docExportWord(el.dataset.id)},
 'doc-export-md':function(el){docExportMarkdown(el.dataset.id)},
 'ix-export':function(){var s=ixSt(),nm='Chapters';if((s.from||'').trim()||(s.to||'').trim())nm+=' '+((s.from||'').trim()||'start')+' to '+((s.to||'').trim()||'end');else nm+=' in story order';S.modal={type:'ixexp',name:nm,date:true,pb:true,mark:false};renderModal()},
-'ix-export-go':function(){ixRun()},\n 'ix-pick-files':function(){var f=$('#fileRead');if(f)f.click()},
+'ix-export-go':function(){ixRun()},
+ 'ix-pick-files':function(){var f=$('#fileRead');if(f)f.click()},
 'cal-mode':function(el){S.calMode=el.dataset.v;render()},
 'cal-addyear':function(){var e=document.getElementById('cal-ay'),y=parseInt(e&&e.value,10),pr=proj();if(!pr)return;if(!(y>=100&&y<=9999)){toast('Use a year between 100 and 9999.');return}pr.calYears=(pr.calYears||[]).filter(function(v){return v!==y}).concat([y]).sort(function(a,b){return a-b});save('projects',pr);S.calY=y;render()},
 'sch-rest':function(el){var w=+el.dataset.w,cur=schoolRest().slice(),i=cur.indexOf(w);if(i>-1)cur.splice(i,1);else cur.push(w);schoolWrite(function(s){s.rest=cur.sort(function(a,b){return a-b})});render()},
@@ -4920,7 +4922,8 @@ $('#fileRead').addEventListener('change',function(){
   });
   if(!hit)toast('None of those files match a document by name.');
   if(S.modal&&S.modal.type==='xport'){S.modal.err='';renderModal();return}
-  if(S.modal&&S.modal.type==='ixexp'&&S.modal.missing){var mm=S.modal,still=[],seenIx={};ixSelected().forEach(function(x){if(!seenIx[x.d.id]){seenIx[x.d.id]=1;if(!xReady(x.d))still.push(x.d)}});mm.missing=still.map(function(d){return d.file&&d.file.name||d.title});renderModal();if(!still.length){mm.missing=null;ixRun()}return}\n  if(S.modal&&S.modal.type==='swsync'){renderModal();return}
+  if(S.modal&&S.modal.type==='ixexp'&&S.modal.missing){var mm=S.modal,still=[],seenIx={};ixSelected().forEach(function(x){if(!seenIx[x.d.id]){seenIx[x.d.id]=1;if(!xReady(x.d))still.push(x.d)}});mm.missing=still.map(function(d){return d.file&&d.file.name||d.title});renderModal();if(!still.length){mm.missing=null;ixRun()}return}
+  if(S.modal&&S.modal.type==='swsync'){renderModal();return}
   renderReader(true);
 });
 $('#fileExtract').addEventListener('change',function(){
