@@ -6018,13 +6018,13 @@ async function odFilesGet(list,rootName){
       // files before heading guesses, so a renamed file cannot steal another
       // file's exact match.
       matches.forEach(function(m){
-        var f=m.file,cs=targets.filter(function(d){return d.file&&d.file.od&&d.file.od.id===f._od.id&&(!(d.file.od.drive&&f._od.drive)||d.file.od.drive===f._od.drive)&&!used[d.id]});
-        if(cs.length===1)m.doc=cs[0];
+        var f=m.file,cs=targets.filter(function(d){return !used[d.id]&&d.file&&d.file.od&&d.file.od.id===f._od.id&&(!(d.file.od.drive&&f._od.drive)||d.file.od.drive===f._od.drive)});
+        if(cs.length===1){m.doc=cs[0];used[m.doc.id]=1}
       });
       matches.forEach(function(m){
         if(m.doc)return;
         var f=m.file,cs=targets.filter(function(d){return !used[d.id]&&d.file&&d.file.name&&d.file.name.toLowerCase()===f.name.toLowerCase()});
-        if(cs.length===1)m.doc=cs[0];
+        if(cs.length===1){m.doc=cs[0];used[m.doc.id]=1}
       });
       // For renamed/replaced OneDrive items, compare chapter headings only
       // against documents not already claimed by another selected file.
