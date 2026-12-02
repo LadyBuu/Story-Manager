@@ -1228,6 +1228,7 @@ function acCapture(){
   if((v=g('acX'))!==null)m.text=v;
   if((v=g('acSD'))!==null)m.sdoc=v;
   if((v=g('acSH'))!==null)m.shid=v;
+  var mark=document.getElementById('acMark');if(mark)m.markSource=!!mark.checked;
   if((v=g('acAf'))!==null)m.after=v;
   if((v=g('acLv'))!==null)m.level=+v;
 }
@@ -1241,7 +1242,8 @@ function acModal(){
     '<div class="seg" role="group" aria-label="Source" style="margin-bottom:10px"><button data-act="ac-src" data-v="paste" aria-pressed="'+(m.src!=='doc')+'">Paste text</button><button data-act="ac-src" data-v="doc" aria-pressed="'+(m.src==='doc')+'">From another document</button></div>';
   if(m.src==='doc'){
     h+='<label class="lab" for="acSD">Document</label><select class="in" id="acSD" data-change="ac-sync"><option value="">Choose a document</option>'+docs.map(function(x){return '<option value="'+x.id+'"'+(m.sdoc===x.id?' selected':'')+'>'+esc(x.title||x.file.name||'Untitled')+'</option>'}).join('')+'</select>'+
-      (sd?'<label class="lab" for="acSH" style="margin-top:8px">Chapter</label><select class="in" id="acSH"><option value="">Whole document</option>'+shs.map(function(x){return '<option value="'+x.id+'"'+(m.shid===x.id?' selected':'')+'>'+esc('  '.repeat(Math.max(0,x.level-1))+ftitle(x))+'</option>'}).join('')+'</select>':'')+
+      (sd?'<label class="lab" for="acSH" style="margin-top:8px">Chapter</label><select class="in" id="acSH"><option value="">Whole document</option>'+shs.map(function(x){return '<option value="'+x.id+'"'+(m.shid===x.id?' selected':'')+'>'+esc('  '.repeat(Math.max(0,x.level-1))+ftitle(x))+'</option>'}).join('')+'</select>'+
+        '<label class="chk" style="margin-top:10px"><input type="checkbox" id="acMark"'+(m.markSource?' checked':'')+'><span><b>Mark as extracted in the source document</b><small>Marks the selected chapter (including its subheadings), or all chapters if you selected the whole document. The source text stays in Word; this updates its status in the organiser.</small></span></label>':'')+
       '<p class="hint" style="margin-top:6px">Text and headings are copied as plain paragraphs. Italics, images and footnotes are not carried over.</p>';
   }else{
     h+='<label class="lab" for="acT">Chapter title</label><input class="in" id="acT" value="'+esc(m.title||'')+'" placeholder="Leave empty to add text with no heading">'+
@@ -1252,6 +1254,20 @@ function acModal(){
     '<p class="hint" style="margin:10px 0 0">'+(d.file&&d.file.gh?'The text is added to the Markdown file in your private GitHub repository as a new save. Earlier versions stay in GitHub history.':EXT.auto(d)?'A copy of the file is saved first in a hidden “.so-backups” folder next to it. If the file changed in OneDrive meanwhile, nothing is written. Close it in Word first.':(RDF[d.id]?'The change goes into a copy in your downloads.':'Pick the Word file first (use Refresh on this document).'))+'</p>'+
     '<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="ac-go"'+(xReady(d)?'':' disabled')+'>'+(d.file&&d.file.gh?'Add to file':'Add to Word')+'</button></div>';
   return h;
+}
+function acMarkSource(sd,shid,dest){
+  if(!sd||!dest)return 0;
+  var hs=sd.headings||[],start=shid?hs.findIndex(function(x){return x.id===shid}):0;
+  if(start<0)return 0;
+  var end=hs.length;
+  if(shid){var root=hs[start];end=start+1;while(end<hs.length&&hs[end].level>root.level)end++}
+  var ts=new Date().toISOString(),n=0;
+  for(var i=start;i<end;i++){
+    if(hs[i].missing||hs[i].moved)continue;
+    hs[i].moved={to:dest.id,name:dest.file&&dest.file.name||dest.title||'the destination file',at:ts};n++;
+  }
+  if(n)save('documents',sd,true);
+  return n;
 }
 async function acRun(){
   acCapture();
@@ -1280,7 +1296,8 @@ async function acRun(){
     }
   }catch(e){toast('Could not read the source ('+((e&&e.message)||'error')+').');return}
   var ah=m.after&&(d.headings||[]).find(function(x){return x.id===m.after}), after=ah?hdWant(d,ah):null;
-  if(d.file&&d.file.gh){await ghAddChapter(d,items,ah);return}
+  var sourceDoc=m.src==='doc'&&m.markSource?byId('documents',m.sdoc):null;
+  if(d.file&&d.file.gh){await ghAddChapter(d,items,ah);if(sourceDoc){acMarkSource(sourceDoc,m.shid,d);render()}return}
   S.modal={type:'busy',msg:'Writing to the Word file.'};renderModal();
   try{
     if(EXT.auto(d)&&EXT.sync){
@@ -1293,7 +1310,8 @@ async function acRun(){
       closeModal();
     }
     PVC={};delete RDP[d.id];
-    toast('Chapter added'+(EXT.auto(d)&&EXT.sync?'.':'. A changed copy is in your downloads.'));
+    if(sourceDoc){var marked=acMarkSource(sourceDoc,m.shid,d);if(marked)render()}
+    toast('Chapter added'+(EXT.auto(d)&&EXT.sync?'.':'. A changed copy is in your downloads.')+(sourceDoc&&marked?' Source document marked as extracted.':''));
   }catch(err){
     closeModal();
     if(err&&err.code==='anchor')toast('I could not find that chapter in the file, so nothing was written. Refresh the document and try again.');
