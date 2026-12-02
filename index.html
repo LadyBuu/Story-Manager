@@ -2827,7 +2827,7 @@ function arcCard(a){
   if(mine.length)h+='<div class="sbar" role="img" aria-label="Progress by status">'+STATUSES.filter(function(s){return cnt[s]}).map(function(s){return '<i style="flex:'+cnt[s]+';--st:var(--st-'+s.toLowerCase()+')"></i>'}).join('')+'</div><div class="legend">'+STATUSES.filter(function(s){return cnt[s]}).map(function(s){return '<span><i style="--st:var(--st-'+s.toLowerCase()+')"></i>'+cnt[s]+' '+s+'</span>'}).join('')+'</div>';
   h+='<div class="fgrid"><div class="span2"><label class="lab" for="asu-'+a.id+'">Summary</label><textarea class="in" id="asu-'+a.id+'" rows="3" data-bind="arcs:'+a.id+':summary" placeholder="What this arc is about, in a few lines">'+esc(a.summary||'')+'</textarea></div></div>';
   h+=entityNotesHtml('arcs',a.id,a.notes||[]);
-  var bare=mine.filter(function(d){return !chapters(d).length});
+  var bare=mine.filter(function(d){return !chapters(d).length&&!(d.headings||[]).some(function(x){return x.titlePage&&chapArc(d,x)===a.id})});
   var byDoc={};achs.forEach(function(x){(byDoc[x.d.id]=byDoc[x.d.id]||{d:x.d,l:[]}).l.push(x.h)});
   var ords=Object.keys(byDoc).map(function(k){return byDoc[k]}), arcOrder=(proj()||{}).arcChapterOrder||'document';
   if(arcOrder==='date'){
