@@ -643,7 +643,7 @@ document.addEventListener('toggle',function(e){var t=e.target;if(t&&t.tagName===
 /* ---------- chapter index ---------- */
 function ixSt(){S.ix=S.ix||{from:'',to:'',off:{},on:{},tag:''};S.ix.on=S.ix.on||{};return S.ix}
 function ixOff(shown){var s=ixSt(),o={};shown.forEach(function(x){if(!s.on[x.key])o[x.key]=1});return o}
-function ixItems(){return rdByDate(rdItemsBase()).map(function(x){return {d:x.d,h:x.h,k:x.ek,key:rdKey(x)}})}
+function ixItems(){return rdByDate(rdItemsBase()).map(function(x){return {d:x.d,h:x.h,arcPage:x.arcPage||null,k:x.ek,key:rdKey(x)}})}
 function ixBounds(){
   var s=ixSt(),lo=null,hi=null,bad='';
   if((s.from||'').trim()){var a=autoKey(s.from);if(a==null)bad='I could not read the “from” date.';else lo=a}
@@ -668,12 +668,12 @@ function ixFilters(s){
     (rl.length>1?'<select class="in" data-change="ix-flt" data-k="route" aria-label="Only this route"><option value="">All routes</option>'+rl.map(function(x){return '<option value="'+x.r.id+'"'+(s.route===x.r.id?' selected':'')+'>'+esc(x.r.name||'Route')+'</option>'}).join('')+'</select>':'')+
     '<select class="in" data-change="ix-flt" data-k="tag" aria-label="Only this tag"><option value="">All tags</option>'+Object.keys(tags).sort().map(function(t){return '<option value="'+esc(t)+'"'+(s.tag===t?' selected':'')+'>#'+esc(t)+'</option>'}).join('')+'</select>';
 }
-function ixSelected(){var on=ixSt().on,mode=ixSt().sort==='read'?'read':'date',items=mode==='read'?rdItemsBase().map(function(x){return {d:x.d,h:x.h,k:x.h?itemKey(x.h):itemKey(x.d),key:rdKey(x)}}):ixItems();return ixShown(items,ixBounds()).filter(function(x){return !!on[x.key]})}
+function ixSelected(){var on=ixSt().on,mode=ixSt().sort==='read'?'read':'date',items=mode==='read'?rdItemsBase().map(function(x){return {d:x.d,h:x.h,arcPage:x.arcPage||null,k:x.h?itemKey(x.h):(x.arcPage?null:itemKey(x.d)),key:rdKey(x)}}):ixItems();return ixShown(items,ixBounds()).filter(function(x){return !x.arcPage&&!!on[x.key]})}
 function ixView(){
   var s=ixSt(), mode=s.sort==='read'?'read':'date', b=ixBounds();
-  var all=mode==='read'?rdItemsBase().map(function(x){return {d:x.d,h:x.h,k:x.h?itemKey(x.h):(itemKey(x.d)),key:rdKey(x)}}):ixItems();
-  var shown=ixShown(all,b), off=ixOff(shown), n=shown.filter(function(x){return !off[x.key]}).length, canDrag=mode==='read'&&!b.on;
-  var head='<div class="lhead"><div class="ltitle"><h1>Chapters</h1><span class="cnt">'+(b.on?shown.length+' of '+all.length:all.length)+'</span></div><div class="lact"><button class="btn primary" data-act="ix-export"'+(n?'':' disabled')+'>Export '+n+' to Word</button><button class="btn" data-act="ix-md"'+(n?'':' disabled')+'>Export '+n+' as Markdown</button></div></div>'+
+  var all=mode==='read'?rdItemsBase().map(function(x){return {d:x.d,h:x.h,arcPage:x.arcPage||null,k:x.h?itemKey(x.h):(x.arcPage?null:itemKey(x.d)),key:rdKey(x)}}):ixItems();
+  var shown=ixShown(all,b), off=ixOff(shown), n=shown.filter(function(x){return !x.arcPage&&!off[x.key]}).length, canDrag=mode==='read'&&!b.on;
+  var head='<div class="lhead"><div class="ltitle"><h1>Chapters</h1><span class="cnt">'+(b.on?shown.filter(function(x){return !x.arcPage}).length+' of '+all.filter(function(x){return !x.arcPage}).length:all.filter(function(x){return !x.arcPage}).length)+'</span></div><div class="lact"><button class="btn primary" data-act="ix-export"'+(n?'':' disabled')+'>Export '+n+' to Word</button><button class="btn" data-act="ix-md"'+(n?'':' disabled')+'>Export '+n+' as Markdown</button></div></div>'+
     '<div class="ixf"><div class="seg ixsort" role="group" aria-label="Order"><button data-act="ix-sort" data-v="date" aria-pressed="'+(mode==='date')+'">Story date</button><button data-act="ix-sort" data-v="read" aria-pressed="'+(mode==='read')+'">Reading order</button></div><button class="btn sm" data-act="read-canon" aria-pressed="'+rdCanonOnly()+'">Canon only</button></div>'+
     '<div class="ixf"><label class="ixl"><span class="lab">From</span><input class="in" id="ix-from" value="'+esc(s.from)+'" placeholder="e.g. March 1250" data-change="ix-range"></label><label class="ixl"><span class="lab">To</span><input class="in" id="ix-to" value="'+esc(s.to)+'" placeholder="e.g. 9 June 1250" data-change="ix-range"></label>'+
     ixFilters(s)+(b.on?'<button class="btn sm" data-act="ix-clear">Clear filters</button>':'')+(shown.length?'<button class="btn sm" data-act="ix-all" data-v="1">Tick all</button><button class="btn sm" data-act="ix-all" data-v="0">Untick all</button>':'')+'</div>'+
@@ -682,6 +682,7 @@ function ixView(){
   if(!all.length)rows='<div class="empty"><h1>No chapters yet</h1><p>Add Word files in the reading order and give their chapters story dates.</p></div>';
   else if(!shown.length)rows='<div class="empty"><h1>Nothing in that range</h1><p>No chapter has a story date between those two dates.</p></div>';
   shown.forEach(function(x){
+    if(x.arcPage){if(mode==='read')rows+='<div class="ixg ix-titlepage">'+esc(x.arcPage.title||x.arcPage.arcName||'Title page')+'</div>';return}
     var d=x.d,hd=x.h,dt=x.k!=null?keyLong(x.k):'No date',arc=chapArc(d,hd||{}),pov=(hd&&hd.pov)||d.pov||'',o=!!off[x.key], pos=rdPosOf(d,hd);
     if(mode==='date'&&dt!==last){rows+='<div class="ixg">'+esc(dt)+'</div>';last=dt}
     rows+='<div class="row'+(canDrag?'':' nohandle')+(S.sel===x.key?' sel':'')+(o?' off':'')+'" role="listitem" tabindex="0" data-act="ix-sel" data-id="'+esc(x.key)+'">'+(canDrag?'<button class="handle" data-handle aria-label="Move '+esc(hd?hd.title:d.title)+'. Use arrow keys or drag.">'+ic('grip',16)+'</button>':'')+
@@ -2078,7 +2079,7 @@ function kin(d,h){
   var cur=h.level;for(var k=i-1;k>=0;k--){if(hs[k].level<cur){o.push(hs[k]);cur=hs[k].level}}
   return o.filter(liveH);
 }
-function chapters(d){var l=chapLvl(d);ensureHeads(d);return (d.headings||[]).filter(function(x){return x.level===l&&liveH(x)})}
+function chapters(d){var l=chapLvl(d);ensureHeads(d);return (d.headings||[]).filter(function(x){return x.level===l&&liveH(x)&&!x.titlePage})}
 function normTag(s){return (s||'').trim().replace(/^#+/,'').toLowerCase().replace(/\s+/g,'-')}
 function docTags(d){var m={},o=[];(d.tags||[]).concat([].concat.apply([],allHeads(d).map(function(x){return x.tags||[]}))).forEach(function(t){if(!m[t]){m[t]=1;o.push(t)}});return o}
 function hasMoved(d){return (d.headings||[]).some(function(x){return x.moved})}
@@ -2605,7 +2606,7 @@ function chapterRow(d,hd,oc){
     '<div class="chapsec"><span class="lab">Tags</span><div class="chips">'+(hd.tags||[]).map(function(t){return '<span class="chip mut">#'+esc(t)+'<button class="x" data-act="ctag-del" data-id="'+d.id+'" data-hid="'+hd.id+'" data-v="'+esc(t)+'" aria-label="Remove tag '+esc(t)+'">'+ic('x',12)+'</button></span>'}).join('')+'</div><div class="addrow"><input class="in" id="ct-'+hd.id+'" data-enter="ctag-add" data-id="'+d.id+'" data-hid="'+hd.id+'" placeholder="Add tags, separated by commas" aria-label="New tags for this chapter"><button class="btn" data-act="ctag-add" data-id="'+d.id+'" data-hid="'+hd.id+'">Add</button></div></div>'+
     '<div class="chapsec"><span class="lab">Characters</span><div class="chips">'+chipsFor(d,hd,'characterIds','characters')+add('characterIds','characters','character')+'</div></div>'+
     '<div class="chapsec"><span class="lab">Locations</span><div class="chips">'+chipsFor(d,hd,'locationIds','locations')+add('locationIds','locations','location')+'</div></div>'+
-    '<div class="chapsec"><button class="btn sm" data-act="read-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Read this</button>'+(hd.level===chapLvl(d)?'<button class="btn sm" style="margin-left:8px" data-act="ext-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Extract this chapter to a new file</button>'+(d.file&&d.file.gh?'':'<button class="btn sm" style="margin-left:8px" data-act="mv-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Move or copy to another file</button>'):'')+'</div>'+
+    '<div class="chapsec"><button class="btn sm" data-act="read-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Read this</button>'+(hd.level===chapLvl(d)?'<button class="btn sm" style="margin-left:8px" data-act="chap-title-page" data-id="'+d.id+'" data-hid="'+hd.id+'">Make title page</button><button class="btn sm" style="margin-left:8px" data-act="ext-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Extract this chapter to a new file</button>'+(d.file&&d.file.gh?'':'<button class="btn sm" style="margin-left:8px" data-act="mv-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Move or copy to another file</button>'):'')+'</div>'+
     '</div></details>';
 }
 function fileSummary(d){
@@ -2806,6 +2807,7 @@ function eventCard(e){
 }
 
 function fitImage(f,max,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.82))};im.onerror=function(){cb(null)};im.src=r.result};r.onerror=function(){cb(null)};r.readAsDataURL(f)}
+function arcNormalizePages(a){var src=a.pages||[],out=[];src.forEach(function(p){if(p.kind==='passage'){var prev=out.length?out[out.length-1]:null;if(prev&&prev.kind==='title'){var extra=[p.title&&p.title!==prev.title?p.title:'',p.text||''].filter(Boolean).join('\n\n');if(extra)prev.text=[prev.text||'',extra].filter(Boolean).join('\n\n')}else out.push({id:p.id||uid(),kind:'title',title:p.title||a.name||'Arc',text:p.text||'',position:p.position||'before'})}else out.push(p)});if(src.length!==out.length||src.some(function(p){return p.kind==='passage'})){a.pages=out;save('arcs',a,true)}return a.pages||[]}
 function arcCover(a){
   return '<div class="arccov" style="display:flex;gap:12px;align-items:flex-end;margin:0 0 12px">'+(arcPic(a)?'<img src="'+esc(arcSrc(a))+'" alt="Cover picture of '+esc(a.name||'this arc')+'" style="max-width:150px;max-height:200px;border-radius:6px;object-fit:cover">':'')+
     '<span style="display:flex;flex-wrap:wrap;gap:6px"><button class="btn sm" data-act="arc-cover" data-id="'+a.id+'">'+(a.cover?'Replace cover picture':'Add a cover picture')+'</button>'+(a.cover?'<a class="btn sm" download="'+esc(picName(a.name)||'cover')+'.jpg" href="'+a.cover+'">Download</a>'+(S.mode==='od'&&(proj()||{}).portraitFolder?'<button class="btn sm" data-act="arc-cover-od" data-id="'+a.id+'">Save to portraits folder</button>':'')+'<button class="btn sm" data-act="arc-cover-del" data-id="'+a.id+'">Remove</button>':'')+'</span></div>'+(S.mode==='od'&&(proj()||{}).portraitFolder?'<p class="hint" style="margin:-6px 0 10px">Or drop a picture named “'+esc(picName(a.name))+'” in your portraits folder and it is picked up automatically.</p>':'');
@@ -2839,9 +2841,9 @@ function arcCard(a){
     }).join('')+'</div>';
   }).join(''):'<p class="hint">No chapters in this arc yet. Set the arc on a chapter, in Documents, Chapters or here.</p>'))+'</div>';
   if(bare.length)h+='<div class="sec"><h3>Files without chapters</h3><div class="links">'+bare.map(function(d){return linkRow('documents','',d.id,rp[d.id],d.title,d.status)}).join('')+'</div></div>';
-  var pages=a.pages||[];
-  h+='<div class="sec"><h3>Arc pages</h3><p class="hint">Add front matter, passage pages or illustrations and arrange them in the reading order. Illustrations are selected from your OneDrive illustrations folder.</p><div class="actions" style="justify-content:flex-start"><button class="btn sm" data-act="arc-page-add" data-id="'+a.id+'" data-kind="title">Add title page</button><button class="btn sm" data-act="arc-page-add" data-id="'+a.id+'" data-kind="passage">Add passage page</button><button class="btn sm" data-act="arc-page-add" data-id="'+a.id+'" data-kind="image"'+(!(proj()||{}).illustrationFolder?' disabled title="Choose an illustrations folder in OneDrive settings first"':'')+'>Add illustrated page</button></div>';
-  h+=pages.length?pages.map(function(p,i){return '<div class="sec"><div class="arcdoc-h"><b>'+(i+1)+'. '+(p.kind==='title'?'Title page':p.kind==='image'?'Illustrated page':'Passage page')+'</b><span><button class="btn sm" data-act="arc-page-move" data-id="'+a.id+'" data-i="'+i+'" data-d="-1"'+(i===0?' disabled':'')+'>↑</button> <button class="btn sm" data-act="arc-page-move" data-id="'+a.id+'" data-i="'+i+'" data-d="1"'+(i===pages.length-1?' disabled':'')+'>↓</button> <button class="btn sm" data-act="arc-page-del" data-id="'+a.id+'" data-i="'+i+'">Remove</button></span></div><label class="lab">Place in arc</label><select class="in" data-arcpage="'+a.id+':'+i+':position"><option value="before"'+((p.position||'before')==='before'?' selected':'')+'>Before the first chapter</option><option value="after"'+(p.position==='after'?' selected':'')+'>After the last chapter</option></select><label class="lab">'+(p.kind==='title'?'Title':'Heading (optional)')+'</label><input class="in" data-arcpage="'+a.id+':'+i+':title" value="'+esc(p.title||'')+'" placeholder="'+(p.kind==='title'?'Arc title':'Passage heading')+'">'+(p.kind==='passage'?'<label class="lab">Passage</label><textarea class="in" rows="5" data-arcpage="'+a.id+':'+i+':text" placeholder="Write passage text">'+esc(p.text||'')+'</textarea>':p.kind==='image'?'<p class="hint">'+esc(p.image?p.image.name:'No image selected')+'</p><button class="btn sm" data-act="arc-image-open" data-id="'+a.id+'" data-i="'+i+'">'+(p.image?'Change image':'Choose image from OneDrive')+'</button>':'')+'</div>'}).join(''):'<p class="hint">No custom pages yet.</p>';
+  var pages=arcNormalizePages(a);
+  h+='<div class="sec"><h3>Arc pages</h3><p class="hint">Title pages separate arcs in the chapter view and reading order. Add an optional passage to the same page. Illustrated pages remain separate. Pages are included in reading and exports, but are not chapters. Illustrations are selected from your OneDrive illustrations folder.</p><div class="actions" style="justify-content:flex-start"><button class="btn sm" data-act="arc-page-add" data-id="'+a.id+'" data-kind="title">Add title page</button><button class="btn sm" data-act="arc-page-add" data-id="'+a.id+'" data-kind="image"'+(!(proj()||{}).illustrationFolder?' disabled title="Choose an illustrations folder in OneDrive settings first"':'')+'>Add illustrated page</button></div>';
+  h+=pages.length?pages.map(function(p,i){return '<div class="sec"><div class="arcdoc-h"><b>'+(i+1)+'. '+(p.kind==='title'?'Title page':p.kind==='image'?'Illustrated page':'Passage page')+'</b><span><button class="btn sm" data-act="arc-page-move" data-id="'+a.id+'" data-i="'+i+'" data-d="-1"'+(i===0?' disabled':'')+'>↑</button> <button class="btn sm" data-act="arc-page-move" data-id="'+a.id+'" data-i="'+i+'" data-d="1"'+(i===pages.length-1?' disabled':'')+'>↓</button> <button class="btn sm" data-act="arc-page-del" data-id="'+a.id+'" data-i="'+i+'">Remove</button></span></div><label class="lab">Place in arc</label><select class="in" data-arcpage="'+a.id+':'+i+':position"><option value="before"'+((p.position||'before')==='before'?' selected':'')+'>Before the first chapter</option><option value="after"'+(p.position==='after'?' selected':'')+'>After the last chapter</option></select><label class="lab">'+(p.kind==='title'?'Title':'Heading (optional)')+'</label><input class="in" data-arcpage="'+a.id+':'+i+':title" value="'+esc(p.title||'')+'" placeholder="'+(p.kind==='title'?'Arc title':'Passage heading')+'">'+(p.kind==='title'?'<label class="lab">Passage (optional)</label><textarea class="in" rows="5" data-arcpage="'+a.id+':'+i+':text" placeholder="Leave empty for a title-only page">'+esc(p.text||'')+'</textarea>':p.kind==='image'?'<p class="hint">'+esc(p.image?p.image.name:'No image selected')+'</p><button class="btn sm" data-act="arc-image-open" data-id="'+a.id+'" data-i="'+i+'">'+(p.image?'Change image':'Choose image from OneDrive')+'</button>':'')+'</div>'}).join(''):'<p class="hint">No custom pages yet.</p>';
   h+='</div>';
   return h;
 }
@@ -3933,7 +3935,8 @@ var A={
 nav:function(el){go(el.dataset.view)},
 select:function(el){S.sel=el.dataset.id;render();$('#detail').scrollTop=0},
 back:function(){S.sel=null;render()},
-'chap-go':function(el){
+'chap-title-page':async function(el){await chapterToTitlePage(el);},
+ 'chap-go':function(el){
   closeModal();var d=byId('documents',el.dataset.id);if(!d)return;
   S.chapOpen=S.chapOpen||{};if(el.dataset.hid)S.chapOpen[el.dataset.hid]=true;
   if(!inChain()[routeOf(d)]){S.rid=routeOf(d);S.rids=[routeOf(d)]}
@@ -4426,6 +4429,7 @@ clear:function(el){
 'read-copy':async function(){
   var items=rdItems(),it=items[rdPos(items)];if(!it)return;
   try{
+    if(it.arcPage){var apt=it.arcPage.title||it.arcPage.arcName||'',apc=it.arcPage.text||'',atxt=[apt,apc].filter(Boolean).join('\n\n');var acopy=function(){toast('Title page copied.')};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(atxt).then(acopy).catch(function(){toast('Your browser blocked copying.')});else{var ta=document.createElement('textarea');ta.value=atxt;document.body.appendChild(ta);ta.select();var aok=false;try{aok=document.execCommand('copy')}catch(e){}ta.remove();if(aok)acopy();else toast('Your browser blocked copying.')}return}
     var paras=await rdParas(it.d,false);if(!paras){toast('This file is not connected to the reader yet.');return}
     var seg=rdSlice(it.d,it.h,paras);if(!seg){toast('Could not find that chapter in the file.');return}
     var txt=seg.filter(function(x){return x.text&&x.text.trim()&&!(x.lv===0&&isDateP(x))}).map(function(x){return x.text}).join('\n\n');
@@ -4664,7 +4668,7 @@ path:function(){S.modal={type:'path',aux:false};renderModal()},
  'arc-export-go':function(){var m=S.modal,id=m.arcId;m.order=(document.getElementById('arcExpOrder')||{}).value||'doc';arcExportRunNow(id)},
  'arc-export-md':function(el){var a=byId('arcs',el.dataset.id);if(!a)return;var arcs=sortBy(P('arcs'),'order'),n=arcs.findIndex(function(x){return x.id===a.id})+1,ord=String(n||1).padStart(3,'0'),nm=cleanName(a.name||'Arc'),already=new RegExp('^(?:'+ord+'|'+(n||1)+')(?:[-_. ]|$)','i').test(nm);S.modal={type:'arcmd',arcId:a.id,filename:cleanName((already?'':ord+'-')+nm)};renderModal()},
  'arc-md-go':function(){var m=S.modal,id=m.arcId,name=(document.getElementById('arcMdName')||{}).value||m.filename;m.order=(document.getElementById('arcMdOrder')||{}).value||'doc';m.notes=!!((document.getElementById('arcMdNotes')||{}).checked);arcExportMarkdownRun(id,name,m.order)},
-'arc-page-add':function(el){var a=byId('arcs',el.dataset.id);if(!a)return;var pages=a.pages||(a.pages=[]);pages.push({id:uid(),kind:el.dataset.kind,title:el.dataset.kind==='title'?(a.name||'Arc'):'',text:''});save('arcs',a);render();},
+'arc-page-add':function(el){var a=byId('arcs',el.dataset.id);if(!a)return;var pages=a.pages||(a.pages=[]);pages.push({id:uid(),kind:el.dataset.kind,title:el.dataset.kind==='title'?(a.name||'Arc'):'',text:'',position:'before'});save('arcs',a);render();},
 'arc-image-open':function(el){arcImagesOpen(el.dataset.id,+el.dataset.i)},
 'arc-image-use':function(el){var m=S.modal,x=m&&m.items&&m.items[+el.dataset.i],a=m&&byId('arcs',m.arcId),pg=a&&a.pages&&a.pages[m.pageIndex];if(!x||!pg)return;pg.image={id:x.id,name:x.name};save('arcs',a);closeModal();render();},
 'arc-page-del':function(el){var a=byId('arcs',el.dataset.id);if(!a||!a.pages)return;a.pages.splice(+el.dataset.i,1);save('arcs',a);render();},
@@ -5118,8 +5122,8 @@ async function renderReader(keepScroll){
   var lastD=null, gk=function(x){return rdChron()?String(x.ek==null?'none':x.ek):x.d.id};items.forEach(function(x,j){if(gk(x)!==lastD){if(lastD!==null)sel+='</optgroup>';sel+='<optgroup label="'+esc(rdChron()?(x.ek!=null?keyLong(x.ek):'No date'):(x.d.title||'Untitled'))+'">';lastD=gk(x)}sel+='<option value="'+esc(rdKey(x))+'"'+(j===i?' selected':'')+'>'+esc(x.arcPage?(x.arcPage.title||x.arcPage.arcName||'Arc page'):(x.h?x.h.title:(x.d.title||'Whole file')))+'</option>'});sel+='</optgroup></select>';
   var head='<div class="rd-top"><button class="icb" data-act="read-close" aria-label="Close reader">'+ic('x')+'</button><div class="rd-t"><b>'+esc(it.arcPage?(it.arcPage.title||it.arcPage.arcName||'Arc page'):(it.h?it.h.title:d.title))+'</b><small>'+(rdChron()&&it.ek!=null?esc(keyLong(it.ek))+' · ':'')+esc(d.title||'')+' · '+(i+1)+' of '+items.length+'</small></div>'+
     '<button class="btn sm" data-act="read-size" data-v="-1" aria-label="Smaller text">A−</button><button class="btn sm" data-act="read-size" data-v="1" aria-label="Larger text">A+</button>'+
-    '<button class="btn sm" data-act="read-canon" aria-pressed="'+rdCanonOnly()+'">Canon only</button><button class="btn sm" data-act="read-order" aria-pressed="'+!!RD.order+'">Order</button><button class="btn sm" data-act="read-reload" aria-label="Read the file again">'+ic('refresh',14)+'</button><button class="btn sm" data-act="read-copy" aria-label="Copy the whole chapter text">Copy chapter</button>'+(safeUrl(d.file&&d.file.url)?'<a class="btn sm" href="'+esc(safeUrl(d.file.url))+'" target="_blank" rel="noopener noreferrer" aria-label="Open this file in Word">Open file</a>':'')+'<button class="btn sm" data-act="read-meta" aria-pressed="'+RD.meta+'">Comments'+(rdOpenCount(it)?' · '+rdOpenCount(it):'')+'</button></div>';
-  var foot='<div class="rd-foot"><button class="btn" data-act="read-go" data-v="-1"'+(i?'':' disabled')+' aria-label="Previous chapter">←</button>'+sel+'<button class="btn" data-act="read-go" data-v="1"'+(i<items.length-1?'':' disabled')+' aria-label="Next chapter">→</button></div>';
+    '<button class="btn sm" data-act="read-canon" aria-pressed="'+rdCanonOnly()+'">Canon only</button><button class="btn sm" data-act="read-order" aria-pressed="'+!!RD.order+'">Order</button><button class="btn sm" data-act="read-reload" aria-label="Read the file again">'+ic('refresh',14)+'</button><button class="btn sm" data-act="read-copy" aria-label="Copy the whole page text">'+(it.arcPage?'Copy title page':'Copy chapter')+'</button>'+(safeUrl(d.file&&d.file.url)?'<a class="btn sm" href="'+esc(safeUrl(d.file.url))+'" target="_blank" rel="noopener noreferrer" aria-label="Open this file in Word">Open file</a>':'')+'<button class="btn sm" data-act="read-meta" aria-pressed="'+RD.meta+'">Comments'+(rdOpenCount(it)?' · '+rdOpenCount(it):'')+'</button></div>';
+  var foot='<div class="rd-foot"><button class="btn" data-act="read-go" data-v="-1"'+(i?'':' disabled')+' aria-label="Previous item">←</button>'+sel+'<button class="btn" data-act="read-go" data-v="1"'+(i<items.length-1?'':' disabled')+' aria-label="Next item">→</button></div>';
   var prev=$('#reader .rd-art'), top=keepScroll&&prev?prev.scrollTop:0;
   el.hidden=false;
   el.innerHTML=head+'<div class="rd-main"><div class="rd-art" tabindex="-1"><div class="rd-pg" style="font-size:'+sz+'px"><p class="hint">Reading…</p></div></div><aside class="rd-meta"'+(RD.meta?'':' hidden')+'>'+rdAside(it)+'</aside></div>'+foot;
@@ -5127,7 +5131,7 @@ async function renderReader(keepScroll){
   if(RD.order){pg.innerHTML=rdOrderHtml(items,i);pg.style.fontSize='';art.scrollTop=top;return}
   if(it.arcPage){
     var ap=it.arcPage,ab='';
-    if(ap.kind==='title')ab='<div style="min-height:65vh;display:flex;align-items:center;justify-content:center;text-align:center"><h1>'+esc(ap.title||ap.arcName||'')+'</h1></div>';
+    if(ap.kind==='title')ab='<div style="min-height:32vh;display:flex;align-items:center;justify-content:center;text-align:center"><h1>'+esc(ap.title||ap.arcName||'')+'</h1></div>'+((ap.text||'').split(/\\n+/).filter(function(t){return t.trim()}).map(function(t){return '<p>'+esc(t)+'</p>'}).join(''));
     else if(ap.kind==='image'){
       if(ap.title)ab='<h2>'+esc(ap.title)+'</h2>';
       if(ap.image){try{var tr=await gfetch('/me/drive/items/'+ap.image.id+'/thumbnails/0/large');if(tr.ok){var tj=await tr.json();if(tj&&tj.url)ab+='<img src="'+esc(tj.url)+'" alt="'+esc(ap.image.name||'Arc illustration')+'" style="display:block;max-width:100%;max-height:75vh;object-fit:contain;margin:24px auto">';else ab+='<p class="hint">Could not load this illustration.</p>'}else ab+='<p class="hint">Could not load this illustration from OneDrive.</p>'}catch(e){ab+='<p class="hint">Could not load this illustration from OneDrive.</p>'}}
@@ -5187,7 +5191,7 @@ async function arcExportMarkdownRun(id,chosenName,order){
       var x=all[j];if(j)lines.push('','---','');
       if(x.arcPage){
         var p=x.arcPage;
-        if(p.kind==='title'){lines.push('## '+(p.title||a.name||'Arc'),'');}
+        if(p.kind==='title'){lines.push('## '+(p.title||a.name||'Arc'),'');(p.text||'').split(/\n+/).forEach(function(t){if(t.trim())lines.push(t,'')})}
         else if(p.kind==='image'){if(p.title)lines.push('## '+p.title,'');lines.push('> Illustration: '+(p.image&&p.image.name||'image not selected'),'');}
         else{if(p.title)lines.push('## '+p.title,'');(p.text||'').split(/\n+/).forEach(function(t){if(t.trim())lines.push(t,'')})}
       }else{
@@ -5219,7 +5223,7 @@ async function arcExportRunNow(id){
       var x=all[j];if(out.length)out.push({pb:1});
       if(x.arcPage){
         var p=x.arcPage;
-        if(p.kind==='title'){out.push({lv:0,text:p.title||a.name||'Arc'});}
+        if(p.kind==='title'){out.push({lv:0,align:'center',text:p.title||a.name||'Arc'});(p.text||'').split(/\\n+/).forEach(function(t){if(t.trim())out.push({lv:0,text:t})})}
         else if(p.kind==='image'){
           if(p.title)out.push({lv:1,text:p.title});
           if(!p.image||!p.image.id)throw new Error('An illustrated page has no selected image.');
@@ -5312,7 +5316,7 @@ async function runXport(){
     var out=[];
     for(var qi=0;qi<items.length;qi++){
       var it=items[qi];
-      if(it.arcPage){var ap=it.arcPage;if(ap.kind==='title'){if(out.length)out.push({pb:true});out.push({lv:1,align:'center',text:ap.title||ap.arcName||''});if(qi<items.length-1)out.push({pb:true})}else if(ap.kind==='image'){if(out.length)out.push({pb:true});if(ap.title)out.push({lv:2,text:ap.title});if(ap.image){var th=await gfetch('/me/drive/items/'+ap.image.id+'/thumbnails/0/large');if(!th.ok)throw new Error('Could not load illustration '+ap.image.name);var thj=await th.json();if(!thj.url)throw new Error('Could not load illustration '+ap.image.name);var br=await fetch(thj.url);if(!br.ok)throw new Error('Could not download illustration '+ap.image.name);var ib=await br.blob();out.push({imgBlob:ib,text:ap.image.name})}else out.push({lv:0,text:'[Illustration not selected]' });if(qi<items.length-1)out.push({pb:true})}else{if(ap.title)out.push({lv:2,text:ap.title});(ap.text||'').split(/\n+/).forEach(function(t){if(t.trim())out.push({lv:0,text:t})})}continue;}
+      if(it.arcPage){var ap=it.arcPage;if(ap.kind==='title'){if(out.length)out.push({pb:true});out.push({lv:1,align:'center',text:ap.title||ap.arcName||''});(ap.text||'').split(/\\n+/).forEach(function(t){if(t.trim())out.push({lv:0,text:t})});if(qi<items.length-1)out.push({pb:true})}else if(ap.kind==='image'){if(out.length)out.push({pb:true});if(ap.title)out.push({lv:2,text:ap.title});if(ap.image){var th=await gfetch('/me/drive/items/'+ap.image.id+'/thumbnails/0/large');if(!th.ok)throw new Error('Could not load illustration '+ap.image.name);var thj=await th.json();if(!thj.url)throw new Error('Could not load illustration '+ap.image.name);var br=await fetch(thj.url);if(!br.ok)throw new Error('Could not download illustration '+ap.image.name);var ib=await br.blob();out.push({imgBlob:ib,text:ap.image.name})}else out.push({lv:0,text:'[Illustration not selected]' });if(qi<items.length-1)out.push({pb:true})}else{if(ap.title)out.push({lv:2,text:ap.title});(ap.text||'').split(/\n+/).forEach(function(t){if(t.trim())out.push({lv:0,text:t})})}continue;}
       var seg=rdSlice(it.d,it.h,paras[it.d.id]);if(!seg){lost.push(it.h?it.h.title:it.d.title);continue}seg.forEach(function(x){if(x.lv>0||x.text.trim())out.push({lv:x.lv,text:x.text})});
     }
     if(!out.length)throw new Error('Nothing was found in those files');
@@ -5363,7 +5367,7 @@ async function runPdfXport(){
     var out=[];
     for(var q=0;q<items.length;q++){
       var it=items[q];
-      if(it.arcPage){var ap=it.arcPage;if(ap.kind==='title'){if(out.length)out.push({pb:true});out.push({lv:1,align:'center',text:ap.title||ap.arcName||''});if(q<items.length-1)out.push({pb:true})}
+      if(it.arcPage){var ap=it.arcPage;if(ap.kind==='title'){if(out.length)out.push({pb:true});out.push({lv:1,align:'center',text:ap.title||ap.arcName||''});(ap.text||'').split(/\\n+/).forEach(function(t){if(t.trim())out.push({lv:0,text:t})});if(q<items.length-1)out.push({pb:true})}
         else if(ap.kind==='image'){if(out.length)out.push({pb:true});if(ap.title)out.push({lv:2,text:ap.title});var imgUrl='';if(ap.image){try{var ir=await gfetch('/me/drive/items/'+ap.image.id+'/thumbnails/0/large');if(ir.ok){var ij=await ir.json();imgUrl=ij&&ij.url||''}}catch(e){}}out.push({lv:0,text:'[Illustration: '+((ap.image&&ap.image.name)||'image not selected')+']',imgUrl:imgUrl});if(q<items.length-1)out.push({pb:true})}
         else{if(ap.title)out.push({lv:2,text:ap.title});(ap.text||'').split(/\\n+/).forEach(function(t){if(t.trim())out.push({lv:0,text:t})})}continue}
       var seg=rdSlice(it.d,it.h,paras[it.d.id]);if(!seg)continue;seg.forEach(function(x){if(x.lv>0||x.text.trim())out.push({lv:x.lv,text:x.text})})
@@ -5927,6 +5931,7 @@ function odNewModal(){
 /* portraits: image files in a OneDrive folder, named after the character */
 window.SO_PORTRAITS=window.SO_PORTRAITS||{};
 window.SO_ARCPICS=window.SO_ARCPICS||{};
+async function chapterToTitlePage(el){var d=byId('documents',el.dataset.id),hd=d&&(d.headings||[]).find(function(x){return x.id===el.dataset.hid});if(!d||!hd||hd.level!==chapLvl(d)||hd.titlePage)return;var aid=chapArc(d,hd),a=aid&&byId('arcs',aid);if(!a){toast('Assign this chapter to an arc first.');return}try{var paras=await rdParas(d,true);if(!paras){toast('Connect the Word file first so I can copy the chapter text.');return}var seg=rdSlice(d,hd,paras);if(!seg){toast('Could not find this chapter in the Word file.');return}var body=seg.filter(function(x){return x.text&&x.text.trim()&&!(x.lv===0&&isDateP(x))}).map(function(x){return x.text}).filter(function(t,i){return !(i===0&&t.trim()===hd.title.trim())}).join('\n\n');var pg={id:uid(),kind:'title',title:hd.title||a.name||'Arc',text:body,position:'before',source:{docId:d.id,hid:hd.id}};a.pages=a.pages||[];a.pages.push(pg);hd.titlePage=true;save('arcs',a,true);save('documents',d,true);render();toast('“'+hd.title+'” is now a title page. Its text is preserved as the passage.')}catch(e){toast('Could not convert this chapter'+(e&&e.message?': '+e.message:'')+'.')}}
 function arcPic(a){return (window.SO_ARCPICS&&window.SO_ARCPICS[a.id])||a.cover||''}
 function arcSrc(a){var u=arcPic(a);return /^(https?:\/\/|data:image\/(jpeg|png|webp|gif);base64,)/i.test(u)?u:''}
 function picName(s){return String(s||'').replace(/[\\\/:*?"<>|#%]/g,'').trim()}
