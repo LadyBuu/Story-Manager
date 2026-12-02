@@ -760,7 +760,15 @@ async function ghCommit(files,message){
     var rf2=await ghCall(tok,'GET',base+'/git/ref/heads/'+br);sha0=rf2.object.sha;
   }
   var c0=await ghCall(tok,'GET',base+'/git/commits/'+sha0);
-  var tr=await ghCall(tok,'POST',base+'/git/trees',{base_tree:c0.tree.sha,tree:files.map(function(f){return {path:f.path,mode:'100644',type:'blob',content:f.content}})});
+  if(!files||!files.length)throw new Error('Nothing was prepared for export.');
+  var entries=await Promise.all(files.map(async function(f){
+    if(!f||!f.path||typeof f.content!=='string')throw new Error('An export file is missing its path or text content.');
+    var blob=await ghCall(tok,'POST',base+'/git/blobs',{content:f.content,encoding:'utf-8'});
+    return {path:f.path,mode:'100644',type:'blob',sha:blob.sha};
+  }));
+  var tr=await ghCall(tok,'POST',base+'/git/trees',{base_tree:c0.tree.sha,tree:entries});
+  if(!tr||!tr.sha)throw new Error('GitHub did not create the export file tree.');
+  if(tr.sha===c0.tree.sha)throw new Error('GitHub received the export, but it is identical to the existing file. No new commit was created.');
   var cm=await ghCall(tok,'POST',base+'/git/commits',{message:message,tree:tr.sha,parents:[sha0]});
   await ghCall(tok,'PATCH',base+'/git/refs/heads/'+br,{sha:cm.sha});
   return cm;
