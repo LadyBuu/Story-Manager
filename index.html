@@ -3715,7 +3715,8 @@ function removeEntity(coll,id){
   }else if(coll==='events'){
     pull('documents','eventIds',id);pull('documents','refEventIds',id);
   }else if(coll==='arcs'){
-    S.documents.forEach(function(d){if(d.arcId===id){d.arcId='';save('documents',d,true)}});
+    var ar=byId('arcs',id);(ar&&ar.pages||[]).forEach(function(pg){if(!pg.source)return;var sd=byId('documents',pg.source.docId),sh=sd&&(sd.headings||[]).find(function(x){return x.id===pg.source.hid});if(sh&&sh.titlePage){delete sh.titlePage;save('documents',sd,true)}});
+    S.documents.forEach(function(d){var ch=false;if(d.arcId===id){d.arcId='';ch=true}(d.headings||[]).forEach(function(x){if(x.arcId===id&&x.titlePage){delete x.titlePage;ch=true}});if(ch)save('documents',d,true)});
     S.arcs.forEach(function(c){if(c.parentId===id){c.parentId='';save('arcs',c,true)}});
   }else if(coll==='projects'){
     COLLS.forEach(function(c){if(c==='projects')return;S[c].filter(function(x){return x.pid===id}).forEach(function(x){dropDoc(c,x.id)})});
