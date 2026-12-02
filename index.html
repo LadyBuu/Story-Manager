@@ -1964,6 +1964,7 @@ async function schedFiles(files,date,pov){
 }
 function chapSortOn(){var p=proj();return !p||p.chapSort!=='file'}
 function chapView(d,heads){
+  var visible=[],skip=0;heads.forEach(function(x){if(x.titlePage){skip=x.level;return}if(skip&&x.level>skip)return;skip=0;visible.push(x)});heads=visible;
   if(!chapSortOn())return heads;
   var cl=chapLvl(d);if(!cl)return heads;
   var pre=[], bl=[], cur=null;
@@ -1980,7 +1981,7 @@ function chapView(d,heads){
   return pre.concat.apply(pre,bl.map(function(b){return b.h}));
 }
 function chapSortBar(d,heads,cl){
-  var n=heads.filter(function(x){return x.level===cl&&liveH(x)&&itemKey(x)!=null}).length;if(n<2)return '';
+  var n=heads.filter(function(x){return x.level===cl&&liveH(x)&&!x.titlePage&&itemKey(x)!=null}).length;if(n<2)return '';
   var on=chapSortOn();
   return '<div class="actions" style="justify-content:flex-start;margin:0 0 8px"><button class="btn sm" data-act="chap-sort" aria-pressed="'+on+'">'+(on?'Sorted by story date. Show Word order':'In Word order. Sort by story date')+'</button></div>';
 }
