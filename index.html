@@ -6010,15 +6010,38 @@ async function odFilesGet(list,rootName){
     var files=await odDownload(list,rootName,function(n,t){S.modal={type:'busy',msg:'Downloading '+n+' of '+t+'.'};renderModal()});
     if(!files.length){if(purpose==='ixexp'&&ixModal){S.modal=ixModal;renderModal()}else closeModal();toast('Those files could not be downloaded.');return}
     if(purpose==='ixexp'&&ixModal){
-      files.forEach(function(f){
-        var d=P('documents').find(function(x){return x.file&&x.file.od&&x.file.od.id===f._od.id&&((x.file.od.drive||'')===(f._od.drive||''))});
-        if(!d)d=P('documents').find(function(x){return x.file&&x.file.name&&x.file.name.toLowerCase()===f.name.toLowerCase()});
-        if(d){RDF[d.id]=f;delete RDP[d.id]}
-      });
-      var still=[],seen={};ixSelected().forEach(function(x){if(!seen[x.d.id]){seen[x.d.id]=1;if(!xReady(x.d))still.push(x.d)}});
+      var targets=[],seen={};
+      ixSelected().forEach(function(x){if(!seen[x.d.id]){seen[x.d.id]=1;targets.push(x.d)}});
+      var normHeads=function(hs){var o={};(hs||[]).forEach(function(h){if(h.missing||h.moved)return;var k=(h.title||'').toLowerCase().replace(/\\s+/g,' ').trim();if(k)o[k]=1});return o};
+      for(var fi=0;fi<files.length;fi++){
+        var f=files[fi],candidates=targets.filter(function(d){return d.file&&d.file.od&&d.file.od.id===f._od.id&&(!(d.file.od.drive&&f._od.drive)||d.file.od.drive===f._od.drive)});
+        var d=candidates.length===1?candidates[0]:null;
+        if(!d){candidates=targets.filter(function(x){return x.file&&x.file.name&&x.file.name.toLowerCase()===f.name.toLowerCase()});if(candidates.length===1)d=candidates[0]}
+        if(!d){
+          try{
+            var info=await parseDocx(f),mine=normHeads(info.headings),mk=Object.keys(mine),best=null,bs=0,amb=false;
+            targets.forEach(function(x){
+              if(!x.headings||!x.headings.length)return;
+              var theirs=normHeads(x.headings),keys=Object.keys(theirs),inter=mk.filter(function(k){return theirs[k]}).length,uni=mk.length+keys.length-inter,score=uni?inter/uni:0;
+              if(inter>=2||(mk.length===1&&keys.length===1&&inter===1)){
+                if(score>bs){bs=score;best=x;amb=false}else if(score===bs&&score>0)amb=true;
+              }
+            });
+            if(best&&bs>=0.6&&!amb)d=best;
+          }catch(e){}
+        }
+        if(d){
+          RDF[d.id]=f;delete RDP[d.id];
+          d.file=d.file||{name:f.name};renameFollow(d,f.name);
+          d.file.od={id:f._od.id,drive:f._od.drive||'',etag:f._od.etag,mtime:f._od.mtime};
+          d.file.url=f._od.url||d.file.url||'';d.file.stale=false;d.file.missing=false;
+          save('documents',d,true);
+        }
+      }
+      var still=[],seen2={};ixSelected().forEach(function(x){if(!seen2[x.d.id]){seen2[x.d.id]=1;if(!xReady(x.d))still.push(x.d)}});
       S.modal=ixModal;ixModal.missing=still.map(function(d){return d.file&&d.file.name||d.title});renderModal();
       if(!still.length){ixModal.missing=null;ixRun()}
-      else toast('Some selected files are still missing. Choose the remaining files from OneDrive.');
+      else toast('Some selected files still could not be matched. Check their chapter headings and select the correct source files.');
       if(files.fails)toast(files.fails+' file'+(files.fails>1?'s':'')+' could not be downloaded.');
       return;
     }
