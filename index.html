@@ -5786,13 +5786,13 @@ async function odCheck(p){
   files.forEach(function(f){byOd[f.id]=f});
   var docs=S.documents.filter(function(d){return d.pid===p.id&&d.file&&d.file.od});
   var linked={},changed=[],renamed=0,renList=[],missing=[];
-  var autoTrash=0,revived=0;
+  var autoTrash=0,missingTrash=0,revived=0;
   docs.forEach(function(d){
     var f=byOd[d.file.od.id];
     if(!f){
       if(!isTrashed(d)&&!d.file.inDel&&!d.file.missing){
         missing.push(d);
-        d.prevVariant=d.variant||'canon';d.variant='trashed';d.file.missing=true;autoTrash++;save('documents',d,false);
+        d.prevVariant=d.variant||'canon';d.variant='trashed';d.file.missing=true;missingTrash++;save('documents',d,false);
       }else if(d.file.missing)missing.push(d);
       return;
     }
@@ -5822,8 +5822,9 @@ async function odCheck(p){
   });
   var ign={};(p.ignored||[]).forEach(function(x){ign[x.id]=1});
   var fresh=files.filter(function(f){return !linked[f.id]&&!f.del&&!ign[f.id]});
-  if(autoTrash)toast(autoTrash+' document'+(autoTrash===1?'':'s')+' moved to trash: the file is in the Deleted folder.');
-  else if(revived)toast(revived+' document'+(revived===1?'':'s')+' brought back: the file is out of the Deleted folder.');
+  if(autoTrash)toast(autoTrash+' document'+(autoTrash===1?'':'s')+' moved to organiser Trash: the file is in the Deleted folder.');
+  else if(missingTrash)toast(missingTrash+' document'+(missingTrash===1?'':'s')+' moved to organiser Trash: the linked file is no longer in the selected OneDrive folder.');
+  else if(revived)toast(revived+' document'+(revived===1?'':'s')+' restored: the linked file was found in OneDrive again.');
   OD.lastCheck=Date.now();OD.scan[p.id]={files:files,changed:changed,fresh:fresh,renamed:renamed,renList:renList,missing:missing,skipped:files.skipped||[],folders:files.folders||0};
   return OD.scan[p.id];
 }
