@@ -4095,7 +4095,7 @@ clear:function(el){
 'doc-export-md':function(el){docExportMarkdown(el.dataset.id)},
 'ix-export':function(){var s=ixSt(),nm='Chapters';if((s.from||'').trim()||(s.to||'').trim())nm+=' '+((s.from||'').trim()||'start')+' to '+((s.to||'').trim()||'end');else nm+=' in story order';S.modal={type:'ixexp',name:nm,date:true,pb:true,mark:false};renderModal()},
 'ix-export-go':function(){ixRun()},
- 'ix-pick-files':function(){var f=$('#fileRead');if(f)f.click()},
+ 'ix-pick-files':function(){ixPickOneDrive()},
 'cal-mode':function(el){S.calMode=el.dataset.v;render()},
 'cal-addyear':function(){var e=document.getElementById('cal-ay'),y=parseInt(e&&e.value,10),pr=proj();if(!pr)return;if(!(y>=100&&y<=9999)){toast('Use a year between 100 and 9999.');return}pr.calYears=(pr.calYears||[]).filter(function(v){return v!==y}).concat([y]).sort(function(a,b){return a-b});save('projects',pr);S.calY=y;render()},
 'sch-rest':function(el){var w=+el.dataset.w,cur=schoolRest().slice(),i=cur.indexOf(w);if(i>-1)cur.splice(i,1);else cur.push(w);schoolWrite(function(s){s.rest=cur.sort(function(a,b){return a-b})});render()},
@@ -5974,8 +5974,8 @@ async function odFilesList(){
   m.folders=folders;m.files=files;m.loading=false;renderModal();
 }
 function odFilesModal(){
-  var m=S.modal, cur=odCur(m), nsel=Object.keys(m.sel||{}).length;
-  var h='<h2>Add from OneDrive</h2><p class="hint">'+esc(m.stack.map(function(x){return x.name}).join(' / '))+'</p>';
+  var m=S.modal, cur=odCur(m), nsel=Object.keys(m.sel||{}).length, ix= m.purpose==='ixexp';
+  var h='<h2>'+(ix?'Choose Word files for chapter export':'Add from OneDrive')+'</h2><p class="hint">'+esc(m.stack.map(function(x){return x.name}).join(' / '))+'</p>';
   if(m.err)h+='<p class="hint">'+esc(m.err)+'</p>';
   h+='<div data-hl style="max-height:46vh;overflow:auto;border-top:1px solid var(--line)"><div class="fpick">';
   if(m.stack.length>1)h+='<button class="btn ghost" data-act="odf-up">'+ic('folder')+'Up one level</button>';
@@ -5988,24 +5988,43 @@ function odFilesModal(){
   h+='</div></div><div class="actions" style="flex-wrap:wrap">';
   h+='<button class="btn" data-act="close">Cancel</button>';
   if(m.files.length)h+='<button class="btn" data-act="odf-all">'+(nsel===m.files.length?'Clear ticks':'Tick all')+'</button>';
-  h+='<button class="btn" data-act="odf-local">From this device</button>';
-  if(cur.id!=='root')h+='<button class="btn" data-act="odf-folder">Add whole folder</button><button class="btn" data-act="odf-sync">Use for sync</button>';
-  h+='<button class="btn primary" data-act="odf-go"'+(nsel?'':' disabled')+'>Add '+nsel+' file'+(nsel===1?'':'s')+'</button></div>';
+  if(!ix)h+='<button class="btn" data-act="odf-local">From this device</button>';
+  if(!ix&&cur.id!=='root')h+='<button class="btn" data-act="odf-folder">Add whole folder</button><button class="btn" data-act="odf-sync">Use for sync</button>';
+  h+='<button class="btn primary" data-act="odf-go"'+(nsel?'':' disabled')+'>'+(ix?'Use selected files':'Add')+' '+nsel+' file'+(nsel===1?'':'s')+'</button></div>';
   return h;
 }
-function odFilesOpen(){
+function odFilesOpen(purpose){
   var p=proj(), st=[{id:'root',name:'OneDrive'}];
   if(p&&p.odFolder)st.push({id:p.odFolder.id,name:p.odFolder.name,drive:p.odFolder.drive||'',webUrl:p.odFolder.webUrl});
-  S.modal={type:'odfiles',stack:st,folders:[],files:[],sel:{},loading:true,err:''};renderModal();odFilesList();
+  S.modal={type:'odfiles',purpose:purpose||'',stack:st,folders:[],files:[],sel:{},loading:true,err:''};renderModal();odFilesList();
+}
+function ixPickOneDrive(){
+  if(S.mode!=='od'||!OD.acct){toast('Sign in to OneDrive before choosing manuscript files.');return}
+  var ixModal=S.modal;
+  odFilesOpen('ixexp');S.modal.ixModal=ixModal;
 }
 async function odFilesGet(list,rootName){
+  var picker=S.modal, purpose=picker&&picker.purpose, ixModal=picker&&picker.ixModal;
   odBusy('Downloading 0 of '+list.length+'.');
   try{
     var files=await odDownload(list,rootName,function(n,t){S.modal={type:'busy',msg:'Downloading '+n+' of '+t+'.'};renderModal()});
-    if(!files.length){closeModal();toast('Those files could not be downloaded.');return}
+    if(!files.length){if(purpose==='ixexp'&&ixModal){S.modal=ixModal;renderModal()}else closeModal();toast('Those files could not be downloaded.');return}
+    if(purpose==='ixexp'&&ixModal){
+      files.forEach(function(f){
+        var d=P('documents').find(function(x){return x.file&&x.file.od&&x.file.od.id===f._od.id&&((x.file.od.drive||'')===(f._od.drive||''))});
+        if(!d)d=P('documents').find(function(x){return x.file&&x.file.name&&x.file.name.toLowerCase()===f.name.toLowerCase()});
+        if(d){RDF[d.id]=f;delete RDP[d.id]}
+      });
+      var still=[],seen={};ixSelected().forEach(function(x){if(!seen[x.d.id]){seen[x.d.id]=1;if(!xReady(x.d))still.push(x.d)}});
+      S.modal=ixModal;ixModal.missing=still.map(function(d){return d.file&&d.file.name||d.title});renderModal();
+      if(!still.length){ixModal.missing=null;ixRun()}
+      else toast('Some selected files are still missing. Choose the remaining files from OneDrive.');
+      if(files.fails)toast(files.fails+' file'+(files.fails>1?'s':'')+' could not be downloaded.');
+      return;
+    }
     await handleFiles(files);
     if(files.fails)toast(files.fails+' file'+(files.fails>1?'s':'')+' could not be downloaded.');
-  }catch(e){closeModal();toast('Could not read those files from OneDrive.')}
+  }catch(e){if(purpose==='ixexp'&&ixModal){S.modal=ixModal;renderModal()}else closeModal();toast('Could not read those files from OneDrive.')}
 }
 /* folder picker */
 async function odList(){
