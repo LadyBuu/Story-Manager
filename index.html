@@ -3462,7 +3462,10 @@ function renameFollow(d,name){
   if(!d||!d.file||!name)return false;
   var old=d.file.name||'';if(old===name)return false;
   var ob=old.replace(/\.docx$/i,''), nb=name.replace(/\.docx$/i,'');
-  if(old&&(!d.title||d.title===ob))d.title=nb;
+  var norm=function(s){return String(s||'').replace(/\.docx$/i,'').trim().toLowerCase()};
+  // Follow the filename when the visible title was originally derived from it,
+  // allowing for case differences, surrounding whitespace and an optional extension.
+  if(old&&(!d.title||norm(d.title)===norm(old)))d.title=nb;
   d.file.name=name;return true;
 }
 function newDoc(extra){
