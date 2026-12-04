@@ -53,6 +53,24 @@ test('chapter-level arc assignment overrides the document default', () => {
   assert.equal(c.chapArc({arcId:'arc-a'}, {arcId:'arc-b'}), 'arc-b');
   assert.equal(c.chapArc({arcId:'arc-a'}, {}), 'arc-a');
 });
+test('manual reading order preserves saved keys and inserts new chapters beside their neighbours', () => {
+  const a = {d:{id:'d'},h:{id:'a'}}, b = {d:{id:'d'},h:{id:'b'}}, c0 = {d:{id:'d'},h:{id:'c'}};
+  const ctx = sandbox(['rdItemsBase','rdKey'], {
+    proj: () => ({readSeq:['d|c','d|a']}),
+    rdDefault: () => [a,b,c0], rdAttachPages: items => items
+  });
+  assert.deepEqual(Array.from(ctx.rdItemsBase(), x => x.h.id), ['c','a','b']);
+  const order = {readSeq:[]}, moved = [];
+  const move = sandbox(['rdMoveTo','rdKey'], {
+    proj: () => order, rdItemsBase: () => [a,b,c0],
+    save: (coll, obj) => moved.push([coll,obj.readSeq.slice()]),
+    rdWriteBack: () => moved.push(['writeback'])
+  });
+  move.rdMoveTo('d|c',0);
+  assert.deepEqual(Array.from(order.readSeq), ['d|c','d|a','d|b']);
+  assert.equal(moved[0][0], 'projects');
+  assert.equal(moved[1][0], 'writeback');
+});
 test('legacy passage pages merge into the preceding title page', () => {
   const c = sandbox(['arcNormalizePages']);
   const arc = {id:'a',name:'First Arc',pages:[
