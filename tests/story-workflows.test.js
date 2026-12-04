@@ -167,7 +167,7 @@ test('local backup serialisation includes every collection and restores missing 
   c.cacheLocal();
   const saved = JSON.parse(c.localStorage.value);
   assert.equal(saved.documents[0].id, 'd');
-  c.S = {projects:[],documents:[],arcs:[]};
+  c.S.projects = []; c.S.documents = []; c.S.arcs = [];
   c.loadLocal();
   assert.equal(c.S.projects[0].id, 'p');
   assert.equal(c.S.documents[0].id, 'd');
