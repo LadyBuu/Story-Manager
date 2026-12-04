@@ -147,6 +147,10 @@ test('Word anchor writer exposes bookmark, subtitle and heading-renaming choices
   assert.match(source, /data-act="sw-go"/);
   assert.match(source, /async function swRun\(/);
   assert.match(source, /async function injectDocx\(file,wants,opt\)/);
+  assert.match(source, /async function odCheck\(p\)/);
+  assert.match(source, /if\(r.status===412\)/);
+  assert.match(source, /OD.conflict=true/);
+  assert.match(source, /function renameFollow\(d,name\)/);
   assert.match(source, /bookmarkStart/);
   assert.match(source, /bookmarkEnd/);
 });
@@ -157,6 +161,42 @@ test('GitHub Markdown export writes a stable arc path through the commit helper'
   assert.match(source, /ghCall\(tok,'POST',base\+'\/git\/blobs'/);
   assert.match(source, /ghCall\(tok,'POST',base\+'\/git\/trees'/);
   assert.match(source, /ghCall\(tok,'PATCH',base\+'\/git\/refs\/heads\/'\+br/);
+});
+test('undo snapshots and restores active project settings as well as story records', () => {
+  const state = {
+    pid:'p1',
+    projects:[{id:'p1',name:'Changed'},{id:'p2',name:'Other project'}],
+    documents:[{id:'d1',pid:'p1',title:'Changed'},{id:'d2',pid:'p2',title:'Other'}]
+  };
+  const c = sandbox(['snap','stable'], {COLLS:['projects','documents'],S:state});
+  const snapshot = c.snap();
+  assert.equal(JSON.parse(snapshot.d.projects[0]).name,'Changed');
+  const before = {
+    projects:[JSON.stringify({id:'p1',name:'Original'})],
+    documents:[JSON.stringify({id:'d1',pid:'p1',title:'Original'})]
+  };
+  const calls = [];
+  const u = sandbox(['undo','stable'], {
+    S:state,COLLS:['projects','documents'],undoStack:[{label:'settings and story edit',u:{pid:'p1',d:before}}],
+    withBulk:fn=>fn(),byId:(coll,id)=>state[coll].find(x=>x.id===id),
+    save:coll=>calls.push('save:'+coll),
+    dropDoc:(coll,id)=>{state[coll]=state[coll].filter(x=>x.id!==id)},
+    render:()=>calls.push('render'),toast:()=>calls.push('toast')
+  });
+  u.undo();
+  assert.equal(state.projects.find(x=>x.id==='p1').name,'Original');
+  assert.equal(state.documents.find(x=>x.id==='d1').title,'Original');
+  assert.equal(state.projects.find(x=>x.id==='p2').name,'Other project');
+});
+test('OneDrive filename renames update derived titles but preserve custom titles', () => {
+  const c = sandbox(['renameFollow']);
+  const derived = {title:'Old draft',file:{name:'Old draft.docx'}};
+  const custom = {title:'My chosen title',file:{name:'Old draft.docx'}};
+  assert.equal(c.renameFollow(derived,'New draft.docx'),true);
+  assert.equal(derived.title,'New draft');
+  assert.equal(derived.file.name,'New draft.docx');
+  assert.equal(c.renameFollow(custom,'New draft.docx'),true);
+  assert.equal(custom.title,'My chosen title');
 });
 test('local backup serialisation includes every collection and restores missing arrays', () => {
   const c = sandbox(['cacheLocal','loadLocal'], {
