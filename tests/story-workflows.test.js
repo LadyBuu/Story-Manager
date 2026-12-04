@@ -301,3 +301,11 @@ test('whole-file relationship controls are not duplicated by chapter-spread acti
   assert.ok(source.includes('function relSec('));
   assert.ok(!source.includes('data-act="spread"'));
 });
+
+
+test('infrequent Word-file actions are grouped behind a disclosure', () => {
+  assert.ok(source.includes('class="word-more"'));
+  assert.ok(source.includes('More Word actions'));
+  assert.ok(source.includes('data-act="sw-open"'));
+  assert.ok(source.includes('data-act="ac-open"'));
+});
