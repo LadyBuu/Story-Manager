@@ -400,7 +400,8 @@ function itemSum(it){
     var oc=(it.occ||[]).slice().sort(function(a,b){return (a.y*10000+ordId(+a.y,+a.m)*100+a.d)-(b.y*10000+ordId(+b.y,+b.m)*100+b.d)});
     return oc.length+' year'+(oc.length===1?'':'s')+(oc.length?' · '+oc.slice(0,4).map(function(o){var n=occLen(o);return o.y+': '+dayLab(o.m,o.d,o.y)+(n>1?' ('+dayWord(n)+')':'')}).join(' · ')+(oc.length>4?' …':''):'');
   }
-  return 'Every year, '+dayLab(it.m,it.d)+(it.em?' to '+dayLab(it.em,it.ed)+(itemLen(it)>1?' ('+dayWord(itemLen(it))+')':''):'')+yrSpan(it);
+  var by=+it.y0||S.calY||100,ey=by,eo=it.em?ordId(ey,it.em):0;if(it.em&&(!eo||eo<ordId(by,it.m))){ey++;eo=ordId(ey,it.em)}
+  return 'Every year, '+dayLab(it.m,it.d,by)+(it.em?' to '+dayLab(it.em,it.ed,ey)+(itemLen(it)>1?' ('+dayWord(itemLen(it))+')':''):'')+yrSpan(it);
 }
 function itemAge(it,y){return (it.kind==='birthday'&&it.rule==='yearly'&&it.y0&&y>it.y0)?'turns '+(y-it.y0):(it.kind==='birthday'&&it.y0&&y===it.y0?'born':'')}
 
@@ -4283,7 +4284,7 @@ clear:function(el){
     if(!it.m||!it.d){toast('Pick a day and a month.');return}
     var by=+it.y0||S.calY||100,bo=ordId(by,it.m);
     if(!bo||it.d<1||it.d>dim(by,bo)){toast(mname(by,bo||1)+' has at most '+calMaxDay(it.m,by)+' days in '+by+'.');return}
-    if(it.em||it.ed){var ey=by,eo=ordId(ey,it.em);if(eo&&eo<bo){ey++;eo=ordId(ey,it.em)}if(!it.em||!it.ed||!eo||it.ed<1||it.ed>dim(ey,eo)){toast('Give the end a real day and month, or clear both.');return}}
+    if(it.em||it.ed){var ey=by,eo=ordId(ey,it.em);if(!eo||eo<bo){ey++;eo=ordId(ey,it.em)}if(!it.em||!it.ed||!eo||it.ed<1||it.ed>dim(ey,eo)){toast('Give the end a real day and month, or clear both.');return}}
     if(it.y0&&it.y1&&+it.y1<+it.y0){toast('The last year is before the first.');return}
     o.m=it.m;o.d=it.d;o.em=it.em||0;o.ed=it.ed||0;o.y0=+it.y0||0;o.y1=+it.y1||0;
   }else if(it.rule==='nth'){
