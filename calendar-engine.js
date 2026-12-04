@@ -104,6 +104,43 @@ function wdayOf(y,m,d){
   var n=WEEKDAYS.length;return (((dayCount(y,m,d)+CAL.start)%n)+n)%n;
 }
 
-return {CAL:CAL,MONTHS:MONTHS,WEEKDAYS_GREG:WEEKDAYS_GREG,MONTH_NAMES:MONTH_NAMES,WEEKDAYS:WEEKDAYS,reEsc:reEsc,syncCal:syncCal,isLeapY:isLeapY,normM:normM,monthsOf:monthsOf,nmOf:nmOf,mname:mname,monthOrd:monthOrd,ordId:ordId,idOrd:idOrd,idName:idName,monthOptsHtml:monthOptsHtml,yearLen:yearLen,yearStart:yearStart,dayCount:dayCount,autoKey:autoKey,canonDate:canonDate,dateParts:dateParts,dim:dim,wdayOf:wdayOf};
+function walkDays(sv,ev,fn,limit){
+  if(!sv||!ev)return 0;
+  var y=+sv.y,o=ordId(y,+sv.m),d=+sv.d,ey=+ev.y,eo=ordId(ey,+ev.m),ed=+ev.d;
+  if(!o||!eo||d<1||d>dim(y,o)||ed<1||ed>dim(ey,eo))return 0;
+  var len=WEEKDAYS.length,wd=wdayOf(y,o,d),i=0,g=0,end=ey*10000+eo*100+ed,max=limit||20000;
+  while(g++<max){
+    var key=y*10000+o*100+d;if(key>end)break;
+    fn(y,o,d,wd,key,i++);
+    d++;if(d>dim(y,o)){d=1;o++;if(o>nmOf(y)){o=1;y++}}
+    wd=(wd+1)%len;
+  }
+  return i;
+}
+function schoolEndDate(start,n,restDays,breaks){
+  if(!start||!n||!ordId(+start.y,+start.m)||+start.d<1||+start.d>dim(+start.y,ordId(+start.y,+start.m)))return null;
+  var rest={},bk=breaks||[],y=+start.y,o=ordId(y,+start.m),d=+start.d,wd=wdayOf(y,o,d),count=0,g=0,len=WEEKDAYS.length;
+  (restDays||[]).forEach(function(w){rest[w]=1});
+  while(g++<3000){
+    var key=y*10000+o*100+d,inBreak=bk.some(function(b){return key>=b[0]&&key<=b[1]});
+    if(!rest[wd]&&!inBreak&&++count>=n)return {y:y,m:idOrd(y,o),d:d};
+    d++;if(d>dim(y,o)){d=1;o++;if(o>nmOf(y)){o=1;y++}}
+    wd=(wd+1)%len;
+  }
+  return null;
+}
+function nthDay(y,m,n,wd){
+  var days=dim(y,m),len=WEEKDAYS.length;if(!days||!len)return 0;
+  if(+n<0){var lw=wdayOf(y,m,days);return days-(((lw-wd)%len)+len)%len}
+  var d=1+(((wd-wdayOf(y,m,1))%len)+len)%len+(n-1)*len;
+  return d>days?0:d;
+}
+function spanKeys(it,sy){
+  if(!it.em||!it.ed)return null;
+  var so=ordId(sy,it.m);if(!so)return null;
+  var ey=(it.em*100+it.ed<it.m*100+it.d)?sy+1:sy,eo=ordId(ey,it.em);if(!eo)return null;
+  return [sy*10000+so*100+it.d,ey*10000+eo*100+it.ed];
+}
+return {walkDays:walkDays,schoolEndDate:schoolEndDate,nthDay:nthDay,spanKeys:spanKeys,CAL:CAL,MONTHS:MONTHS,WEEKDAYS_GREG:WEEKDAYS_GREG,MONTH_NAMES:MONTH_NAMES,WEEKDAYS:WEEKDAYS,reEsc:reEsc,syncCal:syncCal,isLeapY:isLeapY,normM:normM,monthsOf:monthsOf,nmOf:nmOf,mname:mname,monthOrd:monthOrd,ordId:ordId,idOrd:idOrd,idName:idName,monthOptsHtml:monthOptsHtml,yearLen:yearLen,yearStart:yearStart,dayCount:dayCount,autoKey:autoKey,canonDate:canonDate,dateParts:dateParts,dim:dim,wdayOf:wdayOf};
 }};
 })(window);
