@@ -87,6 +87,24 @@ test('manual reading order preserves saved keys and inserts new chapters beside 
   assert.equal(moved[0][0], 'projects');
   assert.equal(moved[1][0], 'writeback');
 });
+test('same-day date ordering can be changed without changing manual reading order', () => {
+  const keys=['d|a','d|b','d|c','e|x'];
+  const project={};
+  const items=[
+    {d:{id:'d'},h:{id:'a',storyDate:'20240101'}},
+    {d:{id:'d'},h:{id:'b',storyDate:'20240101'}},
+    {d:{id:'d'},h:{id:'c',storyDate:'20240101'}},
+    {d:{id:'e'},h:{id:'x',storyDate:'20240102'}}
+  ];
+  const c=sandbox(['ixMoveSameDay'],{
+    proj:()=>project,rdItemsBase:()=>items,rdByDate:xs=>xs,
+    rdKey:x=>x.d.id+'|'+x.h.id,itemKey:x=>Number(x.storyDate),
+    save:(coll,obj)=>assert.equal(coll,'projects'),render:()=>{}
+  });
+  c.ixMoveSameDay('d|a',1);
+  assert.deepEqual(Array.from(project.dateSeq),['d|b','d|a','d|c','e|x']);
+  assert.deepEqual(Array.from(keys),['d|a','d|b','d|c','e|x']);
+});
 test('legacy passage pages merge into the preceding title page', () => {
   const c = sandbox(['arcNormalizePages']);
   const arc = {id:'a',name:'First Arc',pages:[
