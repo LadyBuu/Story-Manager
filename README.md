@@ -1,25 +1,40 @@
-# Story Organiser (OneDrive edition)
+# Story Organiser
 
-Static site: no server, no database, no secrets. Your library lives in your OneDrive at `Story Organiser/data.json`.
-Word files are only read, never written. Prose is never stored.
+A browser-based organiser for long fiction. It manages your story structure while your manuscript prose stays in your Word files.
 
-## 1. Register the app (once, free)
-Azure portal > Microsoft Entra ID > App registrations > New registration
-- Name: Story Organiser
-- Account type: personal accounts only (or "personal + work/school" if you'll sign in with either)
-- Redirect URI: platform **Single-page application (SPA)**, value = the exact URL where you host this, e.g. `https://stories.example.com/` (add `http://localhost:8080/` too for testing)
-- API permissions (delegated, Microsoft Graph): `User.Read`, `Files.ReadWrite`. No admin consent needed for personal accounts.
-- Copy the Application (client) ID.
+## What it does
 
-## 2. Configure
-Paste the client ID into `config.js` (or into Settings > OneDrive on first run).
+- Organises Word documents and their chapters, with project-specific reading order and story-date order.
+- Tracks arcs, nested sub-arcs, routes, variants, characters, locations, events, tags, notes and timelines.
+- Builds arc reading sequences with title/front-matter pages, passages and illustrated pages.
+- Exports chapters or whole arcs to Word, and exports arc Markdown to GitHub so you can keep versioned text diffs.
+- Reads and updates .docx headings and chapter metadata. It writes into existing Word files only when you explicitly use a write tool; it creates a backup first.
+- Supports real or custom calendars, character relationships, birthdays, world/sky details and a separate school-planner view.
+- Offers local browser storage or OneDrive-backed project data, with backups, restore and undo.
 
-## 3. Host (HTTPS required for sign-in and install)
-Upload this folder as-is to any static host: Azure Static Web Apps, Cloudflare Pages, Netlify, your own server.
-To keep the page itself private, put it behind the host's access control (Cloudflare Access, Azure SWA auth, Netlify password). Not required for safety: the page holds no data.
+## Run it
 
-## 4. Use
-Open the URL on each device, sign in, choose your manuscript folder (Settings, or the OneDrive folder button). Install to the home screen for the app feel (iOS: Share > Add to Home Screen).
-Sync reads new and changed .docx files, marks edited ones "changed", and shows the usual import review.
+This is a static site. For local testing, serve the repository over HTTP:
 
-Test locally: `python3 -m http.server 8080` in this folder, then open http://localhost:8080/
+```sh
+python3 -m http.server 8080
+```
+
+Then open http://localhost:8080/.
+
+For OneDrive sign-in, register a Microsoft Entra single-page application and add its client ID in Settings or `config.js`. The app uses Microsoft Graph delegated permissions for profile and file access. See [Story Organiser Documentation](Story%20Organiser%20Documentation.md) for setup and workflow details.
+
+## Chapters and ordering
+
+The Chapters view can be sorted by story date or reading order. In Story date mode, use the up/down controls beside chapters sharing a date to change their order within that day. This date tie-break order is separate from the manual reading sequence. In Reading order mode, drag a chapter grip or use its arrow keys to change the overall sequence.
+
+## Tests
+
+Run the regression suites from the repository root:
+
+```sh
+node tests/calendar-regression.test.js
+node tests/story-workflows.test.js
+```
+
+The suites cover calendar logic and core story workflows. They do not perform live Microsoft OneDrive or GitHub network operations.
