@@ -4119,7 +4119,7 @@ clear:function(el){
 'cali-save':function(){
   var m=S.modal,pr=proj();if(!pr||!m)return;ciCapture();var it=m.it;
   if(!(it.title||'').trim()){toast('Give it a name.');return}
-  var o={id:it.id||uid(),title:it.title.trim(),kind:it.kind,charId:it.charId||'',note:(it.note||'').trim(),rule:it.rule};
+  var o={id:it.id||uid(),title:it.title.trim(),kind:it.kind,charId:it.charId||'',note:(it.note||'').trim(),rule:it.rule,source:(it.kind==='birthday'&&it.rule==='yearly'&&it.charId)?'character-birthday':''};
   if(it.rule==='yearly'){
     if(!it.m||!it.d){toast('Pick a day and a month.');return}
     if(it.m>CAL.nm||it.d<1||it.d>calMaxDay(it.m)){toast(MONTH_NAMES[it.m]+' has at most '+calMaxDay(it.m)+' days.');return}
@@ -4565,6 +4565,7 @@ document.addEventListener('input',function(e){
     if(parts[0]==='characters'&&/^(firstName|middleName|lastName|nickname|alias|displayParts)/.test(parts[2])){var nn2=hollowName(o);if(nn2){o.name=nn2;var ti=$('.title-in');if(ti&&ti.dataset.bind==='characters:'+o.id+':name')ti.value=nn2}}
     if(parts[0]==='documents'&&parts[2]==='storyDate'){var dh2=document.getElementById('dh-'+o.id);if(dh2)dh2.textContent=dateHint(t.value)}
     save(parts[0],o);
+    if(parts[0]==='characters'&&parts[2]==='name'&&o.birthday)syncCharacterBirthday(o);
     if(parts[0]==='characters'&&parts[2]==='deceased'){renderDetail();renderRows();return}
     if(t.tagName==='SELECT'){render();if(S.modal&&S.modal.type==='routes')renderModal()}else{renderRows();renderTop();renderRail()}
     return;
