@@ -41,7 +41,7 @@ function test(name, fn) {
 
 test('unused chapter names export as a clean one-name-per-line text list', () => {
   const c=sandbox(['unusedTitleText'],{proj:()=>({unusedTitles:[{id:'a',t:'  The Arrival  '},{id:'b',t:'A Quiet Room'},{id:'c',t:'   '}]})});
-  assert.equal(c.unusedTitleText(),'The Arrival\\r\\nA Quiet Room');
+  assert.equal(c.unusedTitleText(),'The Arrival\r\nA Quiet Room');
 });
 test('unused chapter names expose clipboard and text-download actions', () => {
   assert.match(source,/data-act="ut-copy"/);
