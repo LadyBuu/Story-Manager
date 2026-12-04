@@ -14,7 +14,7 @@ const holidays = context.window.StoryHolidayEngine;
 let passed = 0;
 function test(name, fn) {
   try { fn(); passed++; console.log('✓ ' + name); }
-  catch (error) { console.error('✗ ' + name + '\\n' + error.stack); process.exitCode = 1; }
+  catch (error) { console.error('✗ ' + name + '\n' + error.stack); process.exitCode = 1; }
 }
 function date(y,m,d) { return { y, m, d }; }
 
@@ -100,10 +100,10 @@ test('holiday provider bounds and civil-holiday distinction are explicit', () =>
 test('both app documents load the shared engines and parse their inline scripts', () => {
   for (const file of ['index.html', 'calendar.html']) {
     const html = fs.readFileSync(file, 'utf8');
-    assert.match(html, /calendar-engine\\.js/);
-    assert.match(html, /holiday-engine\\.js/);
-    const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-      .filter(match => !/\\bsrc\\s*=/.test(match[1]))
+    assert.match(html, /calendar-engine\.js/);
+    assert.match(html, /holiday-engine\.js/);
+    const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+      .filter(match => !/\bsrc\s*=/.test(match[1]))
       .map(match => match[2]).filter(source => source.trim());
     assert.equal(scripts.length, 1, file + ' should have one inline application script');
     new vm.Script(scripts[0], { filename: file + ' inline script' });
@@ -133,9 +133,9 @@ test('calendar kit export/import and offline shell include holiday configuration
     assert.match(source, /holidaySettings/);
   }
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(sw, /var C='so-shell-\\d+'/);
-  assert.match(sw, /'calendar-engine\\.js'/);
-  assert.match(sw, /'holiday-engine\\.js'/);
+  assert.match(sw, /var C='so-shell-\d+'/);
+  assert.match(sw, /'calendar-engine\.js'/);
+  assert.match(sw, /'holiday-engine\.js'/);
 }
 );
-console.log('\\n' + passed + ' regression tests passed.');
+console.log('\n' + passed + ' regression tests passed.');
