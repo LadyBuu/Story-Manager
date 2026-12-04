@@ -1791,7 +1791,7 @@ textarea.in{min-height:88px;resize:vertical;line-height:1.5}
 .schw{font-size:12.5px;color:var(--fg-2)}
 .schprev{margin:10px 0 0;font-size:13px;color:var(--fg-2)}
 .schprev.bad{color:var(--fg-3)}
-.sch3{grid-template-columns:72px minmax(0,1fr) 92px}
+.sch3{grid-template-columns:54px minmax(0,1fr) 72px 38px}
 @media(max-width:560px){.schp{padding-left:12px;padding-right:12px}.schy-h{grid-template-columns:minmax(0,1fr) auto}.schy-t{grid-column:1/-1;text-align:left}.schn{margin-left:0}}
 .calocc{border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0}
 .calrow{display:grid;grid-template-columns:72px minmax(0,1fr) 92px;gap:6px;align-items:center;margin:4px 0}
