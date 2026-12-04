@@ -2346,7 +2346,7 @@ documents:function(){
     (S.mode==='od'&&p&&!p.odFolder?'<button class="btn icon-action" data-act="od-pick" aria-label="Choose OneDrive folder" title="Choose OneDrive folder">'+ic('folder',19)+'</button>':'')+
     '<button class="btn" data-act="tools">'+ic('sliders')+'Tools'+(docs.length&&revCount()?' <span class="cnt">'+revCount()+'</span>':'')+'</button>'+
     (trashView&&trashed.length?'<button class="btn danger" data-act="empty-trash">'+ic('trash')+'Empty trash</button>':'')+
-    (folder?'<a class="btn icon-action" href="'+esc(folder)+'" target="_blank" rel="noopener noreferrer" aria-label="Open OneDrive folder" title="Open OneDrive folder">'+ic('cloud',19)+'</a>':'')+'</div></div>'+routeBar()+
+    (folder?'<a class="btn icon-action" href="'+esc(folder)+'" target="_blank" rel="noopener noreferrer" aria-label="Open OneDrive folder" title="Open OneDrive folder">'+ic('open',19)+'</a>':'')+'</div></div>'+routeBar()+
     (docs.length?'<div class="sbwrap"><div class="sbar" role="img" aria-label="Progress by status">'+STATUSES.filter(function(s){return cnt[s]}).map(function(s){return '<i style="flex:'+cnt[s]+';--st:var(--st-'+s.toLowerCase()+')"></i>'}).join('')+'</div>'+
     '<div class="legend">'+STATUSES.map(function(s){return '<span><i style="--st:var(--st-'+s.toLowerCase()+')"></i>'+cnt[s]+' '+s+'</span>'}).join('')+'</div></div>':'')+
     ((docs.length||trashed.length)?'<div class="filters"><input class="in" type="search" id="fq" data-filter="q" placeholder="Filter by title or heading" value="'+esc(f.q)+'" aria-label="Filter documents">'+
@@ -4323,7 +4323,7 @@ clear:function(el){
 },
 'tools':function(){S.modal={type:'tools'};renderModal()},
 'tool':function(el){var f=el.dataset.do;closeModal();if(A[f]){A[f](el);if(S.modal){S.modal.fromTools=true;renderModal()}}},
- 'tools-back':function(){closeModal()},
+ 'tools-back':function(){if(S.modal&&S.modal.fromTools){S.modal={type:'tools'};renderModal()}else closeModal()},
 'chk-open':function(){S.modal={type:'checks',show:false};renderModal()},
 'chk-show':function(){S.modal.show=!S.modal.show;holKeep()},
 'chk-pov-add':function(el){var d=byId('documents',el.dataset.id),cid=el.dataset.cid;if(!d||!cid)return;var h=(d.headings||[]).find(function(x){return x.id===el.dataset.hid});if(h)h.characterIds=uniq((h.characterIds||[]).concat([cid]));else d.characterIds=uniq((d.characterIds||[]).concat([cid]));save('documents',d,true);render();if(S.modal&&S.modal.type==='checks')renderModal();toast((nameOf('characters',cid)||'POV character')+' added to the scene.')},
