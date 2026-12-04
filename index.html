@@ -2063,21 +2063,20 @@ function mergeHeads(old,nu,d){
 function mergeNote(st){return st&&(st.renamed||st.missing)?(' '+(st.renamed?st.renamed+' renamed, info kept. ':'')+(st.missing?st.missing+' not found, info kept below.':'')):''}
 function variantLabel(v){v=v||'canon';if(v==='trashed')return 'Trashed';var x=VARIANTS.find(function(y){return y[0]===v});return x?x[1]:'Canon'}
 function stable(v){return JSON.stringify(v,function(k,x){if(x&&typeof x==='object'&&!Array.isArray(x)){var o={};Object.keys(x).sort().forEach(function(y){o[y]=x[y]});return o}return x})}
-function snap(){var o={};COLLS.forEach(function(c){if(c==='projects')return;o[c]=S[c].filter(function(x){return x.pid===S.pid}).map(function(x){return stable(x)})});return {pid:S.pid,d:o}}
+function snap(){var o={};COLLS.forEach(function(c){o[c]=S[c].filter(function(x){return c==='projects'?x.id===S.pid:x.pid===S.pid}).map(function(x){return stable(x)})});return {pid:S.pid,d:o}}
 function pushUndo(label,u,after){undoStack.push({label:label,u:u,after:after});if(undoStack.length>20)undoStack.shift()}
 function undo(){
   var e=undoStack.pop();if(!e){toast('Nothing to undo.');return}
   if(e.u.pid!==S.pid){toast('That change was in another project.');return}
   if(e.after){try{e.after()}catch(x){}}
   withBulk(function(){COLLS.forEach(function(c){
-    if(c==='projects')return;
     var before=e.u.d[c]||[], ids={};
     before.forEach(function(js){
       var o=JSON.parse(js);ids[o.id]=1;var cur=byId(c,o.id);
       if(!cur){S[c].push(o);save(c,o,true)}
       else if(stable(cur)!==js){S[c][S[c].indexOf(cur)]=o;save(c,o,true)}
     });
-    S[c].filter(function(x){return x.pid===S.pid&&!ids[x.id]}).forEach(function(x){dropDoc(c,x.id)});
+    S[c].filter(function(x){return (c==='projects'?x.id===S.pid:x.pid===S.pid)&&!ids[x.id]}).forEach(function(x){dropDoc(c,x.id)});
   })});
   render();toast('Undone: '+e.label);
 }
