@@ -128,6 +128,9 @@ test('Word anchor writer exposes bookmark, subtitle and heading-renaming choices
   assert.match(source, /Rename headings in Word/);
   assert.match(source, /data-act="sw-go"/);
   assert.match(source, /async function swRun\(/);
+  assert.match(source, /async function injectDocx\(file,wants,opt\)/);
+  assert.match(source, /bookmarkStart/);
+  assert.match(source, /bookmarkEnd/);
 });
 test('GitHub Markdown export writes a stable arc path through the commit helper', () => {
   assert.match(source, /async function arcExportMarkdownRun\(id,chosenName,order\)/);
