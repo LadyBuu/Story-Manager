@@ -327,3 +327,26 @@ test('Tools avoids duplicate reading-path and GitHub-import entries but keeps us
   assert.match(source, /data-act="tools-back"/);
   assert.doesNotMatch(source, /function pathModal\(/);
 });
+
+
+test('continuity checks flag orphaned POV references for repair', () => {
+  const orphan = {id:'gone-id'};
+  const doc = {id:'doc1',title:'The Scene',pov:'gone-id',characterIds:[],headings:[]};
+  const c=sandbox(['cIssues'], {
+    dateMode:()=> 'manual', chronItems:()=>[{d:doc,h:null,key:null}],
+    byId:(coll,id)=>null, uniq:a=>[...new Set(a)]
+  });
+  const issues=c.cIssues();
+  assert.equal(issues.length,1);
+  assert.equal(issues[0].type,'missing-pov');
+  assert.equal(issues[0].c.id,orphan.id);
+  assert.match(issues[0].text,/no longer exists/);
+});
+test('missing POV warnings offer character creation and repair all matching references', () => {
+  assert.match(source, /data-act="chk-pov-create"/);
+  assert.match(source, /'chk-pov-create':function\(el\)/);
+  assert.match(source, /createEntity\('characters',clean\)/);
+  assert.match(source, /doc\.pov===oldId/);
+  assert.match(source, /ch\.pov===oldId/);
+  assert.match(source, /ch\.characterIds=uniq/);
+});
