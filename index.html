@@ -1704,7 +1704,7 @@ function ciSpan(){
   (it.occ||[]).forEach(function(o,i){var x=document.getElementById('ci-sp-'+i);if(x)x.textContent=ciSpanTxt(it,i)});
 }
 function ciDM(id,d,m,lab){
-  return '<div><label class="lab" for="'+id+'-d">'+lab+'</label><div class="calrow" style="grid-template-columns:72px minmax(0,1fr)"><input class="in" id="'+id+'-d" type="number" min="1" max="'+CAL.maxd+'" inputmode="numeric" placeholder="Day" value="'+(d||'')+'" aria-label="'+esc(lab)+' day"><select class="in" id="'+id+'-m" aria-label="'+esc(lab)+' month"><option value="">Month</option>'+yearMonthIds(S.calY||+((S.modal&&S.modal.it&&S.modal.it.y0)||100),m)+'</select></div></div>';
+  return '<div><label class="lab" for="'+id+'-d">'+lab+'</label><div class="calrow" style="grid-template-columns:72px minmax(0,1fr)"><input class="in" id="'+id+'-d" type="number" min="1" max="'+CAL.maxd+'" inputmode="numeric" placeholder="Day" value="'+(d||'')+'" aria-label="'+esc(lab)+' day"><select class="in" id="'+id+'-m" aria-label="'+esc(lab)+' month"><option value="">Month</option>'+yearMonthIds(+((S.modal&&S.modal.it&&S.modal.it.y0)||S.calY||100),m)+'</select></div></div>';
 }
 function calItModal(){
   var it=S.modal.it, bd=it.kind==='birthday';
@@ -1721,7 +1721,7 @@ function calItModal(){
   }else if(it.rule==='nth'){
     h+='<div class="fgrid"><div><label class="lab" for="ci-nn">Which</label><select class="in" id="ci-nn">'+['1','2','3','4','5','-1'].map(function(v){return '<option value="'+v+'"'+(String(it.n)===v?' selected':'')+'>'+NTHL[v]+'</option>'}).join('')+'</select></div>'+
       '<div><label class="lab" for="ci-nw">Weekday</label><select class="in" id="ci-nw">'+WEEKDAYS.map(function(n,i){return '<option value="'+i+'"'+(+it.wd===i?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select></div>'+
-      '<div><label class="lab" for="ci-nm">Of month</label><select class="in" id="ci-nm">'+yearMonthIds(S.calY||+it.y0||100,it.m)+'</select></div>'+
+      '<div><label class="lab" for="ci-nm">Of month</label><select class="in" id="ci-nm">'+yearMonthIds(+it.y0||S.calY||100,it.m)+'</select></div>'+
       '<div><label class="lab" for="ci-y0">From year (optional)</label><input class="in" id="ci-y0" type="number" min="100" max="9999" inputmode="numeric" value="'+esc(it.y0)+'"></div>'+
       '<div><label class="lab" for="ci-y1">Until year (optional)</label><input class="in" id="ci-y1" type="number" min="100" max="9999" inputmode="numeric" value="'+esc(it.y1)+'"></div></div>'+
       '<p class="hint" style="margin:6px 0 0">The date moves with the weekdays of your calendar, so it lands somewhere different each year. A year where the month has no fifth one simply skips it.</p>';
