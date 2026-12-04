@@ -370,10 +370,10 @@ function spanPos(it,y,mo,d){
   }
   return s&&n?'day '+s+' of '+n:'';
 }
-function dayLab(m,d,y){return d+' '+(y?idName(+y,m):(MONTH_NAMES[m]||'?'))}
+function dayLab(m,d,y){return d+' '+(y?idName(+y,m):(idName(S.calY||100,m)||'?'))}
 function yrSpan(it){return it.y0&&it.y1?' ('+it.y0+' to '+it.y1+')':it.y0?' (from '+it.y0+')':it.y1?' (until '+it.y1+')':''}
 function itemSum(it){
-  if(it.rule==='nth')return 'Every year, the '+(NTHL[it.n]||'').toLowerCase()+' '+(WEEKDAYS[it.wd]||'')+' of '+(MONTH_NAMES[it.m]||'?')+yrSpan(it);
+  if(it.rule==='nth')return 'Every year, the '+(NTHL[it.n]||'').toLowerCase()+' '+(WEEKDAYS[it.wd]||'')+' of '+(idName(+it.y0||S.calY||100,it.m)||'?')+yrSpan(it);
   if(it.rule==='dates'){
     var oc=(it.occ||[]).slice().sort(function(a,b){return (a.y*10000+ordId(+a.y,+a.m)*100+a.d)-(b.y*10000+ordId(+b.y,+b.m)*100+b.d)});
     return oc.length+' year'+(oc.length===1?'':'s')+(oc.length?' · '+oc.slice(0,4).map(function(o){var n=occLen(o);return o.y+': '+dayLab(o.m,o.d,o.y)+(n>1?' ('+dayWord(n)+')':'')}).join(' · ')+(oc.length>4?' …':''):'');
