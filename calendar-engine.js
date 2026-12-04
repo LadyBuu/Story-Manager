@@ -86,7 +86,9 @@ function autoKey(text){
   else if((m=/^(\d{3,4})$/.exec(t))){y=+m[1]}
   else return null;
   if(mn){mo=CAL.greg?CAL.map[mn]:monthOrd(y,mn);if(!mo)return null}
-  if(mo>nmOf(y)||da>CAL.maxd)return null;
+  if(y<100||y>9999||!Number.isInteger(y))return null;
+  if(mo){if(mo<1||mo>nmOf(y))return null;if(da&&(da<1||da>dim(y,mo)))return null}
+  else if(da)return null;
   return y*10000+mo*100+da;
 }
 var MONTH_NAMES=['','January','February','March','April','May','June','July','August','September','October','November','December'];
