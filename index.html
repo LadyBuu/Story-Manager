@@ -1745,6 +1745,22 @@ function ciCapture(){
   else if(it.rule==='dates'){it.occ=it.occ.map(function(o,i){if(!document.getElementById('ci-o'+i+'-d'))return o;return {d:n('ci-o'+i+'-d'),m:n('ci-o'+i+'-m'),y:n('ci-o'+i+'-y')||'',ed:n('ci-o'+i+'-ed'),em:n('ci-o'+i+'-em'),ey:n('ci-o'+i+'-ey')||''}})}
   it.rule=g('ci-r')||it.rule;
 }
+function birthdayText(y,m,d){return d+' '+mname(y,m)+(y?' '+y:'')}
+function clearCharacterBirthday(c,itemId){if(!c||!c.birthdayItemId||c.birthdayItemId!==itemId)return;c.birthday='';c.birthdayItemId='';save('characters',c)}
+function syncCharacterBirthday(c){
+  var pr=proj();if(!pr||!c)return;var arr=(pr.calItems||[]).slice(),linked=arr.find(function(x){return x.id===c.birthdayItemId||(x.source==='character-birthday'&&x.charId===c.id)}),p=dateParts(c.birthday||'');
+  if(!c.birthday||!p.d||!p.m){if(linked)arr=arr.filter(function(x){return x.id!==linked.id});c.birthdayItemId='';pr.calItems=arr;save('projects',pr);save('characters',c);return}
+  var y=+p.y||0,baseYear=y||S.calY||100,mo=monthOrd(baseYear,mname(baseYear,+p.m));if(!mo){toast('That birthday month is not in the selected calendar.');return}
+  var it=linked||{id:uid(),source:'character-birthday'};it.source='character-birthday';it.title=(c.name||'Character')+' birthday';it.kind='birthday';it.charId=c.id;it.rule='yearly';it.m=mo;it.d=+p.d;it.y0=y;it.y1=0;it.em=0;it.ed=0;it.note=it.note||'';
+  var i=arr.findIndex(function(x){return x.id===it.id});if(i>=0)arr[i]=it;else arr.push(it);c.birthdayItemId=it.id;pr.calItems=arr;save('projects',pr);save('characters',c);
+}
+function syncProfileFromBirthdayItem(it,old){
+  if(old&&old.source==='character-birthday'&&old.charId&&old.charId!==it.charId)clearCharacterBirthday(byId('characters',old.charId),old.id);
+  if(old&&old.source==='character-birthday'&&(it.kind!=='birthday'||it.rule!=='yearly'||!it.charId))clearCharacterBirthday(byId('characters',old.charId),old.id);
+  if(it.kind!=='birthday'||it.rule!=='yearly'||!it.charId)return;var c=byId('characters',it.charId);if(!c)return;
+  var y=+it.y0||0,by=y||S.calY||100,mo=+it.m;if(!mo||!it.d)return;
+  c.birthday=birthdayText(y,mo,+it.d);c.birthdayItemId=it.id;save('characters',c);
+}
 function calItemsSection(c){
   var l=calItems().filter(function(x){return x.charId===c.id});if(!l.length)return '';
   return csec(c,'caldates','Calendar dates',false,'<div class="links">'+l.map(function(x){return '<button class="lk" data-act="cal-edit" data-id="'+x.id+'"><span class="n"><i class="calsw" style="--rc:var(--r-'+ckOf(x.kind)[2]+')"></i></span><span><span class="lkt">'+(esc(x.title)||'Untitled')+'</span><small>'+esc(ckOf(x.kind)[1]+' · '+itemSum(x))+'</small></span></button>'}).join('')+'</div>');
@@ -1939,6 +1955,7 @@ function dpSet(target,val){
   var a=target.split(':'),o;
   if(a[0]==='sch'){if(!S.modal)return;var v=val&&typeof val==='object'?{y:val.y||'',m:val.m||'',d:val.d||''}:{y:'',m:'',d:''};if(a[1]==='s')S.modal.s=v;else if(a[1]==='e')S.modal.e=v;return;}
   if(a[0]==='c'||a[0]==='ce'){var d=byId('documents',a[1]),x=d&&(d.headings||[]).find(function(y){return y.id===a[2]});if(!x)return;if(a[0]==='c')x.storyDate=val;else{x.storyEndDate=val;var sk=autoKey(x.storyDate),ek=autoKey(val);if(!val||!val.trim())x.storyDuration='';else if(sk!=null&&ek!=null&&ek>=sk){var sp=dateParts(x.storyDate),ep=dateParts(val);x.storyDuration=spanDays(sp.y,sp.m,sp.d,ep.y,ep.m,ep.d)}}save('documents',d)}
+  else if(a[0]==='b'){o=byId('characters',a[1]);if(!o)return;o.birthday=val||'';save('characters',o);syncCharacterBirthday(o)}
   else if(a[0]==='d'){o=byId('documents',a[1]);if(!o)return;o.storyDate=val;save('documents',o)}
   else if(a[0]==='e'){o=byId('events',a[1]);if(!o)return;o.dateText=val;save('events',o)}
   else if(a[0]==='r'){o=byId('events',a[1]);if(!o)return;o.relEnd=val;save('events',o)}
@@ -2694,6 +2711,7 @@ function charCard(c){
   h+='<div class="chead">'+avatar(c,64)+'<input class="title-in" data-bind="characters:'+c.id+':name" value="'+esc(c.name)+'" aria-label="Name" placeholder="Name"></div>';
   h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="char-sched-import" data-id="'+c.id+'">Import timetable JSON</button></div>'+(c.schedules&&c.schedules.length?'<div class="sec"><h3>Schedules</h3>'+c.schedules.map(function(x){return '<div class="actions" style="justify-content:space-between"><b>'+esc(x.name)+'</b><span><button class="btn sm" data-act="char-sched-view" data-id="'+c.id+'" data-sid="'+x.id+'">Visualise</button> <button class="btn sm danger" data-act="char-sched-del" data-id="'+c.id+'" data-sid="'+x.id+'">Delete</button></span></div>'}).join('')+'</div>':'');
   h+='<div class="stats"><div><b>'+charScenes(c).length+'</b>Chapters</div><div><b>'+pov.length+'</b>POV</div><div><b>'+men.length+'</b>Mentions</div><div><b>'+evs.length+'</b>Events</div></div>';
+  h+='<div class="fgrid"><div class="span2"><label class="lab" for="bd-'+c.id+'">Birthday</label>'+(dateMode()==='auto'?dateField('b:'+c.id,c.birthday||'','bd-'+c.id):'<input class="in" id="bd-'+c.id+'" data-bind="characters:'+c.id+':birthday" value="'+esc(c.birthday||'')+'" placeholder="Day Month Year">')+'</div></div>';
   h+='<div class="fgrid"><div class="span2"><label class="lab" for="rl-'+c.id+'">Role</label><input class="in" id="rl-'+c.id+'" data-bind="characters:'+c.id+':role" value="'+esc(c.role||'')+'" placeholder="Protagonist, mentor, rival"></div>'+
     '<div class="span2"><label class="lab" for="cn-'+c.id+'">Notes</label><textarea class="in" id="cn-'+c.id+'" data-bind="characters:'+c.id+':notes">'+esc(c.notes||'')+'</textarea></div></div>';
   h+=charSections(c);
@@ -4013,7 +4031,7 @@ clear:function(el){
   var t=el.dataset.t;if(S.cal&&S.cal.t===t){S.cal=null;if(t.indexOf('sch:')===0)renderModal();else render();return}
   var txt='',a=t.split(':'),dd=byId('documents',a[1]);
   if(a[0]==='sch'){schCapture();var sv=a[1]==='s'?S.modal&&S.modal.s:S.modal&&S.modal.e;txt=sv&&ymdOk(sv)?ymdTxt(sv):''}
-  else if(a[0]==='c'){var x=dd&&(dd.headings||[]).find(function(y){return y.id===a[2]});txt=x?x.storyDate:''}else if(a[0]==='d')txt=dd?dd.storyDate:'';else if(a[0]==='e'){var ev=byId('events',a[1]);txt=ev?ev.dateText:''}else if(a[0]==='r'){var ev3=byId('events',a[1]);txt=ev3?(ev3.relEnd||ev3.dateText):''}
+  else if(a[0]==='b'){var bc=byId('characters',a[1]);txt=bc?bc.birthday||'':''}elseelse if(a[0]==='c'){var x=dd&&(dd.headings||[]).find(function(y){return y.id===a[2]});txt=x?x.storyDate:''}else if(a[0]==='d')txt=dd?dd.storyDate:'';else if(a[0]==='e'){var ev=byId('events',a[1]);txt=ev?ev.dateText:''}else if(a[0]==='r'){var ev3=byId('events',a[1]);txt=ev3?(ev3.relEnd||ev3.dateText):''}
   var pt=dateParts(txt), y=pt.y||defYearFor(t)||new Date().getFullYear(), m=pt.m||1;if(a[0]==='sch'&&sv&&+sv.y>=100){y=+sv.y;m=ordId(+sv.y,+sv.m)||1}
   S.cal={t:t,y:+y,m:+m};if(t.indexOf('sch:')===0)renderModal();else render();
 },
@@ -4255,7 +4273,7 @@ clear:function(el){
 'cali-del':function(){
   var m=S.modal,pr=proj();if(!pr||!m||!m.it.id)return;
   if(!m.armed){ciCapture();m.armed=true;renderModal();return}
-  pr.calItems=(pr.calItems||[]).filter(function(x){return x.id!==m.it.id});save('projects',pr);closeModal();render();toast('Deleted.');
+  var gone=(pr.calItems||[]).find(function(x){return x.id===m.it.id});if(gone&&gone.source==='character-birthday')clearCharacterBirthday(byId('characters',gone.charId),gone.id);pr.calItems=(pr.calItems||[]).filter(function(x){return x.id!==m.it.id});save('projects',pr);closeModal();render();toast('Deleted.');
 },
 'cali-save':function(){
   var m=S.modal,pr=proj();if(!pr||!m)return;ciCapture();var it=m.it;
@@ -4292,9 +4310,9 @@ clear:function(el){
     if(bad){toast(bad);return}
     occ.sort(function(a,b){return (a.y-b.y)||(ordId(a.y,a.m)-ordId(b.y,b.m))||(a.d-b.d)});o.occ=occ;
   }
-  var arr=(pr.calItems||[]).slice(), i=arr.findIndex(function(x){return x.id===o.id});
+  var arr=(pr.calItems||[]).slice(), i=arr.findIndex(function(x){return x.id===o.id}),old=i>-1?arr[i]:null;
   if(i>-1)arr[i]=o;else arr.push(o);
-  pr.calItems=arr;save('projects',pr);closeModal();render();toast('Saved.');
+  pr.calItems=arr;save('projects',pr);syncProfileFromBirthdayItem(o,old);closeModal();render();toast('Saved.');
 },
 'sched-all':function(){S.modal={type:'sched',date:''};renderModal()},
 'sched-open':function(el){S.modal={type:'sched',date:el.dataset.date||'',pov:el.dataset.pov||''};renderModal()},
