@@ -2340,13 +2340,13 @@ documents:function(){
   var tags=Object.keys(tagSet).sort();
   var p=proj(), folder=safeUrl(p&&p.folderUrl);
   var head='<div class="lhead"><div class="ltitle"><h1>'+ (S.view==='research'?'Research & Notes':'Documents') +'</h1><span class="cnt">'+docs.length+(words?' · '+fmtN(words)+' words':'')+(trashed.length?' · '+trashed.length+' in trash':'')+'</span></div>'+
-    '<div class="lact"><button class="btn primary" data-act="add-files">'+ic('upload')+'Add Word files</button>'+
-    (docs.length?'<button class="btn" data-act="read-open">'+ic('open')+'Read</button>':'')+
-    (S.mode==='od'&&p&&p.odFolder?'<button class="btn" data-act="od-sync">'+ic('refresh')+'Sync</button>':'')+
-    (S.mode==='od'&&p&&!p.odFolder?'<button class="btn" data-act="od-pick">'+ic('folder')+'OneDrive folder</button>':'')+
-    (ghLinked()&&!trashView?'<button class="btn" data-act="gha-open">Add from GitHub</button>':'')+(docs.length>1&&!trashView?'<button class="btn" data-act="dups-open" title="Chapters with the same name or text">'+ic('layers')+'Find repeats</button>':'')+(docs.length>1&&!trashView?'<button class="btn" data-act="auto-date" title="Order all chapters by story date">'+ic('refresh')+'Order by date</button>':'')+'<button class="btn" data-act="tools">'+ic('sliders')+'Tools'+(docs.length&&revCount()?' <span class="cnt">'+revCount()+'</span>':'')+'</button>'+
+    '<div class="lact doc-actions"><button class="btn primary" data-act="add-files">'+ic('upload')+'Add Word files</button>'+
+    (docs.length?'<button class="btn icon-action" data-act="read-open" aria-label="Read" title="Read">'+ic('book-open',19)+'</button>':'')+
+    (S.mode==='od'&&p&&p.odFolder?'<button class="btn icon-action" data-act="od-sync" aria-label="Sync" title="Sync">'+ic('refresh',19)+'</button>':'')+
+    (S.mode==='od'&&p&&!p.odFolder?'<button class="btn icon-action" data-act="od-pick" aria-label="Choose OneDrive folder" title="Choose OneDrive folder">'+ic('folder',19)+'</button>':'')+
+    '<button class="btn" data-act="tools">'+ic('sliders')+'Tools'+(docs.length&&revCount()?' <span class="cnt">'+revCount()+'</span>':'')+'</button>'+
     (trashView&&trashed.length?'<button class="btn danger" data-act="empty-trash">'+ic('trash')+'Empty trash</button>':'')+
-    (folder?'<a class="btn" href="'+esc(folder)+'" target="_blank" rel="noopener noreferrer">'+ic('open')+'OneDrive</a>':'')+'</div></div>'+routeBar()+
+    (folder?'<a class="btn icon-action" href="'+esc(folder)+'" target="_blank" rel="noopener noreferrer" aria-label="Open OneDrive folder" title="Open OneDrive folder">'+ic('cloud',19)+'</a>':'')+'</div></div>'+routeBar()+
     (docs.length?'<div class="sbwrap"><div class="sbar" role="img" aria-label="Progress by status">'+STATUSES.filter(function(s){return cnt[s]}).map(function(s){return '<i style="flex:'+cnt[s]+';--st:var(--st-'+s.toLowerCase()+')"></i>'}).join('')+'</div>'+
     '<div class="legend">'+STATUSES.map(function(s){return '<span><i style="--st:var(--st-'+s.toLowerCase()+')"></i>'+cnt[s]+' '+s+'</span>'}).join('')+'</div></div>':'')+
     ((docs.length||trashed.length)?'<div class="filters"><input class="in" type="search" id="fq" data-filter="q" placeholder="Filter by title or heading" value="'+esc(f.q)+'" aria-label="Filter documents">'+
@@ -2789,7 +2789,7 @@ function renderModal(){
   else if(m.type==='projects')inner=projectsModal();
   else if(m.type==='settings')inner=settingsModal();
   else if(m.type==='search')inner='<h2>Search</h2><input class="in" id="searchIn" type="search" data-input="search" placeholder="Documents, headings, notes, characters" aria-label="Search"><div id="searchRes" style="margin-top:10px">'+searchResults('')+'</div><div class="actions"><button class="btn" data-act="close">Close</button></div>';
-  else if(m.type==='picker')inner='<h2>'+esc(pickerSpec.title)+'</h2><input class="in" id="pickIn" data-input="pick" data-enter="pick-create" placeholder="'+(pickerSpec.create?'Filter, or type a new name and press Enter':'Filter')+'" aria-label="Filter"><div id="pickList" style="margin-top:8px">'+pickRows('')+'</div><div class="actions"><button class="btn" data-act="tools-back">‹ Back to Documents</button><button class="btn primary" data-act="close">Done</button></div>';
+  else if(m.type==='picker')inner='<h2>'+esc(pickerSpec.title)+'</h2><input class="in" id="pickIn" data-input="pick" data-enter="pick-create" placeholder="'+(pickerSpec.create?'Filter, or type a new name and press Enter':'Filter')+'" aria-label="Filter"><div id="pickList" style="margin-top:8px">'+pickRows('')+'</div><div class="actions"><button class="btn primary" data-act="close">Done</button></div>';
   else if(m.type==='routes')inner=routesModal();
   else if(m.type==='odpick')inner=odPickModal();
   else if(m.type==='arcimages')inner=arcImagesModal();
@@ -4326,6 +4326,7 @@ clear:function(el){
  'tools-back':function(){closeModal()},
 'chk-open':function(){S.modal={type:'checks',show:false};renderModal()},
 'chk-show':function(){S.modal.show=!S.modal.show;holKeep()},
+'chk-pov-add':function(el){var d=byId('documents',el.dataset.id),cid=el.dataset.cid;if(!d||!cid)return;var h=(d.headings||[]).find(function(x){return x.id===el.dataset.hid});if(h)h.characterIds=uniq((h.characterIds||[]).concat([cid]));else d.characterIds=uniq((d.characterIds||[]).concat([cid]));save('documents',d,true);render();if(S.modal&&S.modal.type==='checks')renderModal();toast((nameOf('characters',cid)||'POV character')+' added to the scene.')},
 'chk-ign':function(el){var pr=proj();if(!pr)return;var a=pr.ignore||[],k=el.dataset.k,i=a.indexOf(k);if(i>-1)a.splice(i,1);else a.push(k);pr.ignore=a;save('projects',pr);holKeep()},
 'rev-open':function(){S.modal={type:'revpass',i:0,doing:true,kinds:{Revision:true,Continuity:true,Ideas:true},seen:false};renderModal()},
 'rev-done':function(){var c=revCur();if(!c)return;c.n.state='done';save('documents',c.d);S.modal.seen=true;var l=revList(S.modal);if(S.modal.i>=l.length&&l.length)S.modal.i=l.length;renderModal();render()},
@@ -5366,12 +5367,12 @@ function toolsModal(){
   var t=function(act,name,sub,extra){return '<button class="tool" data-act="tool" data-do="'+act+'"'+(extra||'')+'><b>'+name+'</b><small>'+sub+'</small></button>'};
   var sec=function(title,btns){btns=btns.filter(Boolean);return btns.length?'<div class="lab" style="margin-top:12px">'+title+'</div><div class="tgrid">'+btns.join('')+'</div>':''};
   return '<h2>Tools</h2><div data-hl style="max-height:62vh;overflow:auto">'+
-    sec('Add',[t('new-doc','Blank document','A document with no Word file yet'),t('sched-all','Schedules','Timetables attached to dates'),(fine||S.mode==='od')?t('add-folder','Whole folder','Pick a folder of .docx files'):'']) +
-    sec('Order',[t('routes','Routes','Add or edit alternate routes')].concat(n?[t('chap-order','Chapter order','Reading order across files'),t('path','Reading path','Follow a route in order')]:[])) +
-    sec('Review',n?[t('chk-open','Checks','Dates and POV that do not add up'),t('rev-open','Revision pass'+(rc?' · '+rc:''),'Every open comment, in reading order')]:[]) +
+    sec('Add',[t('new-doc','Blank document','A document with no Word file yet'),t('sched-all','Schedules','Timetables attached to dates'),(fine||S.mode==='od')?t('add-folder','Whole folder','Pick a folder of .docx files'):'',ghLinked()?t('gha-open','Add from GitHub','Import Markdown files from your repository'):'']) +
+    sec('Order',[t('routes','Routes','Add or edit alternate routes')].concat(n?[t('path','Reading path','Follow a route in order')]:[])) +
+    sec('Review',n?[t('dups-open','Find repeats','Find chapters with matching names or text'),t('auto-date','Order by date','Sort the chapter list by story date'),t('chk-open','Checks','Dates and POV that do not add up'),t('rev-open','Revision pass'+(rc?' · '+rc:''),'Every open comment, in reading order')]:[]) +
     sec('Output',n?[t('x-open','Export','Headings only, filtered by route, version or tag')]:[]) +
     sec('Housekeeping',n?[t('clear','Trash all documents','Undo is available straight after',' data-coll="documents"')]:[]) +
-    '</div><div class="actions"><button class="btn primary" data-act="close">Done</button></div>';
+    '</div><div class="actions"><button class="btn" data-act="tools-back">‹ Back to Documents</button><button class="btn primary" data-act="close">Done</button></div>';
 }
 function checksModal(){
   var m=S.modal, ig=cIgnored(), all=cIssues(), shown=all.filter(function(i){return m.show||ig.indexOf(i.id)<0}), hid=all.length-all.filter(function(i){return ig.indexOf(i.id)<0}).length;
@@ -5379,7 +5380,7 @@ function checksModal(){
     var l=shown.filter(function(i){return i.type===t[0]});if(!l.length)return '';
     return '<div class="lab" style="margin-top:10px">'+t[1]+' <span class="cnt">'+l.length+'</span></div>'+l.map(function(i){
       var off=ig.indexOf(i.id)>-1;
-      return '<div class="rd-nt'+(off?' done':'')+'"><div class="tx">'+esc(i.text)+'<small>'+esc(i.d.title||'')+'</small></div><button class="btn sm" data-act="chap-go" data-id="'+i.d.id+'" data-hid="'+(i.x?i.x.id:'')+'">Open</button><button class="btn sm" data-act="chk-ign" data-k="'+esc(i.id)+'">'+(off?'Unignore':'Ignore')+'</button></div>';
+      return '<div class="rd-nt'+(off?' done':'')+'"><div class="tx">'+esc(i.text)+'<small>'+esc(i.d.title||'')+'</small></div><button class="btn sm" data-act="chap-go" data-id="'+i.d.id+'" data-hid="'+(i.x?i.x.id:'')+'">Open</button>'+(i.type==='pov'?'<button class="btn sm" data-act="chk-pov-add" data-id="'+i.d.id+'" data-hid="'+(i.x?i.x.id:'')+'" data-cid="'+i.c.id+'">Add to scene</button>':'')+'<button class="btn sm" data-act="chk-ign" data-k="'+esc(i.id)+'">'+(off?'Unignore':'Ignore')+'</button></div>';
     }).join('');
   }).join('');
   return '<h2>Continuity checks</h2><p class="hint">Looks at scenes in your reading order. '+(dateMode()==='auto'?'Birth and death years come from your characters.':'Dates are on sort numbers, so only the POV check runs.')+' Ignore anything you did on purpose, such as a flashback or a ghost.</p>'+
