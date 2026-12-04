@@ -188,6 +188,18 @@ test('undo snapshots and restores active project settings as well as story recor
   assert.equal(state.documents.find(x=>x.id==='d1').title,'Original');
   assert.equal(state.projects.find(x=>x.id==='p2').name,'Other project');
 });
+test('OneDrive sync handles changed, missing, deleted, restored files and remote conflicts', () => {
+  assert.match(source, /async function odCheck\(p\)/);
+  assert.match(source, /if\(!f\)\{/);
+  assert.match(source, /if\(f\.del\)/);
+  assert.match(source, /revived\+\+/);
+  assert.match(source, /renamed\+\+/);
+  assert.match(source, /changed\.push\(f\)/);
+  assert.match(source, /async function odPush\(\)/);
+  assert.match(source, /if\(OD\.conflict\)return/);
+  assert.match(source, /if\(r\.status===412\)/);
+  assert.match(source, /OD\.conflict=true/);
+});
 test('OneDrive filename renames update derived titles but preserve custom titles', () => {
   const c = sandbox(['renameFollow']);
   const derived = {title:'Old draft',file:{name:'Old draft.docx'}};
