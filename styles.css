@@ -1950,3 +1950,8 @@ html[data-theme="ukiyo-e"] .row.sel { border-left:6px solid var(--ukiyo-seal); }
   .tab span { display:none !important; }
   .tab svg { width:22px; height:22px; }
 }
+
+/* Same-day chapter ordering controls in the date-sorted index. */
+.row.ix-day-row{grid-template-columns:58px 40px minmax(0,1fr) auto;padding-left:8px}
+.ix-daymove{display:flex;align-items:center;gap:2px}
+.ix-daymove .btn{min-width:26px;padding:3px 6px;line-height:1.2}
