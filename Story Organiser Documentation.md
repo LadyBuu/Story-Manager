@@ -132,6 +132,7 @@ Every chapter on its own row, with the same fields as Documents.
 - **Reading order** follows your book and can be dragged. Dragging here changes the overall manual sequence.
 - **From and To** limit the list to a date range. Try a year, a month and year, or a full date.
 - **Arc and Route** dropdowns show only the chapters of one arc (sub arcs included) or one route (plus the main story it branches from). Clear filters resets everything. Dragging is off while a filter is active.
+- **Unused titles.** Keep possible chapter names at the bottom of the view. Use **Copy names** to copy them to the clipboard, or **Download .txt** to save them as a plain-text list with one name per line. These names are not chapters and do not enter the reading order.
 - **Export to Word.** Tick chapters and export them, in story-date order, to one new Word file saved next to your files. You get headings and text only, with an option to put the story date above each chapter. The originals are not changed.
 
 ### Arc pages and whole-arc exports
