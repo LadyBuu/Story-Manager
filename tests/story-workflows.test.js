@@ -48,6 +48,22 @@ test('chapter extraction excludes title pages, moved, missing and trashed headin
   ]};
   assert.deepEqual(Array.from(c.chapters(doc), x => x.id), ['one']);
 });
+test('document record creation and deletion stay scoped to the intended collection', () => {
+  const state = {pid:'p1',documents:[],mode:'local'};
+  const saved = [], persisted = [];
+  const c = sandbox(['mk','dropDoc'], {
+    S:state,uid:()=> 'new-id',save:(coll,obj)=>saved.push([coll,obj.id]),
+    pending:{},clearTimeout:()=>{},persistLocal:()=>persisted.push(true)
+  });
+  const doc = c.mk('documents',{title:'New draft'});
+  assert.equal(doc.id,'new-id');
+  assert.equal(doc.pid,'p1');
+  assert.equal(state.documents[0].title,'New draft');
+  c.dropDoc('documents','new-id');
+  assert.equal(state.documents.length,0);
+  assert.deepEqual(saved,[['documents','new-id']]);
+  assert.equal(persisted.length,1);
+});
 test('chapter-level arc assignment overrides the document default', () => {
   const c = sandbox(['chapArc']);
   assert.equal(c.chapArc({arcId:'arc-a'}, {arcId:'arc-b'}), 'arc-b');
