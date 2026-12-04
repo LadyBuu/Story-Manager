@@ -309,3 +309,21 @@ test('infrequent Word-file actions are grouped behind a disclosure', () => {
   assert.ok(source.includes('data-act="sw-open"'));
   assert.ok(source.includes('data-act="ac-open"'));
 });
+
+
+test('Documents toolbar keeps the primary file actions clear and labelled', () => {
+  assert.match(source, /data-act="add-files" aria-label="Add Word files"/);
+  assert.match(source, /data-act="read-open" aria-label="Read"/);
+  assert.match(source, /data-act="od-sync" aria-label="Sync"/);
+  assert.match(source, /data-act="tools" aria-label="Open document tools"/);
+  assert.match(source, /aria-label="Open OneDrive folder"/);
+});
+test('Tools avoids duplicate reading-path and GitHub-import entries but keeps useful review and export tools', () => {
+  assert.doesNotMatch(source, /t\('path','Reading path'/);
+  assert.doesNotMatch(source, /t\('gha-open','Add from GitHub'/);
+  assert.match(source, /t\('dups-open','Find repeats'/);
+  assert.match(source, /t\('x-open','Export'/);
+  assert.match(source, /t\('routes','Routes'/);
+  assert.match(source, /data-act="tools-back"/);
+  assert.doesNotMatch(source, /function pathModal\(/);
+});
