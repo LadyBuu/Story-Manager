@@ -1555,7 +1555,8 @@ function schoolDayHtml(y,mo,d){
   return h;
 }
 function ymdHtml(p,v){
-  return '<div class="calrow sch3"><input class="in" id="'+p+'-d" type="number" min="1" max="'+CAL.maxd+'" inputmode="numeric" placeholder="Day" value="'+esc(v.d||'')+'" aria-label="Day"><select class="in" id="'+p+'-m" aria-label="Month"><option value="">Month</option>'+yearMonthIds(+v.y||S.calY||0,+v.m)+'</select><input class="in" id="'+p+'-y" type="number" min="100" max="9999" inputmode="numeric" placeholder="Year" value="'+esc(v.y||'')+'" aria-label="Year" data-change="sch-sync"></div>';
+  var target=p==='sc-s'?'sch:s':'sch:e';
+  return '<div class="calrow sch3"><input class="in" id="'+p+'-d" type="number" min="1" max="'+CAL.maxd+'" inputmode="numeric" placeholder="Day" value="'+esc(v.d||'')+'" aria-label="Day"><select class="in" id="'+p+'-m" aria-label="Month"><option value="">Month</option>'+yearMonthIds(+v.y||S.calY||0,+v.m)+'</select><input class="in" id="'+p+'-y" type="number" min="100" max="9999" inputmode="numeric" placeholder="Year" value="'+esc(v.y||'')+'" aria-label="Year" data-change="sch-sync"><button class="btn sm" type="button" data-act="cal-open" data-t="'+target+'" aria-label="Open calendar" title="Calendar">'+ic('cal',16)+'</button></div>'+(S.cal&&S.cal.t===target?calHtml(target,v):'');
 }
 function ymdGet(p){var g=function(i){var e=document.getElementById(p+i);return e?e.value:''};return {d:parseInt(g('-d'),10)||'',m:parseInt(g('-m'),10)||'',y:parseInt(g('-y'),10)||''}}
 function schCapture(){
@@ -2012,6 +2013,7 @@ function dateField(target,text,id){
 }
 function dpSet(target,val){
   var a=target.split(':'),o;
+  if(a[0]==='sch'){if(!S.modal)return;var pt=dateParts(val),v={y:pt.y||'',m:pt.m||'',d:pt.d||''};if(a[1]==='s')S.modal.s=v;else if(a[1]==='e')S.modal.e=v;return;}
   if(a[0]==='c'||a[0]==='ce'){var d=byId('documents',a[1]),x=d&&(d.headings||[]).find(function(y){return y.id===a[2]});if(!x)return;if(a[0]==='c')x.storyDate=val;else{x.storyEndDate=val;var sk=autoKey(x.storyDate),ek=autoKey(val);if(!val||!val.trim())x.storyDuration='';else if(sk!=null&&ek!=null&&ek>=sk){var sp=dateParts(x.storyDate),ep=dateParts(val);x.storyDuration=spanDays(sp.y,sp.m,sp.d,ep.y,ep.m,ep.d)}}save('documents',d)}
   else if(a[0]==='d'){o=byId('documents',a[1]);if(!o)return;o.storyDate=val;save('documents',o)}
   else if(a[0]==='e'){o=byId('events',a[1]);if(!o)return;o.dateText=val;save('events',o)}
@@ -4086,7 +4088,8 @@ clear:function(el){
 'cal-open':function(el){
   var t=el.dataset.t;if(S.cal&&S.cal.t===t){S.cal=null;render();return}
   var txt='',a=t.split(':'),dd=byId('documents',a[1]);
-  if(a[0]==='c'){var x=dd&&(dd.headings||[]).find(function(y){return y.id===a[2]});txt=x?x.storyDate:''}else if(a[0]==='d')txt=dd?dd.storyDate:'';else if(a[0]==='e'){var ev=byId('events',a[1]);txt=ev?ev.dateText:''}else if(a[0]==='r'){var ev3=byId('events',a[1]);txt=ev3?(ev3.relEnd||ev3.dateText):''}
+  if(a[0]==='sch'){schCapture();var sv=a[1]==='s'?S.modal&&S.modal.s:S.modal&&S.modal.e;txt=sv&&ymdOk(sv)?ymdTxt(sv):''}
+  else if(a[0]==='c'){var x=dd&&(dd.headings||[]).find(function(y){return y.id===a[2]});txt=x?x.storyDate:''}else if(a[0]==='d')txt=dd?dd.storyDate:'';else if(a[0]==='e'){var ev=byId('events',a[1]);txt=ev?ev.dateText:''}else if(a[0]==='r'){var ev3=byId('events',a[1]);txt=ev3?(ev3.relEnd||ev3.dateText):''}
   var pt=dateParts(txt), y=pt.y||defYearFor(t)||new Date().getFullYear(), m=pt.m||1;
   S.cal={t:t,y:+y,m:+m};render();
 },
