@@ -4309,6 +4309,24 @@ clear:function(el){
 'chk-open':function(){S.modal={type:'checks',show:false};renderModal()},
 'chk-show':function(){S.modal.show=!S.modal.show;holKeep()},
 'chk-pov-add':function(el){var d=byId('documents',el.dataset.id),cid=el.dataset.cid;if(!d||!cid)return;var h=(d.headings||[]).find(function(x){return x.id===el.dataset.hid});if(h)h.characterIds=uniq((h.characterIds||[]).concat([cid]));else d.characterIds=uniq((d.characterIds||[]).concat([cid]));save('documents',d,true);render();if(S.modal&&S.modal.type==='checks')renderModal();toast((nameOf('characters',cid)||'POV character')+' added to the scene.')},
+'chk-pov-create':function(el){
+  var d=byId('documents',el.dataset.id),oldId=el.dataset.cid;if(!d||!oldId)return;
+  var h=(d.headings||[]).find(function(x){return x.id===el.dataset.hid});
+  askName('Create missing POV character','Character name',function(name){
+    var clean=(name||'').trim();if(!clean)return;
+    var c=createEntity('characters',clean),changed=0;
+    P('documents').forEach(function(doc){
+      var dirty=false;
+      if(doc.pov===oldId){doc.pov=c.id;doc.characterIds=uniq((doc.characterIds||[]).concat([c.id]));dirty=true;changed++}
+      (doc.headings||[]).forEach(function(ch){
+        if(ch.pov===oldId){ch.pov=c.id;ch.characterIds=uniq((ch.characterIds||[]).concat([c.id]));dirty=true;changed++}
+      });
+      if(dirty)save('documents',doc,true);
+    });
+    if(h&&h.pov!==c.id){h.pov=c.id;h.characterIds=uniq((h.characterIds||[]).concat([c.id]));save('documents',d,true)}
+    closeModal();S.view='characters';S.sel=c.id;render();toast(clean+' created and linked to '+changed+' POV scene reference'+(changed===1?'':'s')+'.');
+  });
+},
 'chk-ign':function(el){var pr=proj();if(!pr)return;var a=pr.ignore||[],k=el.dataset.k,i=a.indexOf(k);if(i>-1)a.splice(i,1);else a.push(k);pr.ignore=a;save('projects',pr);holKeep()},
 'rev-open':function(){S.modal={type:'revpass',i:0,doing:true,kinds:{Revision:true,Continuity:true,Ideas:true},seen:false};renderModal()},
 'rev-done':function(){var c=revCur();if(!c)return;c.n.state='done';save('documents',c.d);S.modal.seen=true;var l=revList(S.modal);if(S.modal.i>=l.length&&l.length)S.modal.i=l.length;renderModal();render()},
@@ -5338,11 +5356,12 @@ function cIssues(){
       if(y!=null&&!isNaN(dy)&&y>dy)out.push(mk('death',c,it,c.name+' is in “'+label+'” ('+date+'), after their death year '+dy+'.'));
       if(y!=null&&!isNaN(by)&&y<by)out.push(mk('birth',c,it,c.name+' is in “'+label+'” ('+date+'), before their birth year '+by+'.'));
     });
-    if(pov&&ids.indexOf(pov)<0&&lenient.indexOf(pov)<0){var pc=byId('characters',pov);if(pc)out.push(mk('pov',pc,it,pc.name+' is the POV of “'+label+'” but is not listed in it.'))}
+    if(pov&&!byId('characters',pov))out.push(mk('missing-pov',{id:pov},it,'The POV character for “'+label+'” no longer exists in the character list.'));
+    else if(pov&&ids.indexOf(pov)<0&&lenient.indexOf(pov)<0){var pc=byId('characters',pov);if(pc)out.push(mk('pov',pc,it,pc.name+' is the POV of “'+label+'” but is not listed in it.'))}
   });
   return out;
 }
-var CTYPES=[['death','Appears after their death year'],['birth','Appears before their birth year'],['pov','POV character not in the scene']];
+var CTYPES=[['death','Appears after their death year'],['birth','Appears before their birth year'],['pov','POV character not in the scene'],['missing-pov','Missing POV character']];
 function cIgnored(){var pr=proj();return (pr&&pr.ignore)||[]}
 function toolsModal(){
   var n=P('documents').filter(function(d){return !isTrashed(d)}).length, rc=revCount(), fine=('webkitdirectory' in HTMLInputElement.prototype)&&window.matchMedia&&matchMedia('(pointer:fine)').matches;
@@ -5362,7 +5381,7 @@ function checksModal(){
     var l=shown.filter(function(i){return i.type===t[0]});if(!l.length)return '';
     return '<div class="lab" style="margin-top:10px">'+t[1]+' <span class="cnt">'+l.length+'</span></div>'+l.map(function(i){
       var off=ig.indexOf(i.id)>-1;
-      return '<div class="rd-nt'+(off?' done':'')+'"><div class="tx">'+esc(i.text)+'<small>'+esc(i.d.title||'')+'</small></div><button class="btn sm" data-act="chap-go" data-id="'+i.d.id+'" data-hid="'+(i.x?i.x.id:'')+'">Open</button>'+(i.type==='pov'?'<button class="btn sm" data-act="chk-pov-add" data-id="'+i.d.id+'" data-hid="'+(i.x?i.x.id:'')+'" data-cid="'+i.c.id+'">Add to scene</button>':'')+'<button class="btn sm" data-act="chk-ign" data-k="'+esc(i.id)+'">'+(off?'Unignore':'Ignore')+'</button></div>';
+      return '<div class="rd-nt'+(off?' done':'')+'"><div class="tx">'+esc(i.text)+'<small>'+esc(i.d.title||'')+'</small></div><button class="btn sm" data-act="chap-go" data-id="'+i.d.id+'" data-hid="'+(i.x?i.x.id:'')+'">Open</button>'+(i.type==='pov'?'<button class="btn sm" data-act="chk-pov-add" data-id="'+i.d.id+'" data-hid="'+(i.x?i.x.id:'')+'" data-cid="'+i.c.id+'">Add to scene</button>':i.type==='missing-pov'?'<button class="btn sm primary" data-act="chk-pov-create" data-id="'+i.d.id+'" data-hid="'+(i.x?i.x.id:'')+'" data-cid="'+i.c.id+'">Create character</button>':'')+'<button class="btn sm" data-act="chk-ign" data-k="'+esc(i.id)+'">'+(off?'Unignore':'Ignore')+'</button></div>';
     }).join('');
   }).join('');
   return '<h2>Continuity checks</h2><p class="hint">Looks at scenes in your reading order. '+(dateMode()==='auto'?'Birth and death years come from your characters.':'Dates are on sort numbers, so only the POV check runs.')+' Ignore anything you did on purpose, such as a flashback or a ghost.</p>'+
