@@ -573,7 +573,8 @@ function ixSelected(){var on=ixSt().on,mode=ixSt().sort==='read'?'read':'date',i
 function ixView(){
   var s=ixSt(), mode=s.sort==='read'?'read':'date', b=ixBounds();
   var all=mode==='read'?rdItemsBase().map(function(x){return {d:x.d,h:x.h,arcPage:x.arcPage||null,k:x.h?itemKey(x.h):(x.arcPage?null:itemKey(x.d)),key:rdKey(x)}}):ixItems();
-  var shown=ixShown(all,b), off=ixOff(shown), n=shown.filter(function(x){return !x.arcPage&&!off[x.key]}).length, canDrag=mode==='read'&&!b.on;
+  var shown=ixShown(all,b), off=ixOff(shown), n=shown.filter(function(x){return !x.arcPage&&!off[x.key]}).length, canDrag=mode==='read'&&!b.on, dayMoves={};
+  if(mode==='date'){var dayRows=rdByDate(rdItemsBase()).filter(function(x){return !x.arcPage});dayRows.forEach(function(x,i){var key=rdKey(x),day=itemKey(x.h||x.d),peers=dayRows.filter(function(y){return itemKey(y.h||y.d)===day});var p=peers.findIndex(function(y){return rdKey(y)===key});dayMoves[key]={up:p>0,down:p<peers.length-1}});}
   var head='<div class="lhead"><div class="ltitle"><h1>Chapters</h1><span class="cnt">'+(b.on?shown.filter(function(x){return !x.arcPage}).length+' of '+all.filter(function(x){return !x.arcPage}).length:all.filter(function(x){return !x.arcPage}).length)+'</span></div><div class="lact"><button class="btn primary" data-act="ix-export"'+(n?'':' disabled')+'>Export '+n+' to Word</button><button class="btn" data-act="ix-md"'+(n?'':' disabled')+'>Export '+n+' as Markdown</button></div></div>'+
     '<div class="ixf"><div class="seg ixsort" role="group" aria-label="Order"><button data-act="ix-sort" data-v="date" aria-pressed="'+(mode==='date')+'">Story date</button><button data-act="ix-sort" data-v="read" aria-pressed="'+(mode==='read')+'">Reading order</button></div><button class="btn sm" data-act="read-canon" aria-pressed="'+rdCanonOnly()+'">Canon only</button><button class="btn sm" data-act="ix-unassigned" aria-pressed="'+!!s.unassigned+'">Unassigned chapters</button></div>'+
     '<div class="ixf"><label class="ixl"><span class="lab">From</span><input class="in" id="ix-from" value="'+esc(s.from)+'" placeholder="e.g. March 1250" data-change="ix-range"></label><label class="ixl"><span class="lab">To</span><input class="in" id="ix-to" value="'+esc(s.to)+'" placeholder="e.g. 9 June 1250" data-change="ix-range"></label>'+
@@ -586,7 +587,8 @@ function ixView(){
     if(x.arcPage){if(x.arcPage.kind==='title')rows+='<div class="ixg ix-titlepage">'+esc(x.arcPage.title||x.arcPage.arcName||'Title page')+'</div>';return}
     var d=x.d,hd=x.h,dt=x.k!=null?keyLong(x.k):'No date',arc=chapArc(d,hd||{}),pov=(hd&&hd.pov)||d.pov||'',o=!!off[x.key], pos=rdPosOf(d,hd);
     if(mode==='date'&&dt!==last){rows+='<div class="ixg">'+esc(dt)+'</div>';last=dt}
-    rows+='<div class="row'+(canDrag?'':' nohandle')+(S.sel===x.key?' sel':'')+(o?' off':'')+'" role="listitem" tabindex="0" data-act="ix-sel" data-id="'+esc(x.key)+'">'+(canDrag?'<button class="handle" data-handle aria-label="Move '+esc(hd?hd.title:d.title)+'. Use arrow keys or drag.">'+ic('grip',16)+'</button>':'')+
+    var dm=dayMoves[x.key]||{};
+    rows+='<div class="row'+(canDrag?'':' nohandle')+(S.sel===x.key?' sel':'')+(o?' off':'')+'" role="listitem" tabindex="0" data-act="ix-sel" data-id="'+esc(x.key)+'">'+(canDrag?'<button class="handle" data-handle aria-label="Move '+esc(hd?hd.title:d.title)+'. Use arrow keys or drag.">'+ic('grip',16)+'</button>':(mode==='date'&&(dm.up||dm.down)?'<span class="ix-daymove">'+(dm.up?'<button class="btn sm" data-act="ix-day-move" data-id="'+esc(x.key)+'" data-dir="-1" aria-label="Move '+esc(hd?hd.title:d.title)+' earlier on this day" title="Move earlier on this day">↑</button>':'')+(dm.down?'<button class="btn sm" data-act="ix-day-move" data-id="'+esc(x.key)+'" data-dir="1" aria-label="Move '+esc(hd?hd.title:d.title)+' later on this day" title="Move later on this day">↓</button>':'')+'</span>':'') )+
       '<div class="folio"><b>'+(pos?pad(pos):'')+'</b></div><div class="rb"><div class="rt">'+(esc(hd?hd.title:d.title)||'Untitled')+'</div><div class="rm">'+esc([mode==='read'?dt:'',d.title,arc?nameOf('arcs',arc):'',pov?'POV '+nameOf('characters',pov):''].filter(function(v){return v&&v!=='No date'||false}).join(' · '))+'</div></div>'+
       '<label class="ixck" title="Include in the export"><input type="checkbox" data-change="ix-tick" data-k="'+esc(x.key)+'"'+(o?'':' checked')+' aria-label="Include in the export"></label></div>';
   });
@@ -4042,6 +4044,7 @@ clear:function(el){
 'char-sched-del':function(el){var c=byId('characters',el.dataset.id);if(!c)return;var item=(c.schedules||[]).find(function(x){return x.id===el.dataset.sid});if(!item)return;askConfirm('Delete timetable','Delete “'+(item.name||'Timetable')+'” from '+(c.name||'this character')+'? This only removes the saved timetable, not the character.','Delete timetable',function(){c.schedules=(c.schedules||[]).filter(function(x){return x.id!==el.dataset.sid});save('characters',c,true);if(S.modal&&S.modal.type==='char-sched-view'&&S.modal.scheduleId===el.dataset.sid)closeModal();render();toast('Timetable deleted.')},true)},
 'char-sched-save':function(){var m=S.modal,c=m&&byId('characters',m.charId);if(!c)return;var d=m.data;c.schedules=c.schedules||[];c.schedules.push({id:uid(),name:(document.getElementById('cs-name').value||'').trim()||'Weekly timetable',disciplines:d.disciplines,slots:d.slots});save('characters',c,true);closeModal();render();toast('Timetable added to '+(c.name||'character')+'.')},
 'ix-sort':function(el){ixSt().sort=el.dataset.v;render()},
+'ix-day-move':function(el){ixMoveSameDay(el.dataset.id,+el.dataset.dir);},
 'doc-export-word':function(el){docExportWord(el.dataset.id)},
 'doc-export-md':function(el){docExportMarkdown(el.dataset.id)},
 'ix-export':function(){var s=ixSt(),nm='Chapters';if((s.from||'').trim()||(s.to||'').trim())nm+=' '+((s.from||'').trim()||'start')+' to '+((s.to||'').trim()||'end');else nm+=' in story order';S.modal={type:'ixexp',name:nm,date:true,pb:true,mark:false};renderModal()},
@@ -4925,8 +4928,21 @@ function rdByDate(b){
     if(k!=null)last[x.d.id]=k;
     return {x:x,k:k,i:i};
   });
-  rows.sort(function(a,c){if(a.k==null&&c.k==null)return a.i-c.i;if(a.k==null)return 1;if(c.k==null)return -1;return (a.k-c.k)||(a.i-c.i)});
+  var pr=proj(),dateSeq=(pr&&pr.dateSeq)||[],dateRank={};dateSeq.forEach(function(k,i){dateRank[k]=i});
+  rows.sort(function(a,c){if(a.k==null&&c.k==null)return a.i-c.i;if(a.k==null)return 1;if(c.k==null)return -1;if(a.k!==c.k)return a.k-c.k;var ak=rdKey(a.x),ck=rdKey(c.x),ar=dateRank[ak],cr=dateRank[ck];return ((ar==null?a.i:ar)-(cr==null?c.i:cr))||(a.i-c.i)});
   return rdAttachPages(rows.map(function(r){return {d:r.x.d,h:r.x.h,ek:r.k}}));
+}
+function ixMoveSameDay(key,delta){
+  var pr=proj();if(!pr)return;
+  var items=rdByDate(rdItemsBase()).filter(function(x){return !x.arcPage}),at=items.findIndex(function(x){return rdKey(x)===key});
+  if(at<0)return;
+  var day=itemKey(items[at].h||items[at].d);if(day==null)return;
+  var peers=items.filter(function(x){return itemKey(x.h||x.d)===day}),pi=peers.findIndex(function(x){return rdKey(x)===key}),target=peers[pi+(delta<0?-1:1)];
+  if(!target)return;
+  var order=items.map(rdKey),from=order.indexOf(key),to=order.indexOf(rdKey(target));
+  if(from<0||to<0)return;
+  var tmp=order[from];order[from]=order[to];order[to]=tmp;
+  pr.dateSeq=order;save('projects',pr);render();
 }
 function keyLong(k){var y=Math.floor(k/10000),mo=Math.floor(k/100)%100,da=k%100;return longDate((da?da+' ':'')+(mo?mname(y,mo)+' ':'')+y)}
 function rdCustom(){var pr=proj();return !!(pr&&pr.readSeq&&pr.readSeq.length)}
