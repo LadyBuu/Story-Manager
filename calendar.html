@@ -3881,7 +3881,7 @@ clear:function(el){
 'cal-open':function(el){
   var t=el.dataset.t;if(S.cal&&S.cal.t===t){S.cal=null;render();return}
   var txt='',a=t.split(':'),dd=byId('documents',a[1]);
-  if(a[0]==='b'){var bc=byId('characters',a[1]);txt=bc?bc.birthday||'':''}elseif(a[0]==='c'){var x=dd&&(dd.headings||[]).find(function(y){return y.id===a[2]});txt=x?x.storyDate:''}else if(a[0]==='d')txt=dd?dd.storyDate:'';else if(a[0]==='e'){var ev=byId('events',a[1]);txt=ev?ev.dateText:''}else if(a[0]==='r'){var ev3=byId('events',a[1]);txt=ev3?(ev3.relEnd||ev3.dateText):''}
+  if(a[0]==='b'){var bc=byId('characters',a[1]);txt=bc?bc.birthday||'':''}else if(a[0]==='c'){var x=dd&&(dd.headings||[]).find(function(y){return y.id===a[2]});txt=x?x.storyDate:''}else if(a[0]==='d')txt=dd?dd.storyDate:'';else if(a[0]==='e'){var ev=byId('events',a[1]);txt=ev?ev.dateText:''}else if(a[0]==='r'){var ev3=byId('events',a[1]);txt=ev3?(ev3.relEnd||ev3.dateText):''}
   var pt=dateParts(txt), y=pt.y||defYearFor(t)||new Date().getFullYear(), m=pt.m||1;
   S.cal={t:t,y:+y,m:+m};render();
 },
