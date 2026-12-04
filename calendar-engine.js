@@ -151,7 +151,7 @@ function inYears(it,yr){return (!it.y0||yr>=it.y0)&&(!it.y1||yr<=it.y1)}
 function itemInYear(it,y){
   if(it.rule==='dates')return (it.occ||[]).some(function(o){var end=+o.ey||((o.em&&o.em*100+o.ed<o.m*100+o.d)?+o.y+1:+o.y);return y>=+o.y&&y<=end});
   if(it.rule==='nth')return inYears(it,y);
-  var wraps=it.em&&(it.em*100+it.ed<it.m*100+it.d);return inYears(it,y)||(wraps&&inYears(it,y-1));
+  var wraps=!!(it.em&&(it.em*100+it.ed<it.m*100+it.d));return !!(inYears(it,y)||(wraps&&inYears(it,y-1)));
 }
 function itemOn(it,y,m,d){
   var k=y*10000+m*100+d;
