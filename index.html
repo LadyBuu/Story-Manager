@@ -42,6 +42,7 @@
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/msal-browser.min.js"></script>
 <script src="calendar-engine.js"></script>
+<script src="holiday-engine.js"></script>
 <script>
 (function(){
 'use strict';
@@ -258,6 +259,8 @@ function schedTable(s){
 var CK=[['birthday','Birthday','a'],['holiday','Holiday or festival','d'],['term','Term or break','b'],['season','Season or astronomy','c'],['other','Other','e']];
 function ckOf(k){for(var i=0;i<CK.length;i++)if(CK[i][0]===k)return CK[i];return CK[4]}
 function calItems(){var pr=proj();return (pr&&pr.calItems)||[]}
+function holidayItems(){var pr=proj(),cfg=pr&&pr.holidaySettings||{};if(PL||!CAL.greg||cfg.provider!=='catholic'||!S.calY||!window.StoryHolidayEngine)return [];return window.StoryHolidayEngine.getYear(cfg.provider,S.calY)}
+function calDisplayItems(){return calItems().concat(holidayItems())}
 function calMaxDay(m,y){y=+y||S.calY||100;var mo=ordId(y,m);return mo?dim(y,mo):0}
 var ARC_PAL=['#d1627f','#4f86d6','#3fa06a','#d4963a','#8b6ad1','#d4704f','#2fb0b8','#9ba832'], ARCC={};
 function arcColors(){
@@ -346,8 +349,8 @@ var NTHL={'1':'First','2':'Second','3':'Third','4':'Fourth','5':'Fifth','-1':'La
 function nthDay(y,m,n,wd){return CalendarCore.nthDay(y,m,n,wd)}
 function spanKeys(it,sy){return CalendarCore.spanKeys(it,sy)}
 function itemOn(it,y,m,d){return CalendarCore.itemOn(it,y,m,d)}
-function itemsOn(y,m,d,list){return (list||calItems()).filter(function(it){return itemOn(it,y,m,d)})}
-function calFiltered(){var f=S.calF||{};return calItems().filter(function(it){return (!f.kind||it.kind===f.kind)&&(!f.char||it.charId===f.char)})}
+function itemsOn(y,m,d,list){return (list||calDisplayItems()).filter(function(it){return itemOn(it,y,m,d)})}
+function calFiltered(){var f=S.calF||{};return calDisplayItems().filter(function(it){return (!f.kind||it.kind===f.kind)&&(!f.char||it.charId===f.char)})}
 function spanDays(y,m,d,ey,em,ed){return CalendarCore.spanDays(y,m,d,ey,em,ed)}
 function dayWord(n){return n+' day'+(n===1?'':'s')}
 function itemLen(it,y){
@@ -1586,11 +1589,11 @@ function leapApply(pr,y,list,mutate){
   return hits.length;
 }
 function calView(){
-  var cm=calChapMap(), items=calItems(), f=S.calF=S.calF||{kind:'',char:'',arc:''}, yrs=calYears(cm.years), evm, mode=S.calMode||(PL?'school':'cal');
+  var cm=calChapMap(), items=calDisplayItems(), f=S.calF=S.calF||{kind:'',char:'',arc:''}, yrs=calYears(cm.years), evm, mode=S.calMode||(PL?'school':'cal');
   arcColors();evm=calEvMap();
   if(yrs.length&&yrs.indexOf(S.calY)<0)S.calY=yrs[0];
   var chars=P('characters').slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'')});
-  var head='<div class="lhead"><div class="ltitle"><h1>'+(PL?'School planner':'Calendar')+'</h1><span class="cnt">'+items.length+' item'+(items.length===1?'':'s')+'</span></div><div class="lact">'+(PL?'<a class="btn" href="index.html">Story manager</a>':(S.mode==='od'?'<a class="btn" href="calendar.html">School planner</a>':''))+(PL?'':'<button class="btn" data-act="world-open">'+ic('layers')+'World and sky</button>')+'<button class="btn primary" data-act="cal-new">'+ic('plus')+'New item</button></div></div>'+
+  var head='<div class="lhead"><div class="ltitle"><h1>'+(PL?'School planner':'Calendar')+'</h1><span class="cnt">'+items.length+' item'+(items.length===1?'':'s')+'</span></div><div class="lact">'+(PL?'<a class="btn" href="index.html">Story manager</a>':(S.mode==='od'?'<a class="btn" href="calendar.html">School planner</a>':''))+(PL?'':'<button class="btn" data-act="world-open">'+ic('layers')+'World and sky</button><button class="btn" data-act="holiday-settings">'+ic('calendar-days')+'Religious holidays</button>')+'<button class="btn primary" data-act="cal-new">'+ic('plus')+'New item</button></div></div>'+
     '<div class="calbar"><div class="seg calmode" role="group" aria-label="View"><button data-act="cal-mode" data-v="cal" aria-pressed="'+(mode==='cal')+'">Calendar</button><button data-act="cal-mode" data-v="school" aria-pressed="'+(mode==='school')+'">School terms</button></div>'+(yrs.length?'<div class="calyrs" role="group" aria-label="Year">'+yrs.map(function(y){return '<button data-act="cal-year" data-y="'+y+'" aria-pressed="'+(S.calY===y)+'">'+y+'</button>'}).join('')+'<span class="caladd"><input class="in" id="cal-ay" type="number" min="100" max="9999" inputmode="numeric" placeholder="Year" aria-label="Add a year" data-enter="cal-addyear"><button class="btn sm" data-act="cal-addyear">Add year</button></span></div>':'<div class="calyrs"><span class="caladd"><input class="in" id="cal-ay" type="number" min="100" max="9999" inputmode="numeric" placeholder="Year" aria-label="Add a year" data-enter="cal-addyear"><button class="btn sm" data-act="cal-addyear">Add year</button></span></div>')+
     '<div class="calflt"><select class="in" data-change="cal-f" data-k="kind" aria-label="Kind"><option value="">All kinds</option>'+CK.map(function(k){return '<option value="'+k[0]+'"'+(f.kind===k[0]?' selected':'')+'>'+k[1]+'</option>'}).join('')+'</select>'+
     '<select class="in" data-change="cal-f" data-k="char" aria-label="Character"><option value="">Everyone</option>'+chars.map(function(c){return '<option value="'+c.id+'"'+(f.char===c.id?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')+'</select></div></div>';
@@ -1612,7 +1615,7 @@ function calView(){
   var ord=shown.slice().sort(function(a,b){return (CK.map(function(k){return k[0]}).indexOf(a.kind)-CK.map(function(k){return k[0]}).indexOf(b.kind))||(a.title||'').localeCompare(b.title||'')});
   rows+='<div class="grp calgh"><span>Calendar items'+(all?'':' in '+S.calY)+'</span>'+((hid||S.calAll)&&yrs.length?'<button type="button" class="btn sm" data-act="cal-all">'+(S.calAll?'Only '+S.calY:'Show '+hid+' from other years')+'</button>':'')+'</div>'+(ord.length?'<div class="calitems">'+ord.map(function(it){
     var who=it.charId?nameOf('characters',it.charId):'';
-    return '<button type="button" class="calcard" data-act="cal-edit" data-id="'+it.id+'"><i class="calsw" style="--rc:var(--r-'+ckOf(it.kind)[2]+')"></i><span><b>'+(esc(it.title)||'Untitled')+'</b><small>'+esc([ckOf(it.kind)[1],who].filter(Boolean).join(' · '))+'</small><small>'+esc(itemSum(it))+'</small></span></button>';
+    return it.source==='generated-holiday'?'<div class="calcard"><i class="calsw" style="--rc:var(--r-'+ckOf(it.kind)[2]+')"></i><span><b>'+esc(it.title)+'</b><small>Generated · Catholic liturgical observance</small><small>'+esc(itemSum(it))+'</small></span></div>':'<button type="button" class="calcard" data-act="cal-edit" data-id="'+it.id+'"><i class="calsw" style="--rc:var(--r-'+ckOf(it.kind)[2]+')"></i><span><b>'+(esc(it.title)||'Untitled')+'</b><small>'+esc([ckOf(it.kind)[1],who].filter(Boolean).join(' · '))+'</small><small>'+esc(itemSum(it))+'</small></span></button>';
   }).join('')+'</div>':'<p class="hint" style="padding:8px 16px">'+(list.length?'Nothing happens in '+S.calY+'.':'Nothing here yet. Add a birthday that repeats every year, or a solstice or school term with a different date each year.')+'</p>');
   return {head:head,rows:rows};
 }
@@ -1641,7 +1644,7 @@ function calDayModal(){
   h+=relDayHtml(y,mo,d);
   h+='<div class="sec"><h3>Calendar items</h3>'+(its.length?its.map(function(it){
     var who=it.charId?nameOf('characters',it.charId):'', ag=itemAge(it,y);
-    return '<button class="lk" data-act="cal-edit" data-id="'+it.id+'"><span class="n"><i class="calsw" style="--rc:var(--r-'+ckOf(it.kind)[2]+')"></i></span><span><span class="lkt">'+(esc(it.title)||'Untitled')+'</span><small>'+esc([ckOf(it.kind)[1],who,ag,spanPos(it,y,mo,d),it.note].filter(Boolean).join(' · '))+'</small></span></button>';
+    return it.source==='generated-holiday'?'<div class="lk"><span class="n"><i class="calsw" style="--rc:var(--r-'+ckOf(it.kind)[2]+')"></i></span><span><span class="lkt">'+esc(it.title)+'</span><small>'+esc(['Catholic liturgical observance',it.observance,it.note].filter(Boolean).join(' · '))+'</small></span></div>':'<button class="lk" data-act="cal-edit" data-id="'+it.id+'"><span class="n"><i class="calsw" style="--rc:var(--r-'+ckOf(it.kind)[2]+')"></i></span><span><span class="lkt">'+(esc(it.title)||'Untitled')+'</span><small>'+esc([ckOf(it.kind)[1],who,ag,spanPos(it,y,mo,d),it.note].filter(Boolean).join(' · '))+'</small></span></button>';
   }).join(''):'<p class="hint">Nothing marked on this day.</p>')+'</div>';
   var evs=calEvMap()[k]||[], others=eff('events').filter(function(e){return evs.indexOf(e)<0}).sort(function(a,b){return (a.title||'').localeCompare(b.title||'')});
   if(!PL)h+='<div class="sec"><h3>Events</h3>'+(evs.length?evs.map(function(e){return '<button class="lk" data-act="goto" data-view="timeline" data-seg="events" data-id="'+e.id+'"><span class="n"><i class="calsw calev"></i></span><span><span class="lkt">'+(esc(e.title)||'Untitled')+'</span>'+(e.locationId?'<small>'+esc(nameOf('locations',e.locationId))+'</small>':'')+'</span></button>'}).join(''):'<p class="hint">No event is set on this day.</p>')+
@@ -2766,6 +2769,13 @@ function arcCard(a){
 }
 
 /* ---------- modals ---------- */
+function holidaySettingsModal(){
+  var cfg=(proj()||{}).holidaySettings||{},provider=cfg.provider||'none';
+  return '<h2>Religious holidays</h2><p>Generate Catholic liturgical observances automatically for the selected year. These are observances, not a claim that the date is a legal public holiday.</p>'+
+    '<label class="lab" for="holiday-provider">Tradition</label><select class="in" id="holiday-provider"><option value="none"'+(provider==='none'?' selected':'')+'>None</option><option value="catholic"'+(provider==='catholic'?' selected':'')+'>Roman Catholic</option></select>'+
+    '<p class="hint" style="margin-top:8px">This first provider uses Gregorian dates and includes major solemnities, the Easter Triduum and related movable days. Epiphany, Ascension and Corpus Christi can be transferred locally. Civil public holidays and regional calendars are kept separate and are not included yet. Custom fictional calendars are not mapped automatically.</p>'+
+    '<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="holiday-save">Save</button></div>';
+}
 function renderModal(){
   var m=S.modal, box=$('#modal');
   if(m&&!box.firstChild)lastFocus=document.activeElement;
@@ -2813,6 +2823,7 @@ function renderModal(){
   else if(m.type==='addch')inner=acModal();
   else if(m.type==='calset')inner=calModal();
   else if(m.type==='world')inner=wModal();
+  else if(m.type==='holidays')inner=holidaySettingsModal();
   else if(m.type==='schimp')inner=schImpModal();
   else if(m.type==='char-sched-import')inner=charScheduleImportModal();
   else if(m.type==='char-sched-view')inner=charScheduleViewModal();
@@ -4208,6 +4219,8 @@ clear:function(el){
 'paint-day':function(el){var m=S.modal;paintSet(m.y*10000+m.mo*100+m.d,+el.dataset.c);renderModal();render()},
 'cal-day':function(el){if(S.paint!=null){var k=(+el.dataset.y)*10000+(+el.dataset.m)*100+(+el.dataset.d), pr=proj(), cu=((pr||{}).paint||{})[k];paintSet(k,S.paint<0||cu===S.paint?null:S.paint);render();return}S.modal={type:'calday',y:+el.dataset.y,mo:+el.dataset.m,d:+el.dataset.d};renderModal()},
 'cal-chap':function(el){closeModal();A['chap-go'](el)},
+'holiday-settings':function(){S.modal={type:'holidays'};renderModal()},
+'holiday-save':function(){var pr=proj();if(!pr)return;var e=document.getElementById('holiday-provider');pr.holidaySettings={provider:e?e.value:'none'};save('projects',pr);closeModal();render();toast('Religious holiday settings saved.')},
 'world-open':function(){var w=JSON.parse(JSON.stringify((proj()||{}).world||{}));['bodies','terms','cycles','seasons','festivals'].forEach(function(k){if(!Array.isArray(w[k]))w[k]=[]});S.modal={type:'world',w:w};renderModal()},
 'w-add':function(el){wCapture();var w=S.modal.w,k=el.dataset.k,id=uid();
   var o={bodies:{id:id,kind:'star',name:'',desc:''},terms:{id:id,name:'',desc:''},cycles:{id:id,name:'',startYear:1,phases:[{id:uid(),name:'',years:1,desc:''}]},seasons:{id:id,name:'',nick:'',from:'',to:'',phaseId:'',desc:''},festivals:{id:id,name:'',month:'',day:'',phaseId:'',firstOnly:false,desc:''}}[k];
