@@ -320,11 +320,7 @@ function relCard(e){
   else msg='Ongoing since '+keyLong(r.sk)+'.';
   return h+'<p class="hint" style="margin:6px 0 0" role="status">'+esc(msg)+'</p></div>';
 }
-function itemInYear(it,y){
-  if(it.rule==='dates')return (it.occ||[]).some(function(o){var e=+o.ey||((o.em&&o.em*100+o.ed<o.m*100+o.d)?+o.y+1:+o.y);return y>=+o.y&&y<=e});
-  if(it.rule==='nth')return inYrs(it,y);
-  var wraps=it.em&&(it.em*100+it.ed<it.m*100+it.d);return inYrs(it,y)||(wraps&&inYrs(it,y-1));
-}
+function itemInYear(it,y){return CalendarCore.itemInYear(it,y)}
 function calChapMap(){
   var map={}, ys={};
   if(PL)return {map:map,years:[]};
@@ -349,23 +345,10 @@ function inYrs(it,yr){return (!it.y0||yr>=it.y0)&&(!it.y1||yr<=it.y1)}
 var NTHL={'1':'First','2':'Second','3':'Third','4':'Fourth','5':'Fifth','-1':'Last'};
 function nthDay(y,m,n,wd){return CalendarCore.nthDay(y,m,n,wd)}
 function spanKeys(it,sy){return CalendarCore.spanKeys(it,sy)}
-function itemOn(it,y,m,d){
-  var k=y*10000+m*100+d;
-  if(it.rule==='dates')return (it.occ||[]).some(function(o){var os=ordId(+o.y,+o.m);if(!os)return false;var s=o.y*10000+os*100+o.d,e=s;if(o.ey){var oe=ordId(+o.ey,+o.em);e=oe?o.ey*10000+oe*100+o.ed:s}return k>=s&&k<=e});
-  if(it.rule==='nth'){var os=ordId(y,it.m);if(!os||os!==m)return false;var nd=nthDay(y,os,it.n,it.wd);return !!nd&&d===nd&&inYrs(it,y)}
-  if(!it.em){return inYrs(it,y)&&ordId(y,it.m)===m&&d===it.d}
-  var r,sy;
-  for(sy=y-1;sy<=y;sy++){if(!inYrs(it,sy))continue;r=spanKeys(it,sy);if(r&&k>=r[0]&&k<=r[1])return true}
-  return false;
-}
+function itemOn(it,y,m,d){return CalendarCore.itemOn(it,y,m,d)}
 function itemsOn(y,m,d,list){return (list||calItems()).filter(function(it){return itemOn(it,y,m,d)})}
 function calFiltered(){var f=S.calF||{};return calItems().filter(function(it){return (!f.kind||it.kind===f.kind)&&(!f.char||it.charId===f.char)})}
-function spanDays(y,m,d,ey,em,ed){
-  y=+y;m=+m;d=+d;ey=+ey;em=+em;ed=+ed;
-  if(!(y>=1)||!m||!d||!(ey>=1)||!em||!ed)return 0;
-  var so=ordId(y,m),eo=ordId(ey,em);if(!so||!eo||d>dim(y,so)||ed>dim(ey,eo))return 0;
-  var n=dayCount(ey,eo,ed)-dayCount(y,so,d)+1;return n>0?n:0;
-}
+function spanDays(y,m,d,ey,em,ed){return CalendarCore.spanDays(y,m,d,ey,em,ed)}
 function dayWord(n){return n+' day'+(n===1?'':'s')}
 function itemLen(it,y){
   if(it.rule==='dates')return 0;
