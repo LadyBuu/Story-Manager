@@ -39,6 +39,17 @@ function test(name, fn) {
   catch (error) { console.error('✗ ' + name + '\n' + error.stack); process.exitCode = 1; }
 }
 
+test('unused chapter names export as a clean one-name-per-line text list', () => {
+  const c=sandbox(['unusedTitleText'],{proj:()=>({unusedTitles:[{id:'a',t:'  The Arrival  '},{id:'b',t:'A Quiet Room'},{id:'c',t:'   '}]})});
+  assert.equal(c.unusedTitleText(),'The Arrival\\r\\nA Quiet Room');
+});
+test('unused chapter names expose clipboard and text-download actions', () => {
+  assert.match(source,/data-act="ut-copy"/);
+  assert.match(source,/data-act="ut-export"/);
+  assert.match(source,/'ut-copy':function\(\)/);
+  assert.match(source,/'ut-export':async function\(\)/);
+  assert.match(source,/unused chapter names\.txt/);
+});
 test('chapter extraction excludes title pages, moved, missing and trashed headings', () => {
   const c = sandbox(['chapLvl','ensureHeads','liveH','chapters'], { proj: () => ({ chapterLevel: 2 }) });
   const doc = { headings: [
