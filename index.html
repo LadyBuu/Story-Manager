@@ -101,7 +101,7 @@ function charHay(c){
   var p=c.personality||{};
   return [c.name,c.role,c.firstName,c.middleName,c.lastName,c.nickname,c.alias,c.specialty,c.gender,c.build].concat(Object.keys(p).map(function(k){return p[k]})).join(' ').toLowerCase();
 }
-var nameOf=function(c,id){var o=byId(c,id);return o?(o.name||o.title||''):''};
+var nameOf=function(c,id){var o=byId(c,id);if(!o)return '';var n=o.name||o.title||'';if(c==='characters'&&o.nickname&&n){var nick=String(o.nickname).trim().replace(/^[\u0022\u0027\u201c\u201d\u2018\u2019]+|[\u0022\u0027\u201c\u201d\u2018\u2019]+$/g,'');if(nick){[['"','"'],['“','”'],["'","'"],['‘','’']].forEach(function(q){n=n.split(q[0]+nick+q[1]).join(nick)})}}return n};
 var proj=function(){return byId('projects',S.pid)};
 var PAINT=['#c9809a','#e0a15b','#d9c35a','#7fb58a','#5fb3c4','#7f9ad1','#a98ad1','#8a8a8a'];
 var pad=function(n){return n==null?'--':String(n).padStart(2,'0')};
@@ -173,7 +173,7 @@ function defYearOf(d){
   if(!d)return '';var n=parseInt(d.defaultYear,10);if(n>=100&&n<=9999)return n;
   var k=autoKey(d.storyDate);return k!=null&&Math.floor(k/10000)>=100?Math.floor(k/10000):'';
 }
-function defYearFor(target){var a=target.split(':');if(a[0]==='r'){var ev=byId('events',a[1]),k=ev&&autoKey(ev.dateText);return k?String(Math.floor(k/10000)):''}return (a[0]==='c'||a[0]==='d')?defYearOf(byId('documents',a[1])):''}
+function defYearFor(target){var a=target.split(':');if(a[0]==='r'){var ev=byId('events',a[1]),k=ev&&autoKey(ev.dateText);return k?String(Math.floor(k/10000)):''}return (a[0]==='c'||a[0]==='ce'||a[0]==='d')?defYearOf(byId('documents',a[1])):''}
 function schPickOn(){try{return localStorage.getItem('so-cal-sch')!=='0'}catch(e){return true}}
 function calHtml(target,pt){
   var c=S.cal, y=c.y, m=c.m, nw=CAL.greg?7:WEEKDAYS.length, first=CAL.greg?(wdayOf(y,m,1)+6)%7:wdayOf(y,m,1), n=dim(y,m), sel=(pt.y===y&&pt.m===m)?pt.d:0, cells='';
@@ -1909,6 +1909,7 @@ function dateHead(hd,heads,cl,d){
   DHS.v=t;var cn=canonDate(t)||t, n=schedFor(cn).length, pv=hd.pov||(d&&d.pov)||'';
   return '<button type="button" class="dhead" data-act="sched-open" data-date="'+esc(cn)+'" data-pov="'+esc(pv)+'" aria-label="Schedule for '+esc(longDate(t))+'">'+esc(longDate(t))+(n?' <span class="dh-s">· schedule'+(n>1?'s '+n:'')+'</span>':'')+'</button>';
 }
+function syncDateField(target,text){var w=document.querySelector('[data-dpw="'+target+'"]');if(!w)return;var p=dateParts(text||''),d=w.querySelector('.dp-d'),m=w.querySelector('.dp-m'),y=w.querySelector('.dp-y');if(d)d.value=p.d||'';if(y)y.value=p.y||'';if(m){var mn=p.y&&p.m?mname(p.y,p.m):'';for(var i=0;i<m.options.length;i++)if(m.options[i].textContent===mn){m.value=m.options[i].value;break}if(!mn)m.value=''}}
 function dateField(target,text,id){
   var t=(text||'').trim(), pt=dateParts(t), odd=t&&autoKey(t)==null, dy=defYearFor(target);
   return '<div class="date-field-wrap" data-dpw="'+target+'"><div class="dpick"><input class="in dp-d" id="'+id+'" type="number" min="1" max="'+CAL.maxd+'" inputmode="numeric" placeholder="Day" aria-label="Day" data-change="dp" value="'+esc(pt.d)+'">'+
@@ -1922,7 +1923,7 @@ function dateField(target,text,id){
 function dpSet(target,val){
   var a=target.split(':'),o;
   if(a[0]==='sch'){if(!S.modal)return;var v=val&&typeof val==='object'?{y:val.y||'',m:val.m||'',d:val.d||''}:{y:'',m:'',d:''};if(a[1]==='s')S.modal.s=v;else if(a[1]==='e')S.modal.e=v;return;}
-  if(a[0]==='c'||a[0]==='ce'){var d=byId('documents',a[1]),x=d&&(d.headings||[]).find(function(y){return y.id===a[2]});if(!x)return;if(a[0]==='c')x.storyDate=val;else{x.storyEndDate=val;var sk=autoKey(x.storyDate),ek=autoKey(val);if(!val||!val.trim())x.storyDuration='';else if(sk!=null&&ek!=null&&ek>=sk){var sp=dateParts(x.storyDate),ep=dateParts(val);x.storyDuration=spanDays(sp.y,sp.m,sp.d,ep.y,ep.m,ep.d)}}save('documents',d)}
+  if(a[0]==='c'||a[0]==='ce'){var d=byId('documents',a[1]),x=d&&(d.headings||[]).find(function(y){return y.id===a[2]});if(!x)return;if(a[0]==='c')x.storyDate=val;else{x.storyEndDate=val;var sk=autoKey(x.storyDate),ek=autoKey(val);if(!val||!val.trim()||sk==null||ek==null||ek<sk)x.storyDuration='';else{var sp=dateParts(x.storyDate),ep=dateParts(val);x.storyDuration=spanDays(sp.y,sp.m,sp.d,ep.y,ep.m,ep.d)}}save('documents',d)}
   else if(a[0]==='b'){o=byId('characters',a[1]);if(!o)return;o.birthday=val||'';save('characters',o);syncCharacterBirthday(o)}
   else if(a[0]==='d'){o=byId('documents',a[1]);if(!o)return;o.storyDate=val;save('documents',o)}
   else if(a[0]==='e'){o=byId('events',a[1]);if(!o)return;o.dateText=val;save('events',o)}
@@ -2475,7 +2476,7 @@ function chipList(owner,oid,field,coll,ids){
   }).join('');
 }
 function relSec(title,owner,oid,field,coll,ids,noun){
-  return '<div class="sec"><h3>'+title+'</h3><div class="chips">'+chipList(owner,oid,field,coll,ids)+'<button class="btn sm" data-act="pick" data-owner="'+owner+'" data-oid="'+oid+'" data-field="'+field+'" data-coll="'+coll+'" data-noun="'+noun+'">'+ic('plus',14)+'Add</button></div></div>';
+  return '<div class="sec"><h3>'+title+'</h3><div class="chips">'+chipList(owner,oid,field,coll,ids)+'<button class="btn sm icon-action" title="Add '+noun+'" aria-label="Add '+noun+'" data-act="pick" data-owner="'+owner+'" data-oid="'+oid+'" data-field="'+field+'" data-coll="'+coll+'" data-noun="'+noun+'">'+ic('plus',16)+'</button></div></div>';
 }
 function optList(coll,sel,blank,nk){
   var arr=P(coll);
@@ -2511,10 +2512,10 @@ function chapterRow(d,hd,oc){
   var cw=chapWords(d,hd), ak=nameOf('arcs',chapArc(d,hd));
   var sum=[hd.storyDate,pv&&('POV '+pv),n&&(n+' character'+(n>1?'s':'')),ak&&hd.arcId&&('Arc '+ak),hd.variant&&variantLabel(hd.variant),(hd.tags||[]).length&&(hd.tags||[]).map(function(t){return '#'+t}).join(' '),cw!=null&&(fmtN(cw)+' words')].filter(Boolean).join(' · ');
   var unread=dateMode()==='auto'&&(hd.storyDate||'').trim()&&autoKey(hd.storyDate)==null;
-  function add(field,coll,noun){return '<button class="btn sm" data-act="chap-pick" data-id="'+d.id+'" data-hid="'+hd.id+'" data-field="'+field+'" data-coll="'+coll+'" data-noun="'+noun+'">'+ic('plus',14)+'Add</button>'}
+  function add(field,coll,noun){return '<button class="btn sm icon-action" title="Add '+noun+'" aria-label="Add '+noun+'" data-act="chap-pick" data-id="'+d.id+'" data-hid="'+hd.id+'" data-field="'+field+'" data-coll="'+coll+'" data-noun="'+noun+'">'+ic('plus',16)+'</button>'}
   var trashed=chapVariant(d,hd)==='trashed';
   return '<details class="chap'+(trashed?' trash':'')+'" style="margin-left:'+Math.min(Math.max(hd.level-1,0),4)*10+'px" data-hid="'+hd.id+'"'+(S.chapOpen&&S.chapOpen[hd.id]?' open':'')+'><summary><span class="hlab">'+esc(label(hd.level)||('H'+hd.level))+'</span><span class="t">'+esc(hd.title)+'</span>'+(trashed?'<span class="trash-pill">Trashed</span>':'')+(oc?'<span class="nb">'+oc+' open</span>':'')+(sum?'<small>'+esc(sum)+'</small>':'')+'</summary><div class="chapbody">'+
-    '<div class="fgrid"><div class="span2"><label class="lab" for="chn-'+hd.id+'">Name</label><input class="in" id="chn-'+hd.id+'" data-chap="'+k+'title" value="'+esc(hd.title)+'" maxlength="200"><small class="hint rnhint" style="display:block;margin-top:4px">'+rnHint(hd)+'</small></div><div class="span2"><label class="lab" for="chd-'+hd.id+'">Story date</label>'+(dateMode()==='auto'?dateField('c:'+d.id+':'+hd.id,hd.storyDate,'chd-'+hd.id):'<input class="in" id="chd-'+hd.id+'" data-chap="'+k+'storyDate" value="'+esc(hd.storyDate||'')+'" placeholder="12 August 1248">')+'</div><div><label class="lab" for="che-'+hd.id+'">End date</label>'+(dateMode()==='auto'?dateField('ce:'+d.id+':'+hd.id,hd.storyEndDate,'che-'+hd.id):'<input class="in" id="che-'+hd.id+'" data-chap="'+k+'storyEndDate" value="'+esc(hd.storyEndDate||'')+'" placeholder="Optional">')+'</div><div><label class="lab" for="chdur-'+hd.id+'">Duration (days)</label><input class="in" id="chdur-'+hd.id+'" type="number" min="1" step="1" data-chap="'+k+'storyDuration" value="'+esc(hd.storyDuration||'')+'" placeholder="Optional"></div>'+
+    '<div class="fgrid"><div class="span2"><label class="lab" for="chn-'+hd.id+'">Name</label><input class="in" id="chn-'+hd.id+'" data-chap="'+k+'title" value="'+esc(hd.title)+'" maxlength="200"><small class="hint rnhint" style="display:block;margin-top:4px">'+rnHint(hd)+'</small></div><div class="span2"><label class="lab" for="chd-'+hd.id+'">Story date</label>'+(dateMode()==='auto'?dateField('c:'+d.id+':'+hd.id,hd.storyDate,'chd-'+hd.id):'<input class="in" id="chd-'+hd.id+'" data-chap="'+k+'storyDate" value="'+esc(hd.storyDate||'')+'" placeholder="12 August 1248">')+'</div><div class="span2 date-duration-grid"><div><label class="lab" for="che-'+hd.id+'">End date</label>'+dateField('ce:'+d.id+':'+hd.id,hd.storyEndDate,'che-'+hd.id)+'</div><div><label class="lab" for="chdur-'+hd.id+'">Duration (days)</label><input class="in" id="chdur-'+hd.id+'" type="number" min="1" step="1" data-chap="'+k+'storyDuration" value="'+esc(hd.storyDuration||'')+'" placeholder="Optional"></div></div>'+
     (dateMode()==='manual'?'<div><label class="lab" for="chk-'+hd.id+'">Sort number</label><input class="in" id="chk-'+hd.id+'" type="number" inputmode="decimal" data-chap="'+k+'dateKey" value="'+esc(hd.dateKey==null?'':hd.dateKey)+'" placeholder="For example story day 340"></div>':'')+
     (unread?'<p class="hint span2" style="margin:0">That date is not one I can sort, so this chapter follows its file. Write it like 12 August 1248, or switch to sort numbers in Settings.</p>':'')+
     (hd.level===chapLvl(d)&&rdPosOf(d,hd)?'<div><label class="lab" for="chr-'+hd.id+'">Reading position</label><input class="in mono" id="chr-'+hd.id+'" type="number" min="1" max="'+RDM.n+'" value="'+rdPosOf(d,hd)+'" data-change="rd-pos" data-id="'+d.id+'" data-hid="'+hd.id+'"></div>':'')+
@@ -2527,7 +2528,7 @@ function chapterRow(d,hd,oc){
     '<div class="chapsec"><span class="lab">Tags</span><div class="chips">'+(hd.tags||[]).map(function(t){return '<span class="chip mut">#'+esc(t)+'<button class="x" data-act="ctag-del" data-id="'+d.id+'" data-hid="'+hd.id+'" data-v="'+esc(t)+'" aria-label="Remove tag '+esc(t)+'">'+ic('x',12)+'</button></span>'}).join('')+'</div><div class="addrow"><input class="in" id="ct-'+hd.id+'" data-enter="ctag-add" data-id="'+d.id+'" data-hid="'+hd.id+'" placeholder="Add tags, separated by commas" aria-label="New tags for this chapter"><button class="btn" data-act="ctag-add" data-id="'+d.id+'" data-hid="'+hd.id+'">Add</button></div></div>'+
     '<div class="chapsec"><span class="lab">Characters</span><div class="chips">'+chipsFor(d,hd,'characterIds','characters')+add('characterIds','characters','character')+'</div></div>'+
     '<div class="chapsec"><span class="lab">Locations</span><div class="chips">'+chipsFor(d,hd,'locationIds','locations')+add('locationIds','locations','location')+'</div></div>'+
-    '<div class="chapsec"><button class="btn sm" data-act="read-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Read this</button>'+(hd.level===chapLvl(d)?'<button class="btn sm" style="margin-left:8px" data-act="chap-title-page" data-id="'+d.id+'" data-hid="'+hd.id+'">Make title page</button><button class="btn sm" style="margin-left:8px" data-act="ext-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Extract this chapter to a new file</button>'+(d.file&&d.file.gh?'':'<button class="btn sm" style="margin-left:8px" data-act="mv-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Move or copy to another file</button>'):'')+'</div>'+
+    '<div class="chapsec chap-action-row"><button class="btn sm" data-act="read-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Read</button>'+(hd.level===chapLvl(d)?'<button class="btn sm" data-act="chap-title-page" data-id="'+d.id+'" data-hid="'+hd.id+'">Title page</button><button class="btn sm" data-act="ext-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Extract</button>'+(d.file&&d.file.gh?'':'<button class="btn sm" data-act="mv-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Move / copy</button>'):'')+'</div>'+
     '</div></details>';
 }
 function fileSummary(d){
@@ -2556,8 +2557,8 @@ function docCard(d){
   h+='<div class="seg" role="group" aria-label="Status">'+STATUSES.map(function(s){return '<button data-act="status" data-id="'+d.id+'" data-v="'+s+'" aria-pressed="'+((d.status||'Idea')===s)+'">'+s+'</button>'}).join('')+'</div>';
   h+=typeGrid(d);
   h+='<label class="ck"><input type="checkbox" data-change="in-order" data-id="'+d.id+'"'+(inOrder(d)?' checked':'')+'>Include in reading order and timeline'+(AUX_KINDS.indexOf(kindOf(d))>-1&&d.inOrder==null?' <small>(left out by default for '+esc(kindLabel(d.kind)).toLowerCase()+')</small>':'')+'</label>';
-  if(S.view!=='research')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="doc-export-word" data-id="'+d.id+'">Export chapters to Word</button><button class="btn sm" data-act="doc-export-md" data-id="'+d.id+'">Export chapters as Markdown</button></div>';
-  h+='<div class="openrow">'+(url?'<a class="btn primary wide" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+ic('open')+'Open in Word</a><button class="btn" data-act="copy-link" data-id="'+d.id+'">Copy link</button>':'<button class="btn primary wide" disabled>'+ic('open')+'Open in Word</button>')+(inOrder(d)?'<button class="btn" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read this</button>':'')+'</div>';
+  if(S.view!=='research')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="doc-export-word" data-id="'+d.id+'">Word export</button><button class="btn sm" data-act="doc-export-md" data-id="'+d.id+'">Markdown export</button></div>';
+  h+='<div class="openrow">'+(url?'<a class="btn primary wide" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+ic('open')+'Open in Word</a><button class="btn" data-act="copy-link" data-id="'+d.id+'">Copy link</button>':'<button class="btn primary wide" disabled>'+ic('open')+'Open in Word</button>')+(inOrder(d)?'<button class="btn" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':'')+'</div>';
   h+='<label class="lab" for="u-'+d.id+'">Word link</label><input class="in" id="u-'+d.id+'" data-bind="documents:'+d.id+':file.url" value="'+esc(f.url||'')+'" placeholder="Paste the OneDrive link to this file" inputmode="url">';
   h+='<div class="fgrid">'+
     posInput(d,'order','rp-','Reading order',rp,n)+
@@ -2592,7 +2593,7 @@ function docCard(d){
     h+='<div class="addrow"><input class="in" id="noteIn-'+kind+'" data-enter="note-add" data-id="'+d.id+'" data-kind="'+kind+'" placeholder="Add a '+kind.toLowerCase()+' note" aria-label="New '+kind.toLowerCase()+' note"><button class="btn" data-act="note-add" data-id="'+d.id+'" data-kind="'+kind+'">Add</button></div>';
   });
   h+='</div>';
-  h+='<div class="sec"><h3>Chapters and structure</h3>'+(heads.length?'<p class="hint" style="margin:0 0 6px">Open any heading to give it a date, POV, characters, locations and tags. The timeline and chapter counts use the headings at level '+cl+'; change that in Settings.</p>'+(chs.length?'<div class="actions" style="justify-content:flex-start;margin:0 0 8px"><button class="btn sm" data-act="spread" data-id="'+d.id+'" data-field="characterIds" data-coll="characters" data-noun="character">'+ic('plus',14)+'Characters in the whole file</button><button class="btn sm" data-act="spread" data-id="'+d.id+'" data-field="locationIds" data-coll="locations" data-noun="location">'+ic('plus',14)+'Locations in the whole file</button></div>':'')+''+chapSortBar(d,heads,cl)+'<div class="ht">'+(hv=chapView(d,heads)).map(function(hd){return dateHead(hd,hv,cl,d)+(function(hd){
+  h+='<div class="sec"><h3>Chapters and structure</h3>'+(heads.length?'<p class="hint" style="margin:0 0 6px">Open any heading to give it a date, POV, characters, locations and tags. The timeline and chapter counts use the headings at level '+cl+'; change that in Settings.</p>'+''+''+chapSortBar(d,heads,cl)+'<div class="ht">'+(hv=chapView(d,heads)).map(function(hd){return dateHead(hd,hv,cl,d)+(function(hd){
     var oc=openByHead[hd.title];
     if(hd.missing)return '<div class="hl moved" style="--lv:'+hd.level+'"><span class="hlab">'+esc(label(hd.level)||('H'+hd.level))+'</span><span class="t" style="text-decoration:none">'+esc(hd.title)+'</span><small>Not found in the file now. Its info is kept.</small><div class="actions" style="justify-content:flex-start;margin:4px 0"><button class="btn sm" data-act="miss-move" data-id="'+d.id+'" data-hid="'+hd.id+'">Move its info to a heading</button><button class="btn sm danger" data-act="miss-drop" data-id="'+d.id+'" data-hid="'+hd.id+'">Discard</button></div></div>';
     if(hd.moved)return '<div class="hl moved" style="--lv:'+hd.level+'"><span class="hlab">'+esc(label(hd.level)||('H'+hd.level))+'</span><span class="t">'+esc(hd.title)+'</span><small>Moved to '+esc(hd.moved.name||'a new file')+'</small><div class="actions" style="justify-content:flex-start;margin:4px 0"><button class="btn sm" data-act="unmark-extracted" data-id="'+d.id+'" data-hid="'+hd.id+'">Unmark as extracted</button></div></div>';
@@ -4009,7 +4010,7 @@ clear:function(el){
   var t=el.dataset.t;if(S.cal&&S.cal.t===t){S.cal=null;if(t.indexOf('sch:')===0)renderModal();else render();return}
   var txt='',a=t.split(':'),dd=byId('documents',a[1]);
   if(a[0]==='sch'){schCapture();var sv=a[1]==='s'?S.modal&&S.modal.s:S.modal&&S.modal.e;txt=sv&&ymdOk(sv)?ymdTxt(sv):''}
-  else if(a[0]==='b'){var bc=byId('characters',a[1]);txt=bc?bc.birthday||'':''}else if(a[0]==='c'){var x=dd&&(dd.headings||[]).find(function(y){return y.id===a[2]});txt=x?x.storyDate:''}else if(a[0]==='d')txt=dd?dd.storyDate:'';else if(a[0]==='e'){var ev=byId('events',a[1]);txt=ev?ev.dateText:''}else if(a[0]==='r'){var ev3=byId('events',a[1]);txt=ev3?(ev3.relEnd||ev3.dateText):''}
+  else if(a[0]==='b'){var bc=byId('characters',a[1]);txt=bc?bc.birthday||'':''}else if(a[0]==='c'||a[0]==='ce'){var x=dd&&(dd.headings||[]).find(function(y){return y.id===a[2]});txt=x?(a[0]==='ce'?x.storyEndDate:x.storyDate):''}else if(a[0]==='d')txt=dd?dd.storyDate:'';else if(a[0]==='e'){var ev=byId('events',a[1]);txt=ev?ev.dateText:''}else if(a[0]==='r'){var ev3=byId('events',a[1]);txt=ev3?(ev3.relEnd||ev3.dateText):''}
   var pt=dateParts(txt), y=pt.y||defYearFor(t)||new Date().getFullYear(), m=pt.m||1;if(a[0]==='sch'&&sv&&+sv.y>=100){y=+sv.y;m=ordId(+sv.y,+sv.m)||1}
   S.cal={t:t,y:+y,m:+m};if(t.indexOf('sch:')===0)renderModal();else render();
 },
@@ -4744,16 +4745,16 @@ document.addEventListener('input',function(e){
       renderRows();return;
     }
     ch[cp[2]]=t.value;
-    if(cp[2]==='storyDate'){ch.storyEndDate='';ch.storyDuration='';var ce0=document.getElementById('che-'+cp[1]),cd0=document.getElementById('chdur-'+cp[1]);if(ce0)ce0.value='';if(cd0)cd0.value=''}
+    if(cp[2]==='storyDate'){ch.storyEndDate='';ch.storyDuration='';syncDateField('ce:'+cp[0]+':'+cp[1],'');var cd0=document.getElementById('chdur-'+cp[1]);if(cd0)cd0.value=''}
     if(cp[2]==='storyEndDate'){
       if(!t.value.trim())ch.storyDuration='';
-      else{var sk=autoKey(ch.storyDate),ek=autoKey(t.value);if(sk!=null&&ek!=null&&ek>=sk){var sp=dateParts(ch.storyDate),ep=dateParts(t.value);ch.storyDuration=spanDays(sp.y,sp.m,sp.d,ep.y,ep.m,ep.d)}}
+      else{var sk=autoKey(ch.storyDate),ek=autoKey(t.value);if(sk!=null&&ek!=null&&ek>=sk){var sp=dateParts(ch.storyDate),ep=dateParts(t.value);ch.storyDuration=spanDays(sp.y,sp.m,sp.d,ep.y,ep.m,ep.d)}else ch.storyDuration=''}
       var cd1=document.getElementById('chdur-'+cp[1]);if(cd1)cd1.value=ch.storyDuration||'';
     }
     if(cp[2]==='storyDuration'){
-      if(+t.value>0){var sk2=autoKey(ch.storyDate);if(sk2!=null){var st2={y:Math.floor(sk2/10000),m:Math.floor(sk2/100)%100,d:sk2%100},en2=ymdShift(st2,+t.value-1);if(en2)ch.storyEndDate=canonDate(en2.d+' '+mname(en2.y,ordId(en2.y,en2.m))+' '+en2.y)}}
+      if(+t.value>0){var sk2=autoKey(ch.storyDate);if(sk2!=null){var st2={y:Math.floor(sk2/10000),m:Math.floor(sk2/100)%100,d:sk2%100},en2=ymdShift(st2,+t.value-1);if(en2)ch.storyEndDate=canonDate(en2.d+' '+mname(en2.y,ordId(en2.y,en2.m))+' '+en2.y)}else ch.storyEndDate=''}
       else ch.storyEndDate='';
-      var ce1=document.getElementById('che-'+cp[1]);if(ce1)ce1.value=ch.storyEndDate||'';
+      syncDateField('ce:'+cp[0]+':'+cp[1],ch.storyEndDate||'');
     }
     save('documents',cd);
     if(t.tagName==='SELECT'){render();return}
