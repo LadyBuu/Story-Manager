@@ -96,13 +96,14 @@ test('same-day date ordering can be changed without changing manual reading orde
     {d:{id:'d'},h:{id:'c',storyDate:'20240101'}},
     {d:{id:'e'},h:{id:'x',storyDate:'20240102'}}
   ];
-  const c=sandbox(['ixMoveSameDay'],{
-    proj:()=>project,rdItemsBase:()=>items,rdByDate:xs=>xs,
+  const c=sandbox(['ixMoveSameDay','rdByDate'],{
+    proj:()=>project,rdItemsBase:()=>items,rdAttachPages:xs=>xs,liveH:()=>true,
     rdKey:x=>x.d.id+'|'+x.h.id,itemKey:x=>Number(x.storyDate),
     save:(coll,obj)=>assert.equal(coll,'projects'),render:()=>{}
   });
   c.ixMoveSameDay('d|a',1);
   assert.deepEqual(Array.from(project.dateSeq),['d|b','d|a','d|c','e|x']);
+  assert.deepEqual(Array.from(c.rdByDate(items),x=>c.rdKey(x)),['d|b','d|a','d|c','e|x']);
   assert.deepEqual(Array.from(keys),['d|a','d|b','d|c','e|x']);
 });
 test('legacy passage pages merge into the preceding title page', () => {
