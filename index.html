@@ -2789,7 +2789,7 @@ function renderModal(){
   else if(m.type==='projects')inner=projectsModal();
   else if(m.type==='settings')inner=settingsModal();
   else if(m.type==='search')inner='<h2>Search</h2><input class="in" id="searchIn" type="search" data-input="search" placeholder="Documents, headings, notes, characters" aria-label="Search"><div id="searchRes" style="margin-top:10px">'+searchResults('')+'</div><div class="actions"><button class="btn" data-act="close">Close</button></div>';
-  else if(m.type==='picker')inner='<h2>'+esc(pickerSpec.title)+'</h2><input class="in" id="pickIn" data-input="pick" data-enter="pick-create" placeholder="'+(pickerSpec.create?'Filter, or type a new name and press Enter':'Filter')+'" aria-label="Filter"><div id="pickList" style="margin-top:8px">'+pickRows('')+'</div><div class="actions"><button class="btn primary" data-act="close">Done</button></div>';
+  else if(m.type==='picker')inner='<h2>'+esc(pickerSpec.title)+'</h2><input class="in" id="pickIn" data-input="pick" data-enter="pick-create" placeholder="'+(pickerSpec.create?'Filter, or type a new name and press Enter':'Filter')+'" aria-label="Filter"><div id="pickList" style="margin-top:8px">'+pickRows('')+'</div><div class="actions"><button class="btn" data-act="tools-back">‹ Back to Documents</button><button class="btn primary" data-act="close">Done</button></div>';
   else if(m.type==='routes')inner=routesModal();
   else if(m.type==='odpick')inner=odPickModal();
   else if(m.type==='arcimages')inner=arcImagesModal();
@@ -2838,6 +2838,7 @@ function renderModal(){
   else if(m.type==='path')inner=pathModal();
   else if(m.type==='import')inner=importModal();
   else if(m.type==='text')inner='<h2>Backup data</h2><p>Saving a file is not available here. Copy this text into a .json file to keep your backup.</p><textarea class="in mono" id="textBox" readonly style="min-height:200px;font-size:12px">'+esc(textBox)+'</textarea><div class="actions"><button class="btn" data-act="copy-text">Copy</button><button class="btn primary" data-act="close">Close</button></div>';
+  if(m.fromTools)inner='<button class="btn back-tools" data-act="tools-back">‹ Back to Tools</button>'+inner;
   box.innerHTML='<div class="scrim" data-act="scrim" role="dialog" aria-modal="true"><div class="sheet">'+inner+'</div></div>';
   var f=m.type==='search'?'#searchIn':m.type==='picker'?'#pickIn':m.type==='name'?'#nameIn':null;
   if(f)setTimeout(function(){var e=$(f);if(e){e.focus();if(e.select)e.select()}},30);
@@ -4321,7 +4322,8 @@ clear:function(el){
   S.modal={type:'sched',date:canonDate(out[0].date)||'',pov:m.pov||''};renderModal();render();toast(out.length+' schedule'+(out.length===1?'':'s')+' imported.');
 },
 'tools':function(){S.modal={type:'tools'};renderModal()},
-'tool':function(el){var f=el.dataset.do;closeModal();if(A[f])A[f](el)},
+'tool':function(el){var f=el.dataset.do;closeModal();if(A[f]){A[f](el);if(S.modal){S.modal.fromTools=true;renderModal()}}},
+ 'tools-back':function(){closeModal()},
 'chk-open':function(){S.modal={type:'checks',show:false};renderModal()},
 'chk-show':function(){S.modal.show=!S.modal.show;holKeep()},
 'chk-ign':function(el){var pr=proj();if(!pr)return;var a=pr.ignore||[],k=el.dataset.k,i=a.indexOf(k);if(i>-1)a.splice(i,1);else a.push(k);pr.ignore=a;save('projects',pr);holKeep()},
