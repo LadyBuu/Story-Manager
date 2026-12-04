@@ -325,18 +325,8 @@ function calChapMap(){
 }
 function inYrs(it,yr){return (!it.y0||yr>=it.y0)&&(!it.y1||yr<=it.y1)}
 var NTHL={'1':'First','2':'Second','3':'Third','4':'Fourth','5':'Fifth','-1':'Last'};
-function nthDay(y,m,n,wd){
-  var days=dim(y,m), len=WEEKDAYS.length;if(!days||!len)return 0;
-  if(+n<0){var lw=wdayOf(y,m,days);return days-(((lw-wd)%len)+len)%len}
-  var d=1+(((wd-wdayOf(y,m,1))%len)+len)%len+(n-1)*len;
-  return d>days?0:d;
-}
-function spanKeys(it,sy){
-  if(!it.em||!it.ed)return null;
-  var so=ordId(sy,it.m);if(!so)return null;
-  var ey=(it.em*100+it.ed<it.m*100+it.d)?sy+1:sy, eo=ordId(ey,it.em);if(!eo)return null;
-  return [sy*10000+so*100+it.d, ey*10000+eo*100+it.ed];
-}
+function nthDay(y,m,n,wd){return CalendarCore.nthDay(y,m,n,wd)}
+function spanKeys(it,sy){return CalendarCore.spanKeys(it,sy)}
 function itemOn(it,y,m,d){
   var k=y*10000+m*100+d;
   if(it.rule==='dates')return (it.occ||[]).some(function(o){var os=ordId(+o.y,+o.m);if(!os)return false;var s=o.y*10000+os*100+o.d,e=s;if(o.ey){var oe=ordId(+o.ey,+o.em);e=oe?o.ey*10000+oe*100+o.ed:s}return k>=s&&k<=e});
@@ -1282,12 +1272,7 @@ function schResolveTerm(t,terms){
     if(er.unit==='school'){
       var rest={},bk=[];schoolRest(t).forEach(function(w){rest[w]=1});
       (t.breaks||[]).forEach(function(b){if(ymdOk(b.s)&&ymdOk(b.e))bk.push([ymdKey(b.s),ymdKey(b.e)])});
-      var y=+t.s.y,o=ordId(y,+t.s.m),d=+t.s.d,wd=wdayOf(y,o,d),c=0,g=0,len=WEEKDAYS.length;
-      while(g++<3000){
-        var key=y*10000+o*100+d,inb=bk.some(function(b){return key>=b[0]&&key<=b[1]});
-        if(!rest[wd]&&!inb&&++c===n){e={y:y,m:idOrd(y,o),d:d};break}
-        d++;if(d>dim(y,o)){d=1;o++;if(o>nmOf(y)){o=1;y++}}wd=(wd+1)%len;
-      }
+      e=CalendarCore.schoolEndDate(t.s,n,schoolRest(t),bk);
     }else e=ymdShift(t.s,(er.unit==='week'?n*7:n)-1);
   }else if(er.mode==='rel'){
     var tg=schRefDate(er.ref,t,terms);
@@ -1317,14 +1302,7 @@ function schRefOpts(selfId,sel,withItems){
   if(it&&withItems)h+='<optgroup label="Calendar items (first one after the start)">'+it+'</optgroup>';
   return h;
 }
-function schoolDays(sv,ev,fn){
-  var y=+sv.y,o=ordId(y,+sv.m),d=+sv.d,ey=+ev.y,eo=ordId(ey,+ev.m),ed=+ev.d,len=WEEKDAYS.length,wd=wdayOf(y,o,d),i=0,g=0,end=ey*10000+eo*100+ed;
-  while(g++<1500){
-    var key=y*10000+o*100+d;if(key>end)break;
-    fn(y,o,d,wd,key,i++);
-    d++;if(d>dim(y,o)){d=1;o++;if(o>nmOf(y)){o=1;y++}}wd=(wd+1)%len;
-  }
-}
+function schoolDays(sv,ev,fn){return CalendarCore.walkDays(sv,ev,fn,1500)}
 var SC={sig:'',v:null};
 function schoolCalc(){
   var pr=proj(),s=schoolOf();syncCal();
