@@ -77,17 +77,17 @@ function yearStart(y){if(y<1)return 0;for(var k=CAL.ys.length-1;k<y;k++)CAL.ys[k
 function dayCount(y,m,d){var n=yearStart(y);for(var i=1;i<m;i++)n+=dim(y,i);return n+(d-1)}
 function autoKey(text){
   syncCal();
-  var t=(text||'').trim().toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[,.]/g,' ').replace(/\s+/g,' ').trim(), m, y, mo=0, da=0, mn='';
+  var t=(text||'').trim().toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[,.]/g,' ').replace(/\s+/g,' ').trim(), m, y, mo=0, da=0, mn='', hasDay=false;
   if(!t)return null;
-  if((m=/^(\d{3,4})-(\d{1,2})-(\d{1,2})$/.exec(t))){y=+m[1];mo=+m[2];da=+m[3]}
-  else if((m=CAL.R.a.exec(t))){da=+m[1];mn=m[2];y=+m[3]}
-  else if((m=CAL.R.b.exec(t))){mn=m[1];da=+m[2];y=+m[3]}
+  if((m=/^(\d{3,4})-(\d{1,2})-(\d{1,2})$/.exec(t))){y=+m[1];mo=+m[2];da=+m[3];hasDay=true}
+  else if((m=CAL.R.a.exec(t))){da=+m[1];mn=m[2];y=+m[3];hasDay=true}
+  else if((m=CAL.R.b.exec(t))){mn=m[1];da=+m[2];y=+m[3];hasDay=true}
   else if((m=CAL.R.c.exec(t))){mn=m[1];y=+m[2]}
   else if((m=/^(\d{3,4})$/.exec(t))){y=+m[1]}
   else return null;
   if(mn){mo=CAL.greg?CAL.map[mn]:monthOrd(y,mn);if(!mo)return null}
   if(y<100||y>9999||!Number.isInteger(y))return null;
-  if(mo){if(mo<1||mo>nmOf(y))return null;if(da&&(da<1||da>dim(y,mo)))return null}
+  if(mo){if(mo<1||mo>nmOf(y))return null;if(hasDay&&(da<1||da>dim(y,mo)))return null}
   else if(da)return null;
   return y*10000+mo*100+da;
 }
