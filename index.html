@@ -4031,7 +4031,7 @@ clear:function(el){
   var t=el.dataset.t;if(S.cal&&S.cal.t===t){S.cal=null;if(t.indexOf('sch:')===0)renderModal();else render();return}
   var txt='',a=t.split(':'),dd=byId('documents',a[1]);
   if(a[0]==='sch'){schCapture();var sv=a[1]==='s'?S.modal&&S.modal.s:S.modal&&S.modal.e;txt=sv&&ymdOk(sv)?ymdTxt(sv):''}
-  else if(a[0]==='b'){var bc=byId('characters',a[1]);txt=bc?bc.birthday||'':''}elseelse if(a[0]==='c'){var x=dd&&(dd.headings||[]).find(function(y){return y.id===a[2]});txt=x?x.storyDate:''}else if(a[0]==='d')txt=dd?dd.storyDate:'';else if(a[0]==='e'){var ev=byId('events',a[1]);txt=ev?ev.dateText:''}else if(a[0]==='r'){var ev3=byId('events',a[1]);txt=ev3?(ev3.relEnd||ev3.dateText):''}
+  else if(a[0]==='b'){var bc=byId('characters',a[1]);txt=bc?bc.birthday||'':''}else if(a[0]==='c'){var x=dd&&(dd.headings||[]).find(function(y){return y.id===a[2]});txt=x?x.storyDate:''}else if(a[0]==='d')txt=dd?dd.storyDate:'';else if(a[0]==='e'){var ev=byId('events',a[1]);txt=ev?ev.dateText:''}else if(a[0]==='r'){var ev3=byId('events',a[1]);txt=ev3?(ev3.relEnd||ev3.dateText):''}
   var pt=dateParts(txt), y=pt.y||defYearFor(t)||new Date().getFullYear(), m=pt.m||1;if(a[0]==='sch'&&sv&&+sv.y>=100){y=+sv.y;m=ordId(+sv.y,+sv.m)||1}
   S.cal={t:t,y:+y,m:+m};if(t.indexOf('sch:')===0)renderModal();else render();
 },
