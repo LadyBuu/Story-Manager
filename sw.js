@@ -1,5 +1,5 @@
 // Caches the app shell only. Microsoft sign-in, Graph and fonts are never touched.
-var C='so-shell-7';
+var C='so-shell-8';
 var SHELL=[
   './',
   'index.html',
