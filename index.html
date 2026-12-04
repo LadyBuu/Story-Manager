@@ -2341,11 +2341,11 @@ documents:function(){
   var tags=Object.keys(tagSet).sort();
   var p=proj(), folder=safeUrl(p&&p.folderUrl);
   var head='<div class="lhead"><div class="ltitle"><h1>'+ (S.view==='research'?'Research & Notes':'Documents') +'</h1><span class="cnt">'+docs.length+(words?' · '+fmtN(words)+' words':'')+(trashed.length?' · '+trashed.length+' in trash':'')+'</span></div>'+
-    '<div class="lact doc-actions"><button class="btn primary" data-act="add-files">'+ic('upload')+'Add Word files</button>'+
+    '<div class="lact doc-actions"><button class="btn primary" data-act="add-files" aria-label="Add Word files" title="Add Word files">'+ic('upload')+'Add Word files</button>'+
     (docs.length?'<button class="btn icon-action" data-act="read-open" aria-label="Read" title="Read">'+ic('book-open',19)+'</button>':'')+
     (S.mode==='od'&&p&&p.odFolder?'<button class="btn icon-action" data-act="od-sync" aria-label="Sync" title="Sync">'+ic('refresh',19)+'</button>':'')+
     (S.mode==='od'&&p&&!p.odFolder?'<button class="btn icon-action" data-act="od-pick" aria-label="Choose OneDrive folder" title="Choose OneDrive folder">'+ic('folder',19)+'</button>':'')+
-    '<button class="btn" data-act="tools">'+ic('sliders')+'Tools'+(docs.length&&revCount()?' <span class="cnt">'+revCount()+'</span>':'')+'</button>'+
+    '<button class="btn" data-act="tools" aria-label="Open document tools" title="Tools">'+ic('sliders')+'Tools'+(docs.length&&revCount()?' <span class="cnt">'+revCount()+'</span>':'')+'</button>'+
     (trashView&&trashed.length?'<button class="btn danger" data-act="empty-trash">'+ic('trash')+'Empty trash</button>':'')+
     (folder?'<a class="btn icon-action" href="'+esc(folder)+'" target="_blank" rel="noopener noreferrer" aria-label="Open OneDrive folder" title="Open OneDrive folder">'+ic('open',19)+'</a>':'')+'</div></div>'+routeBar()+
     (docs.length?'<div class="sbwrap"><div class="sbar" role="img" aria-label="Progress by status">'+STATUSES.filter(function(s){return cnt[s]}).map(function(s){return '<i style="flex:'+cnt[s]+';--st:var(--st-'+s.toLowerCase()+')"></i>'}).join('')+'</div>'+
@@ -2836,7 +2836,6 @@ function renderModal(){
     inner='<h2>Move the info for “'+esc(mh?mh.title:'')+'”</h2><p class="hint">Pick the heading it belongs to now. Dates, POV, characters, locations, tags, summary and comments are carried over.</p><div data-hl style="max-height:48vh;overflow:auto;border-top:1px solid var(--line)">'+((md&&md.headings)||[]).filter(function(x){return !x.missing&&!x.moved&&x.id!==m.hid}).map(function(x){return '<button class="pickrow" data-act="miss-do" data-to="'+x.id+'"><span style="padding-left:'+(Math.max(0,x.level-1)*12)+'px">'+esc(x.title)+'</span></button>'}).join('')+'</div><div class="actions"><button class="btn" data-act="close">Cancel</button></div>';
   }
   else if(m.type==='routedel')inner=routeDelModal();
-  else if(m.type==='path')inner=pathModal();
   else if(m.type==='import')inner=importModal();
   else if(m.type==='text')inner='<h2>Backup data</h2><p>Saving a file is not available here. Copy this text into a .json file to keep your backup.</p><textarea class="in mono" id="textBox" readonly style="min-height:200px;font-size:12px">'+esc(textBox)+'</textarea><div class="actions"><button class="btn" data-act="copy-text">Copy</button><button class="btn primary" data-act="close">Close</button></div>';
   if(m.fromTools)inner='<button class="btn back-tools" data-act="tools-back">‹ Back to Tools</button>'+inner;
@@ -3537,24 +3536,6 @@ function routeDelModal(){
   var n=P('documents').filter(function(d){return d.routeId===r.id}).length;
   return '<h2>Delete '+esc(r.name)+'?</h2><p>'+(n?'It holds '+n+' document'+(n===1?'':'s')+'. ':'It holds no documents. ')+'Its events and arcs move to '+esc(pn)+', and routes that branch from it attach there too. Your Word files are not touched.</p>'+
     '<div class="actions" style="flex-direction:column;align-items:stretch">'+(n?'<button class="btn" data-act="route-del-go" data-v="parent">Move documents to '+esc(pn)+'</button><button class="btn" data-act="route-del-go" data-v="trash">Move documents to trash</button><button class="btn danger" data-act="route-del-go" data-v="delete">Delete documents permanently</button>':'<button class="btn danger" data-act="route-del-go" data-v="parent">Delete route</button>')+'</div><div class="actions"><button class="btn" data-act="routes">Cancel</button></div>';
-}
-function pathModal(){
-  var m=S.modal, cur=curRoute()||{name:'the main route'};
-  var docs=sortBy(eff('documents'),'order').filter(function(d){return m.aux||inOrder(d)});
-  var h='<h2>Reading path</h2><p>The order a reader meets documents on '+esc(cur.name)+'. Branch points are marked.</p>'+
-    '<label class="chk"><input type="checkbox" data-change="path-aux"'+(m.aux?' checked':'')+'><span><b>Include outlines, notes and research</b></span></label>';
-  var last=null, i=0;
-  h+=docs.length?docs.map(function(d){
-    var rid=routeOf(d), g='';
-    if(rid!==last){
-      var r=byId('routes',rid)||{name:'Main route'}, ev=r.divergenceEventId?nameOf('events',r.divergenceEventId):'';
-      g='<div class="grp">'+esc(r.name)+(ev?' · branches at '+esc(ev):'')+'</div>';last=rid;
-    }
-    i++;
-    var rep=d.divergesFrom?nameOf('documents',d.divergesFrom):'';
-    return g+linkRow('documents','',d.id,pad(i),d.title,[rep?'Replaces '+rep:'',d.storyDate].filter(Boolean).join(' · '));
-  }).join(''):'<p class="hint" style="margin-top:12px">No documents on this route yet.</p>';
-  return h+'<div class="actions"><button class="btn primary" data-act="close">Done</button></div>';
 }
 function infer(name,parts){
   var kind='draft', variant='canon';
@@ -5368,8 +5349,8 @@ function toolsModal(){
   var t=function(act,name,sub,extra){return '<button class="tool" data-act="tool" data-do="'+act+'"'+(extra||'')+'><b>'+name+'</b><small>'+sub+'</small></button>'};
   var sec=function(title,btns){btns=btns.filter(Boolean);return btns.length?'<div class="lab" style="margin-top:12px">'+title+'</div><div class="tgrid">'+btns.join('')+'</div>':''};
   return '<h2>Tools</h2><div data-hl style="max-height:62vh;overflow:auto">'+
-    sec('Add',[t('new-doc','Blank document','A document with no Word file yet'),t('sched-all','Schedules','Timetables attached to dates'),(fine||S.mode==='od')?t('add-folder','Whole folder','Pick a folder of .docx files'):'',ghLinked()?t('gha-open','Add from GitHub','Import Markdown files from your repository'):'']) +
-    sec('Order',[t('routes','Routes','Add or edit alternate routes')].concat(n?[t('path','Reading path','Follow a route in order')]:[])) +
+    sec('Add',[t('new-doc','Blank document','A document with no Word file yet'),t('sched-all','Schedules','Timetables attached to dates'),(fine||S.mode==='od')?t('add-folder','Whole folder','Pick a folder of .docx files'):'']) +
+    sec('Order',[t('routes','Routes','Add or edit alternate routes')]) +
     sec('Review',n?[t('dups-open','Find repeats','Find chapters with matching names or text'),t('auto-date','Order by date','Sort the chapter list by story date'),t('chk-open','Checks','Dates and POV that do not add up'),t('rev-open','Revision pass'+(rc?' · '+rc:''),'Every open comment, in reading order')]:[]) +
     sec('Output',n?[t('x-open','Export','Headings only, filtered by route, version or tag')]:[]) +
     sec('Housekeeping',n?[t('clear','Trash all documents','Undo is available straight after',' data-coll="documents"')]:[]) +
