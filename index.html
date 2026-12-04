@@ -258,7 +258,7 @@ function schedTable(s){
 var CK=[['birthday','Birthday','a'],['holiday','Holiday or festival','d'],['term','Term or break','b'],['season','Season or astronomy','c'],['other','Other','e']];
 function ckOf(k){for(var i=0;i<CK.length;i++)if(CK[i][0]===k)return CK[i];return CK[4]}
 function calItems(){var pr=proj();return (pr&&pr.calItems)||[]}
-function calMaxDay(m){if(CAL.greg)return [31,29,31,30,31,30,31,31,30,31,30,31][m-1]||31;var mo=CAL.months[m-1];return mo?mo.days+mo.leapDays:31}
+function calMaxDay(m,y){y=+y||S.calY||100;var mo=ordId(y,m);return mo?dim(y,mo):0}
 var ARC_PAL=['#d1627f','#4f86d6','#3fa06a','#d4963a','#8b6ad1','#d4704f','#2fb0b8','#9ba832'], ARCC={};
 function arcColors(){
   ARCC={};P('arcs').slice().sort(function(a,b){return (a.order||0)-(b.order||0)}).forEach(function(a,i){ARCC[a.id]=a.color||ARC_PAL[i%ARC_PAL.length]});
@@ -1704,7 +1704,7 @@ function ciSpan(){
   (it.occ||[]).forEach(function(o,i){var x=document.getElementById('ci-sp-'+i);if(x)x.textContent=ciSpanTxt(it,i)});
 }
 function ciDM(id,d,m,lab){
-  return '<div><label class="lab" for="'+id+'-d">'+lab+'</label><div class="calrow" style="grid-template-columns:72px minmax(0,1fr)"><input class="in" id="'+id+'-d" type="number" min="1" max="'+CAL.maxd+'" inputmode="numeric" placeholder="Day" value="'+(d||'')+'" aria-label="'+esc(lab)+' day"><select class="in" id="'+id+'-m" aria-label="'+esc(lab)+' month"><option value="">Month</option>'+MONTH_NAMES.slice(1).map(function(n,i){return '<option value="'+(i+1)+'"'+(+m===i+1?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select></div></div>';
+  return '<div><label class="lab" for="'+id+'-d">'+lab+'</label><div class="calrow" style="grid-template-columns:72px minmax(0,1fr)"><input class="in" id="'+id+'-d" type="number" min="1" max="'+CAL.maxd+'" inputmode="numeric" placeholder="Day" value="'+(d||'')+'" aria-label="'+esc(lab)+' day"><select class="in" id="'+id+'-m" aria-label="'+esc(lab)+' month"><option value="">Month</option>'+yearMonthIds(S.calY||+((S.modal&&S.modal.it&&S.modal.it.y0)||100),m)+'</select></div></div>';
 }
 function calItModal(){
   var it=S.modal.it, bd=it.kind==='birthday';
@@ -1721,7 +1721,7 @@ function calItModal(){
   }else if(it.rule==='nth'){
     h+='<div class="fgrid"><div><label class="lab" for="ci-nn">Which</label><select class="in" id="ci-nn">'+['1','2','3','4','5','-1'].map(function(v){return '<option value="'+v+'"'+(String(it.n)===v?' selected':'')+'>'+NTHL[v]+'</option>'}).join('')+'</select></div>'+
       '<div><label class="lab" for="ci-nw">Weekday</label><select class="in" id="ci-nw">'+WEEKDAYS.map(function(n,i){return '<option value="'+i+'"'+(+it.wd===i?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select></div>'+
-      '<div><label class="lab" for="ci-nm">Of month</label><select class="in" id="ci-nm">'+MONTH_NAMES.slice(1).map(function(n,i){return '<option value="'+(i+1)+'"'+(+it.m===i+1?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select></div>'+
+      '<div><label class="lab" for="ci-nm">Of month</label><select class="in" id="ci-nm">'+yearMonthIds(S.calY||+it.y0||100,it.m)+'</select></div>'+
       '<div><label class="lab" for="ci-y0">From year (optional)</label><input class="in" id="ci-y0" type="number" min="100" max="9999" inputmode="numeric" value="'+esc(it.y0)+'"></div>'+
       '<div><label class="lab" for="ci-y1">Until year (optional)</label><input class="in" id="ci-y1" type="number" min="100" max="9999" inputmode="numeric" value="'+esc(it.y1)+'"></div></div>'+
       '<p class="hint" style="margin:6px 0 0">The date moves with the weekdays of your calendar, so it lands somewhere different each year. A year where the month has no fifth one simply skips it.</p>';
@@ -4281,12 +4281,13 @@ clear:function(el){
   var o={id:it.id||uid(),title:it.title.trim(),kind:it.kind,charId:it.charId||'',note:(it.note||'').trim(),rule:it.rule,source:(it.kind==='birthday'&&it.rule==='yearly'&&it.charId)?'character-birthday':''};
   if(it.rule==='yearly'){
     if(!it.m||!it.d){toast('Pick a day and a month.');return}
-    if(it.m>CAL.nm||it.d<1||it.d>calMaxDay(it.m)){toast(MONTH_NAMES[it.m]+' has at most '+calMaxDay(it.m)+' days.');return}
-    if(it.em||it.ed){if(!it.em||!it.ed||it.em>CAL.nm||it.ed<1||it.ed>calMaxDay(it.em)){toast('Give the end a real day and month, or clear both.');return}}
+    var by=+it.y0||S.calY||100,bo=ordId(by,it.m);
+    if(!bo||it.d<1||it.d>dim(by,bo)){toast(mname(by,bo||1)+' has at most '+calMaxDay(it.m,by)+' days in '+by+'.');return}
+    if(it.em||it.ed){var ey=by,eo=ordId(ey,it.em);if(eo&&eo<bo){ey++;eo=ordId(ey,it.em)}if(!it.em||!it.ed||!eo||it.ed<1||it.ed>dim(ey,eo)){toast('Give the end a real day and month, or clear both.');return}}
     if(it.y0&&it.y1&&+it.y1<+it.y0){toast('The last year is before the first.');return}
     o.m=it.m;o.d=it.d;o.em=it.em||0;o.ed=it.ed||0;o.y0=+it.y0||0;o.y1=+it.y1||0;
   }else if(it.rule==='nth'){
-    if(!it.m||it.m>CAL.nm||it.wd==null||it.wd>=WEEKDAYS.length){toast('Pick a weekday and a month.');return}
+    if(!it.m||!ordId(+it.y0||S.calY||100,it.m)||it.wd==null||it.wd>=WEEKDAYS.length){toast('Pick a weekday and a month that exists in the selected year.');return}
     if(it.y0&&it.y1&&+it.y1<+it.y0){toast('The last year is before the first.');return}
     o.n=+it.n||1;o.wd=+it.wd;o.m=it.m;o.y0=+it.y0||0;o.y1=+it.y1||0;
   }else{
