@@ -1958,3 +1958,11 @@ html[data-theme="ukiyo-e"] .row.sel { border-left:6px solid var(--ukiyo-seal); }
 .row.ix-day-row{grid-template-columns:58px 40px minmax(0,1fr) auto;padding-left:8px}
 .ix-daymove{display:flex;align-items:center;gap:2px}
 .ix-daymove .btn{min-width:26px;padding:3px 6px;line-height:1.2}
+
+
+/* Documents and Research action bar: compact icon controls share the theme button tokens. */
+.doc-actions{align-items:center;gap:7px;flex-wrap:wrap}
+.doc-actions .icon-action{width:40px;min-width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.doc-actions .icon-action svg{width:19px;height:19px}
+.back-tools{margin:0 0 12px auto;display:flex;align-items:center;gap:6px}
+@media(max-width:620px){.doc-actions{gap:6px}.doc-actions .icon-action{width:38px;min-width:38px;height:38px}}
