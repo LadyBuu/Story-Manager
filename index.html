@@ -4543,7 +4543,7 @@ del:function(el){
   if(coll==='documents'&&!isTrashed(o)){A.trash(el);return}
   var nm=o.name||o.title||'this item';
   var msg={documents:'The Word file is not touched. Only this entry and its notes are removed.',projects:'This removes the project and everything in it from the organiser. Your Word files are not touched. Export a backup first if you might want it back.',characters:'The character is removed from every document and event.',locations:'The location is removed from every document and event.',events:'The event is removed from every document that shows or mentions it.',arcs:'Documents in this arc stay and become unassigned.'}[coll];
-  askConfirm('Delete '+nm+(coll==='documents'?' permanently':'')+'?',msg,'Delete',function(){var u=snap();if(coll==='documents')odIgnore(o);removeEntity(coll,id);if(coll!=='projects')pushUndo('Deleted '+nm,u);closeModal();render();toast('Deleted',coll!=='projects')},true);
+  askConfirm('Delete '+nm+(coll==='documents'?' permanently':'')+'?',msg,'Delete',function(){var u=snap();if(coll==='documents')odIgnore(o);if(coll==='characters'){var pr=proj();if(pr){pr.calItems=(pr.calItems||[]).filter(function(x){return x.id!==o.birthdayItemId&&!(x.source==='character-birthday'&&x.charId===id)});save('projects',pr)}}removeEntity(coll,id);if(coll!=='projects')pushUndo('Deleted '+nm,u);closeModal();render();toast('Deleted',coll!=='projects')},true);
 },
 export:function(el){closeModal();exportData(el.dataset.all==='1')},
 'copy-text':function(){
