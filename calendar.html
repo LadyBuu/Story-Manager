@@ -1674,7 +1674,7 @@ function ciCapture(){
   else if(it.rule==='dates'){it.occ=it.occ.map(function(o,i){if(!document.getElementById('ci-o'+i+'-d'))return o;return {d:n('ci-o'+i+'-d'),m:n('ci-o'+i+'-m'),y:n('ci-o'+i+'-y')||'',ed:n('ci-o'+i+'-ed'),em:n('ci-o'+i+'-em'),ey:n('ci-o'+i+'-ey')||''}})}
   it.rule=g('ci-r')||it.rule;
 }
-function birthdayText(y,m,d){return d+' '+mname(y,m)+(y?' '+y:'')}
+function birthdayText(y,m,d,includeYear){return d+' '+mname(y,m)+(includeYear?' '+y:'')}
 function clearCharacterBirthday(c,itemId){if(!c||!c.birthdayItemId||c.birthdayItemId!==itemId)return;c.birthday='';c.birthdayItemId='';save('characters',c)}
 function syncCharacterBirthday(c){
   var pr=proj();if(!pr||!c)return;var arr=(pr.calItems||[]).slice(),linked=arr.find(function(x){return x.id===c.birthdayItemId||(x.source==='character-birthday'&&x.charId===c.id)}),p=dateParts(c.birthday||'');
@@ -1688,7 +1688,7 @@ function syncProfileFromBirthdayItem(it,old){
   if(old&&old.source==='character-birthday'&&(it.kind!=='birthday'||it.rule!=='yearly'||!it.charId))clearCharacterBirthday(byId('characters',old.charId),old.id);
   if(it.kind!=='birthday'||it.rule!=='yearly'||!it.charId)return;var c=byId('characters',it.charId);if(!c)return;
   var y=+it.y0||0,by=y||S.calY||100,mo=+it.m;if(!mo||!it.d)return;
-  c.birthday=birthdayText(y,mo,+it.d);c.birthdayItemId=it.id;save('characters',c);
+  c.birthday=birthdayText(by,mo,+it.d,!!y);c.birthdayItemId=it.id;save('characters',c);
 }
 function calItemsSection(c){
   var l=calItems().filter(function(x){return x.charId===c.id});if(!l.length)return '';
@@ -2586,7 +2586,7 @@ function charCard(c){
   var h=dbar('Character','characters',c.id);
   h+='<div class="chead">'+avatar(c,64)+'<input class="title-in" data-bind="characters:'+c.id+':name" value="'+esc(c.name)+'" aria-label="Name" placeholder="Name"></div>';
   h+='<div class="stats"><div><b>'+app.length+'</b>Documents</div><div><b>'+pov.length+'</b>POV</div><div><b>'+men.length+'</b>Mentions</div><div><b>'+evs.length+'</b>Events</div></div>';
-  h+='<div class="fgrid"><div class="span2"><label class="lab" for="bd-'+c.id+'">Birthday</label>'+(dateMode()==='auto'?dateField('b:'+c.id,c.birthday||'','bd-'+c.id):'<input class="in" id="bd-'+c.id+'" data-bind="characters:'+c.id+':birthday" value="'+esc(c.birthday||'')+'" placeholder="Day Month Year">')+'</div></div>';
+  h+='<div class="fgrid"><div class="span2"><label class="lab" for="bd-'+c.id+'">Birthday</label>'+dateField('b:'+c.id,c.birthday||'','bd-'+c.id)+'</div></div>';
   h+='<div class="fgrid"><div class="span2"><label class="lab" for="rl-'+c.id+'">Role</label><input class="in" id="rl-'+c.id+'" data-bind="characters:'+c.id+':role" value="'+esc(c.role||'')+'" placeholder="Protagonist, mentor, rival"></div>'+
     '<div class="span2"><label class="lab" for="cn-'+c.id+'">Notes</label><textarea class="in" id="cn-'+c.id+'" data-bind="characters:'+c.id+':notes">'+esc(c.notes||'')+'</textarea></div></div>';
   h+=charSections(c);
@@ -4114,7 +4114,7 @@ clear:function(el){
 'cali-del':function(){
   var m=S.modal,pr=proj();if(!pr||!m||!m.it.id)return;
   if(!m.armed){ciCapture();m.armed=true;renderModal();return}
-  var gone=(pr.calItems||[]).find(function(x){return x.id===m.it.id});if(gone&&gone.source==='character-birthday')clearCharacterBirthday(byId('characters',gone.charId),gone.id);pr.calItems=(pr.calItems||[]).filter(function(x){return x.id!==m.it.id});save('projects',pr);closeModal();render();toast('Deleted.');
+  var gone=(pr.calItems||[]).find(function(x){return x.id===m.it.id});if(gone)clearCharacterBirthday(byId('characters',gone.charId),gone.id);pr.calItems=(pr.calItems||[]).filter(function(x){return x.id!==m.it.id});save('projects',pr);closeModal();render();toast('Deleted.');
 },
 'cali-save':function(){
   var m=S.modal,pr=proj();if(!pr||!m)return;ciCapture();var it=m.it;
