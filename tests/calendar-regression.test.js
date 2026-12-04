@@ -87,8 +87,8 @@ test('Gregorian Easter computus and movable observances match known dates', () =
   assert.deepEqual(JSON.parse(JSON.stringify(holidays.easterSunday(2026))), { year: 2026, month: 4, day: 5 });
   const y = holidays.getYear('catholic', 2024);
   const byId = Object.fromEntries(y.map(x => [x.id.split(':')[2], x.occ[0]]));
-  assert.deepEqual(JSON.parse(JSON.stringify(byId['good-friday'])), { year: 2024, month: 3, day: 29 });
-  assert.deepEqual(JSON.parse(JSON.stringify(byId['pentecost'])), { year: 2024, month: 5, day: 19 });
+  assert.deepEqual(JSON.parse(JSON.stringify(byId['good-friday'])), { y: 2024, m: 3, d: 29 });
+  assert.deepEqual(JSON.parse(JSON.stringify(byId['pentecost'])), { y: 2024, m: 5, d: 19 });
   assert.equal(y.length, 21);
 });
 test('holiday provider bounds and civil-holiday distinction are explicit', () => {
