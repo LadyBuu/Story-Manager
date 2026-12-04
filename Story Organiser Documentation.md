@@ -385,3 +385,8 @@ The Settings hint says your Word files are only read, never changed. That text i
 - Characters and locations are added at file level from the **Whole file** section. The separate bulk action that also copied them into every chapter has been removed; chapter-specific assignments remain available inside each chapter.
 - Nicknames are shown without surrounding quotation marks in character references.
 - Less frequent Word-file operations are grouped under **More Word actions**; refreshing headings remains visible as the main file action.
+
+
+### Repairing missing POV characters
+
+Continuity Checks now flags a POV reference whose character record no longer exists. Use **Create character** on that warning to enter the character's name. The organiser creates the character, replaces the stale POV reference in documents and chapter headings, and adds the new character to the affected scene character lists. Existing POV warnings for characters who are already in the character list still offer **Add to scene**.
