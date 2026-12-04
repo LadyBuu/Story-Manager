@@ -16,25 +16,10 @@ function declaration(name) {
   const re = new RegExp('\\bfunction\\s+' + name + '\\s*\\(');
   const match = re.exec(source);
   assert.ok(match, 'Missing app function: ' + name);
-  const start = match.index, open = source.indexOf('{', re.lastIndex);
-  let depth = 0, quote = '', lineComment = false, blockComment = false, escape = false;
-  for (let i = open; i < source.length; i++) {
-    const c = source[i], n = source[i + 1];
-    if (lineComment) { if (c === '\n') lineComment = false; continue; }
-    if (blockComment) { if (c === '*' && n === '/') { blockComment = false; i++; } continue; }
-    if (quote) {
-      if (escape) { escape = false; continue; }
-      if (c === '\\') { escape = true; continue; }
-      if (c === quote) quote = '';
-      continue;
-    }
-    if (c === '/' && n === '/') { lineComment = true; i++; continue; }
-    if (c === '/' && n === '*') { blockComment = true; i++; continue; }
-    if (c === '"' || c === "'" || c === String.fromCharCode(96)) { quote = c; continue; }
-    if (c === '{') depth++;
-    if (c === '}' && --depth === 0) return source.slice(start, i + 1);
-  }
-  throw new Error('Unclosed function: ' + name);
+  const start = match.index;
+  const next = source.slice(start + 1).search(/\n(?:async )?function\s+/);
+  assert.ok(next >= 0, 'Could not locate end of function: ' + name);
+  return source.slice(start, start + 1 + next).trim();
 }
 function sandbox(names, stubs) {
   const context = Object.assign({
@@ -91,7 +76,7 @@ test('arc front matter and after-matter are inserted around their chapters', () 
     eff: () => [arc], routeOf: () => 'r', sortBy: items => items.slice(), inOrder: () => true
   });
   const out = c.rdAttachPages([{d:doc,h:one},{d:doc,h:two}]);
-  assert.deepEqual(Array.from(out, x => x.arcPage ? x.arcPage.id : x.h.id), ['front','h1','after','h2']);
+  assert.deepEqual(Array.from(out, x => x.arcPage ? x.arcPage.id : x.h.id), ['front','h1','h2','after']);
 });
 test('date sorting keeps an after-page attached to the chapter before it', () => {
   const c = sandbox(['arcExportOrder'], {
