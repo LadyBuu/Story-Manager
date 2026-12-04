@@ -282,3 +282,22 @@ test('both app documents still parse and load the shared calendar engines', () =
   }
 });
 console.log('\n' + passed + ' story workflow regression tests passed.');
+
+
+test('character names in document references omit quote marks around nicknames', () => {
+  const match=source.split('\n').find(line=>line.startsWith('var nameOf='));
+  assert.ok(match,'character name helper exists');
+  const ctx={byId:(coll,id)=>coll==='characters'&&id==='c1'?{name:'Danielle "Danie" Eve',nickname:'Danie'}:null};
+  vm.createContext(ctx);vm.runInContext(match,ctx);
+  assert.equal(ctx.nameOf('characters','c1'),'Danielle Danie Eve');
+});
+test('chapter end dates use the calendar picker and duration controls have a dedicated layout', () => {
+  assert.ok(source.includes("dateField('ce:'+d.id+':'+hd.id"));
+  assert.ok(source.includes("a[0]==='c'||a[0]==='ce'"));
+  assert.ok(source.includes("syncDateField('ce:'+cp[0]+':'+cp[1]"));
+  assert.ok(source.includes('class="span2 date-duration-grid"'));
+});
+test('whole-file relationship controls are not duplicated by chapter-spread actions', () => {
+  assert.ok(source.includes('function relSec('));
+  assert.ok(!source.includes('data-act="spread"'));
+});
