@@ -37,6 +37,16 @@ test('Gregorian leap-year rules include century exceptions', () => {
   assert.equal(engine.dim(2024, 2), 29);
   assert.equal(engine.dim(2023, 2), 28);
 });
+test('custom calendar month names and variable month lengths are respected', () => {
+  const custom = context.window.StoryCalendarEngine.create({
+    proj: () => ({ calendar: { months: [{ name: 'Dawn', days: 30 }, { name: 'Dusk', days: 29 }], weekdays: ['One','Two','Three','Four','Five','Six','Seven'], startWeekday: 0 } }),
+    esc: s => String(s)
+  });
+  assert.equal(custom.autoKey('30 Dawn 2024'), 20240130);
+  assert.equal(custom.autoKey('30 Dusk 2024'), null);
+  assert.equal(custom.autoKey('29 Dusk 2024'), 20240229);
+  assert.equal(custom.yearLen(2024), 59);
+});
 test('nth weekday handles fifth and last weekday cases', () => {
   assert.equal(engine.nthDay(2024, 2, 5, 0), 0);
   assert.equal(engine.nthDay(2024, 2, 4, 0), 25);
@@ -133,6 +143,7 @@ test('calendar kit export/import and offline shell include holiday configuration
     assert.match(source, /holidaySettings/);
   }
   const sw = fs.readFileSync('sw.js', 'utf8');
+  new vm.Script(sw, { filename: 'sw.js' });
   assert.match(sw, /var C='so-shell-\d+'/);
   assert.match(sw, /'calendar-engine\.js'/);
   assert.match(sw, /'holiday-engine\.js'/);
