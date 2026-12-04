@@ -549,14 +549,14 @@ function ixBounds(){
   var s=ixSt(),lo=null,hi=null,bad='';
   if((s.from||'').trim()){var a=autoKey(s.from);if(a==null)bad='I could not read the “from” date.';else lo=a}
   if((s.to||'').trim()){var b=autoKey(s.to);if(b==null)bad=bad||'I could not read the “to” date.';else hi=(b%10000===0)?b+9999:(b%100===0?b+99:b)}
-  return {lo:lo,hi:hi,bad:bad,on:lo!=null||hi!=null||!!s.arc||!!s.route||!!s.tag};
+  return {lo:lo,hi:hi,bad:bad,on:lo!=null||hi!=null||!!s.arc||!!s.route||!!s.tag||!!s.unassigned};
 }
 function ixShown(items,b){
   var s=ixSt(), as={}, rs={};
   if(s.arc){as[s.arc]=1;P('arcs').forEach(function(a){if(a.parentId===s.arc)as[a.id]=1})}
   if(s.route)chainOf(s.route).forEach(function(i){rs[i]=1});
   return items.filter(function(x){
-    if(s.arc&&!as[chapArc(x.d,x.h||{})])return false;
+    var effectiveArc=chapArc(x.d,x.h||{});if(s.unassigned&&effectiveArc)return false;if(s.arc&&!as[effectiveArc])return false;
     if(s.route&&!rs[routeOf(x.d)])return false;
     if(s.tag){var ts=(x.h&&x.h.tags)||x.d.tags||[];if(ts.indexOf(s.tag)<0)return false;}
     if(b.lo==null&&b.hi==null)return true;
@@ -575,7 +575,7 @@ function ixView(){
   var all=mode==='read'?rdItemsBase().map(function(x){return {d:x.d,h:x.h,arcPage:x.arcPage||null,k:x.h?itemKey(x.h):(x.arcPage?null:itemKey(x.d)),key:rdKey(x)}}):ixItems();
   var shown=ixShown(all,b), off=ixOff(shown), n=shown.filter(function(x){return !x.arcPage&&!off[x.key]}).length, canDrag=mode==='read'&&!b.on;
   var head='<div class="lhead"><div class="ltitle"><h1>Chapters</h1><span class="cnt">'+(b.on?shown.filter(function(x){return !x.arcPage}).length+' of '+all.filter(function(x){return !x.arcPage}).length:all.filter(function(x){return !x.arcPage}).length)+'</span></div><div class="lact"><button class="btn primary" data-act="ix-export"'+(n?'':' disabled')+'>Export '+n+' to Word</button><button class="btn" data-act="ix-md"'+(n?'':' disabled')+'>Export '+n+' as Markdown</button></div></div>'+
-    '<div class="ixf"><div class="seg ixsort" role="group" aria-label="Order"><button data-act="ix-sort" data-v="date" aria-pressed="'+(mode==='date')+'">Story date</button><button data-act="ix-sort" data-v="read" aria-pressed="'+(mode==='read')+'">Reading order</button></div><button class="btn sm" data-act="read-canon" aria-pressed="'+rdCanonOnly()+'">Canon only</button></div>'+
+    '<div class="ixf"><div class="seg ixsort" role="group" aria-label="Order"><button data-act="ix-sort" data-v="date" aria-pressed="'+(mode==='date')+'">Story date</button><button data-act="ix-sort" data-v="read" aria-pressed="'+(mode==='read')+'">Reading order</button></div><button class="btn sm" data-act="read-canon" aria-pressed="'+rdCanonOnly()+'">Canon only</button><button class="btn sm" data-act="ix-unassigned" aria-pressed="'+!!s.unassigned+'">Unassigned chapters</button></div>'+
     '<div class="ixf"><label class="ixl"><span class="lab">From</span><input class="in" id="ix-from" value="'+esc(s.from)+'" placeholder="e.g. March 1250" data-change="ix-range"></label><label class="ixl"><span class="lab">To</span><input class="in" id="ix-to" value="'+esc(s.to)+'" placeholder="e.g. 9 June 1250" data-change="ix-range"></label>'+
     ixFilters(s)+(b.on?'<button class="btn sm" data-act="ix-clear">Clear filters</button>':'')+(shown.some(function(x){return !x.arcPage})?'<button class="btn sm" data-act="ix-all" data-v="1">Tick all</button><button class="btn sm" data-act="ix-all" data-v="0">Untick all</button>':'')+'</div>'+
     (b.bad?'<p class="hint" style="padding:0 16px">'+esc(b.bad)+' Try a year, a month and year, or a full date.</p>':'<p class="hint" style="padding:0 16px">Every chapter, edited here exactly as in Documents. '+(mode==='read'?(canDrag?'Drag the grip to change the reading order. Files move to match.':'Clear the range to drag chapters.'):'Sorted by story date.')+' Tick chapters to export them to one Word file.</p>');
@@ -4033,7 +4033,8 @@ clear:function(el){
 'sw-open':function(el){S.modal={type:'swsync',id:el.dataset.id,anchors:true,sub:true,rename:true};renderModal()},
 'sw-go':function(){swRun()},
 'sw-pick':function(el){S.refreshId=el.dataset.id;$('#fileRead').click()},
-'ix-clear':function(){var s=ixSt();s.from='';s.to='';s.arc='';s.route='';render()},
+'ix-clear':function(){var s=ixSt();s.from='';s.to='';s.arc='';s.route='';s.tag='';s.unassigned=false;render()},
+'ix-unassigned':function(){var s=ixSt();s.unassigned=!s.unassigned;if(s.unassigned)s.arc='';render()},
 'ix-all':function(el){var s=ixSt(),on=el.dataset.v==='1',items=s.sort==='read'?rdItemsBase().map(function(x){return {d:x.d,h:x.h,arcPage:x.arcPage||null,k:x.h?itemKey(x.h):(x.arcPage?null:itemKey(x.d)),key:rdKey(x)}}):ixItems();ixShown(items,ixBounds()).filter(function(x){return !x.arcPage}).forEach(function(x){if(on)s.on[x.key]=1;else delete s.on[x.key]});render()},
 'ix-open':function(el){S.view='documents';S.sel=el.dataset.id;render()},
 'ix-sel':function(el){S.sel=el.dataset.id;render();var dt=$('#detail');if(dt)dt.scrollTop=0},
