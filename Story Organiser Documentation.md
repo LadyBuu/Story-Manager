@@ -32,7 +32,7 @@ Only when you ask, through four tools: Write anchors and dates, Add a chapter to
 | Calendar | Dated chapters, calendar items, relationships, colours, world and sky |
 | Characters, Locations | Cards linked to the chapters they appear in |
 
-Tools (a menu in Documents) holds Routes, Chapter order, Reading path, Checks, Revision pass, Export, Schedules and whole-folder import. Search is `Ctrl/Cmd + K` or `/`.
+Tools (a menu in Documents) holds Routes, Find repeats, date ordering, Checks, Revision pass, Export, Schedules and whole-folder import. The Documents list itself is draggable for file order; the reader's **Order** control handles chapter and arc-page order. Search is `Ctrl/Cmd + K` or `/`.
 
 ## Getting started
 
