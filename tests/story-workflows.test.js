@@ -51,7 +51,7 @@ test('chapter extraction excludes title pages, moved, missing and trashed headin
 test('document record creation and deletion stay scoped to the intended collection', () => {
   const state = {pid:'p1',documents:[],mode:'local'};
   const saved = [], persisted = [];
-  const c = sandbox(['mk','dropDoc'], {
+  const c = sandbox(['mk','dropDoc','key'], {
     S:state,uid:()=> 'new-id',save:(coll,obj)=>saved.push([coll,obj.id]),
     pending:{},clearTimeout:()=>{},persistLocal:()=>persisted.push(true)
   });
