@@ -4086,16 +4086,16 @@ clear:function(el){
   save('documents',d);closeModal();render();toast('Info moved to “'+to.title+'”.');
 },
 'cal-open':function(el){
-  var t=el.dataset.t;if(S.cal&&S.cal.t===t){S.cal=null;render();return}
+  var t=el.dataset.t;if(S.cal&&S.cal.t===t){S.cal=null;if(t.indexOf('sch:')===0)renderModal();else render();return}
   var txt='',a=t.split(':'),dd=byId('documents',a[1]);
   if(a[0]==='sch'){schCapture();var sv=a[1]==='s'?S.modal&&S.modal.s:S.modal&&S.modal.e;txt=sv&&ymdOk(sv)?ymdTxt(sv):''}
   else if(a[0]==='c'){var x=dd&&(dd.headings||[]).find(function(y){return y.id===a[2]});txt=x?x.storyDate:''}else if(a[0]==='d')txt=dd?dd.storyDate:'';else if(a[0]==='e'){var ev=byId('events',a[1]);txt=ev?ev.dateText:''}else if(a[0]==='r'){var ev3=byId('events',a[1]);txt=ev3?(ev3.relEnd||ev3.dateText):''}
   var pt=dateParts(txt), y=pt.y||defYearFor(t)||new Date().getFullYear(), m=pt.m||1;
-  S.cal={t:t,y:+y,m:+m};render();
+  S.cal={t:t,y:+y,m:+m};if(t.indexOf('sch:')===0)renderModal();else render();
 },
-'cal-nav':function(el){var c=S.cal;if(!c)return;var st=parseInt(el.dataset.n,10)<0?-1:1,g=0;do{c.m+=st;if(c.m<1){c.y--;c.m=nmOf(c.y)}if(c.m>nmOf(c.y)){c.m=1;c.y++}if(c.y<100){c.y=100;c.m=1;break}g++}while(dim(c.y,c.m)===0&&g<40);render()},
-'cal-close':function(){S.cal=null;render()},
-'cal-pick':function(el){var c=S.cal;if(!c)return;dpSet(el.dataset.t,el.dataset.d+' '+mname(c.y,c.m)+' '+c.y);S.cal=null;render()},
+'cal-nav':function(el){var c=S.cal;if(!c)return;var st=parseInt(el.dataset.n,10)<0?-1:1,g=0;do{c.m+=st;if(c.m<1){c.y--;c.m=nmOf(c.y)}if(c.m>nmOf(c.y)){c.m=1;c.y++}if(c.y<100){c.y=100;c.m=1;break}g++}while(dim(c.y,c.m)===0&&g<40);if(c.t.indexOf('sch:')===0)renderModal();else render()},
+'cal-close':function(){var t=S.cal&&S.cal.t;S.cal=null;if(t&&t.indexOf('sch:')===0)renderModal();else render()},
+'cal-pick':function(el){var c=S.cal;if(!c)return;var t=c.t;dpSet(el.dataset.t,el.dataset.d+' '+mname(c.y,c.m)+' '+c.y);S.cal=null;if(t.indexOf('sch:')===0)renderModal();else render()},
 'dp-clear':function(el){dpSet(el.dataset.t,'');render()},
 'calset-open':function(){S.modal={type:'calset',c:calCurrent()};renderModal()},
 'cal-add':function(){calCapture();var c=S.modal.c;c.months.push({name:'Month '+(c.months.length+1),days:30,leapDays:0,leapOnly:false});renderModal()},
