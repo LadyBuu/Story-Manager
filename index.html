@@ -2852,7 +2852,7 @@ function kitModal(){
 async function kitExport(o){
   var pr=proj();if(!pr)return;
   var k={app:'story-organiser',kind:'world-kit',version:1,exported:new Date().toISOString(),from:pr.name||'',project:{}};
-  ['calendar','world','school'].forEach(function(f){if(pr[f])k.project[f]=JSON.parse(JSON.stringify(pr[f]))});
+  ['calendar','world','school','holidaySettings'].forEach(function(f){if(pr[f])k.project[f]=JSON.parse(JSON.stringify(pr[f]))});
   if(o.paint&&pr.paint)k.project.paint=JSON.parse(JSON.stringify(pr.paint));
   if(o.loc)k.locations=P('locations').map(function(l){var c=JSON.parse(JSON.stringify(l));delete c.pid;return c});
   var json=JSON.stringify(k,null,2);
@@ -2864,11 +2864,11 @@ async function kitExport(o){
 function kitImport(o){
   var pr=proj();if(!pr){toast('Open or start a project first.');return}
   var pj=o.project||{}, locs=Array.isArray(o.locations)?o.locations:[];
-  var bits=[];if(pj.calendar)bits.push('calendar');if(pj.world)bits.push('World and sky');if(pj.school)bits.push('school terms');if(pj.paint)bits.push('painted days');
+  var bits=[];if(pj.calendar)bits.push('calendar');if(pj.world)bits.push('World and sky');if(pj.school)bits.push('school terms');if(pj.holidaySettings)bits.push('religious holiday settings');if(pj.paint)bits.push('painted days');
   if(!bits.length&&!locs.length){toast('That file holds no calendar or world.');return}
   askConfirm('Import calendar and world','This replaces the '+(bits.join(', ')||'nothing')+' of “'+(pr.name||'this project')+'” with those from '+(o.from?'“'+o.from+'”':'the file')+'.'+(locs.length?' It also adds '+locs.length+' location'+(locs.length===1?'':'s')+' (existing ones stay).':'')+' Your chapters, characters and events are not touched.','Import',function(){
     withBulk(function(){
-      ['calendar','world','school','paint'].forEach(function(f){if(pj[f])pr[f]=JSON.parse(JSON.stringify(pj[f]))});
+      ['calendar','world','school','holidaySettings','paint'].forEach(function(f){if(pj[f])pr[f]=JSON.parse(JSON.stringify(pj[f]))});
       save('projects',pr,true);
       locs.forEach(function(l){if(!l||typeof l!=='object')return;var c=JSON.parse(JSON.stringify(l));c.id=uid();c.pid=pr.id;S.locations.push(c);save('locations',c,true)});
     });
