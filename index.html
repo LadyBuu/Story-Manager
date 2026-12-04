@@ -570,6 +570,7 @@ function ixFilters(s){
     '<select class="in" data-change="ix-flt" data-k="tag" aria-label="Only this tag"><option value="">All tags</option>'+Object.keys(tags).sort().map(function(t){return '<option value="'+esc(t)+'"'+(s.tag===t?' selected':'')+'>#'+esc(t)+'</option>'}).join('')+'</select>';
 }
 function ixSelected(){var on=ixSt().on,mode=ixSt().sort==='read'?'read':'date',items=mode==='read'?rdItemsBase().map(function(x){return {d:x.d,h:x.h,arcPage:x.arcPage||null,k:x.h?itemKey(x.h):(x.arcPage?null:itemKey(x.d)),key:rdKey(x)}}):ixItems();return ixShown(items,ixBounds()).filter(function(x){return !x.arcPage&&!!on[x.key]})}
+function unusedTitleText(){var pr=proj(),items=(pr&&pr.unusedTitles)||[];return items.map(function(x){return String(x&&x.t||'').trim()}).filter(Boolean).join('\r\n')}
 function ixView(){
   var s=ixSt(), mode=s.sort==='read'?'read':'date', b=ixBounds();
   var all=mode==='read'?rdItemsBase().map(function(x){return {d:x.d,h:x.h,arcPage:x.arcPage||null,k:x.h?itemKey(x.h):(x.arcPage?null:itemKey(x.d)),key:rdKey(x)}}):ixItems();
@@ -593,8 +594,8 @@ function ixView(){
       '<label class="ixck" title="Include in the export"><input type="checkbox" data-change="ix-tick" data-k="'+esc(x.key)+'"'+(o?'':' checked')+' aria-label="Include in the export"></label></div>';
   });
   if(canDrag&&rows.indexOf('class="row')>-1)rows='<div data-sort="chapters:read">'+rows+'</div>';
-  var ut=(proj()||{}).unusedTitles||[];
-  rows+='<div class="ixg">Unused titles'+(ut.length?' · '+ut.length:'')+'</div><div style="padding:6px 16px 16px"><p class="hint" style="margin:0 0 8px">Chapter names you are saving for later. They are not chapters and appear nowhere else.</p>'+
+  var ut=(proj()||{}).unusedTitles||[],utReady=ut.some(function(x){return String(x&&x.t||'').trim()});
+  rows+='<div class="ut-head"><div class="ixg">Unused titles'+(ut.length?' · '+ut.length:'')+'</div><div class="ut-actions"><button class="btn sm" data-act="ut-copy"'+(utReady?'':' disabled')+'>Copy names</button><button class="btn sm" data-act="ut-export"'+(utReady?'':' disabled')+'>Download .txt</button></div></div><div style="padding:6px 16px 16px"><p class="hint" style="margin:0 0 8px">Chapter names you are saving for later. They are not chapters and appear nowhere else. Copy or download the list, one name per line.</p>'+
     ut.map(function(x){return '<div class="addrow"><input class="in" data-change="ut-edit" data-id="'+x.id+'" value="'+esc(x.t)+'" aria-label="Unused title"><button class="btn" data-act="ut-del" data-id="'+x.id+'" aria-label="Remove '+esc(x.t)+'">'+ic('x',14)+'</button></div>'}).join('')+
     '<div class="addrow"><input class="in" id="utIn" data-enter="ut-add" placeholder="A title to keep for later" aria-label="New unused title"><button class="btn" data-act="ut-add">Add</button></div></div>';
   return {head:head,rows:rows};
@@ -3914,6 +3915,8 @@ clear:function(el){
 'kit-go':function(){var m=S.modal;closeModal();kitExport({paint:m.paint,loc:m.loc})},
 'ut-add':function(){var i=$('#utIn'),v=(i&&i.value||'').trim(),pr=proj();if(!v||!pr)return;pr.unusedTitles=(pr.unusedTitles||[]).concat([{id:uid(),t:v}]);save('projects',pr);render();var j=$('#utIn');if(j)j.focus()},
 'ut-del':function(el){var pr=proj();if(!pr)return;pr.unusedTitles=(pr.unusedTitles||[]).filter(function(x){return x.id!==el.dataset.id});save('projects',pr);render()},
+'ut-copy':function(){var txt=unusedTitleText();if(!txt)return;var fallback=function(){var t=document.createElement('textarea');t.value=txt;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();toast(ok?'Unused chapter names copied.':'Clipboard access failed. Your names are still available in the list.');};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast('Unused chapter names copied.')}).catch(fallback);else fallback()},
+'ut-export':async function(){var txt=unusedTitleText(),p=proj();if(!txt)return;var base=String((p&&p.name)||'Story').replace(/[\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim()||'Story';try{await downloadBlob(base+' - unused chapter names.txt',new Blob(['\uFEFF'+txt+'\r\n'],{type:'text/plain;charset=utf-8'}));toast('Unused chapter names downloaded.')}catch(e){if(!(e&&e.code==='declined'))toast('Could not download the unused chapter names.')}},
 'dups-open':function(){S.modal={type:'dups',names:dupNames(),txt:null,busy:''};renderModal()},
 'dup-text':function(){dupText()},
 'mv-open':function(el){S.modal={type:'mvch',id:el.dataset.id,hid:el.dataset.hid,dest:'',after:'',mode:'copy'};renderModal()},
