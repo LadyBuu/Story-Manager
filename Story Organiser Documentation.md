@@ -378,3 +378,9 @@ The Settings hint says your Word files are only read, never changed. That text i
 | Event | A thread chapters are linked to across arcs |
 | Story date | The date within your world, not the real one |
 | World and sky | Optional description of days, bodies, cycles, seasons and festivals |
+
+
+### Document editor refinements
+- Chapter end dates use the calendar picker in both date modes. Duration and end date stay synchronised, and invalid or earlier end dates clear the calculated duration.
+- Characters and locations are added at file level from the **Whole file** section. The separate bulk action that also copied them into every chapter has been removed; chapter-specific assignments remain available inside each chapter.
+- Nicknames are shown without surrounding quotation marks in character references.
