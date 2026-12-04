@@ -1,6 +1,6 @@
 # Story Organiser: Documentation
 
-Nov 19, 2026
+Dec 4, 2026
 
 ## Overview
 
@@ -128,10 +128,17 @@ Open a file in Documents and expand a chapter to edit these. The Chapters view e
 
 Every chapter on its own row, with the same fields as Documents.
 
-- **Story date** orders chapters by their date; undated chapters follow their file. **Reading order** follows your book and can be dragged.
+- **Story date** orders chapters by their date; undated chapters follow their file. Chapters sharing a date have their own tie-break order. Use the up/down controls beside a chapter to move it earlier or later within that day. This does not change its story date or the manual reading sequence.
+- **Reading order** follows your book and can be dragged. Dragging here changes the overall manual sequence.
 - **From and To** limit the list to a date range. Try a year, a month and year, or a full date.
 - **Arc and Route** dropdowns show only the chapters of one arc (sub arcs included) or one route (plus the main story it branches from). Clear filters resets everything. Dragging is off while a filter is active.
 - **Export to Word.** Tick chapters and export them, in story-date order, to one new Word file saved next to your files. You get headings and text only, with an option to put the story date above each chapter. The originals are not changed.
+
+### Arc pages and whole-arc exports
+
+An arc can contain pages as well as chapters. Add an arc title/front-matter page, insert passage text into a page, or add an illustrated page. Pages belong to the arc and appear in its reading sequence, either before its first chapter or after its final chapter. Illustrations can be selected from the configured OneDrive images folder; the app stores the image reference rather than manuscript prose.
+
+From the arc, export the complete arc to a new Word document, including its pages and chapters in the selected order. You can also export the arc as Markdown to the configured GitHub repository. The Markdown export uses a stable path under `arcs/` and updates that file on later exports, making it suitable for Git diffs.
 
 ### Other ways to work with chapters
 
@@ -326,6 +333,8 @@ Open Settings, Backups, pick a backup by date and restore it. The current state 
 | Export project | A JSON file with all structure data |
 | Import project | Loads a JSON file. Choose to replace everything or merge |
 | Export to Word | Chosen chapters in story-date order, as a new .docx |
+| Whole-arc Word export | An arc's title/front-matter pages, passages, illustrated pages and chapters in reading order |
+| Arc Markdown export | Writes or updates the arc Markdown file under `arcs/` in the connected GitHub repository |
 | Download cover | An arc picture as an image file |
 
 ### Settings note
