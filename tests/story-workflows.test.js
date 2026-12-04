@@ -117,7 +117,9 @@ test('GitHub Markdown export writes a stable arc path through the commit helper'
   assert.match(source, /async function arcExportMarkdownRun\(id,chosenName,order\)/);
   assert.match(source, /var path='arcs\/'\+slug\+'\.md'/);
   assert.match(source, /async function ghCommit\(files,message\)/);
-  assert.match(source, /ghCall\(tok,'POST',base\+'\/git\/blobs'/);\n  assert.match(source, /ghCall\(tok,'POST',base\+'\/git\/trees'/);\n  assert.match(source, /ghCall\(tok,'PATCH',base\+'\/git\/refs\/heads\/'\+br/);
+  assert.match(source, /ghCall\(tok,'POST',base\+'\/git\/blobs'/);
+  assert.match(source, /ghCall\(tok,'POST',base\+'\/git\/trees'/);
+  assert.match(source, /ghCall\(tok,'PATCH',base\+'\/git\/refs\/heads\/'\+br/);
 });
 test('local backup serialisation includes every collection and restores missing arrays', () => {
   const c = sandbox(['cacheLocal','loadLocal'], {
