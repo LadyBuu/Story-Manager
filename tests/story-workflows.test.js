@@ -105,6 +105,22 @@ test('whole-arc Word export builds one document and supports extracted-chapter m
   assert.match(source, /if\(mark\)\{withBulk/);
   assert.match(source, /moved=\{to:nd\.id,name:fname,at:ts\}/);
 });
+test('Word anchor selection preserves chapter IDs, duplicate headings and story dates', () => {
+  const c = sandbox(['swWants'], {
+    ftitle: x => x.title, canonDate: x => x, longDate: x => 'Long ' + x,
+    chapters: d => d.headings
+  });
+  const doc = {headings:[
+    {id:'h1',title:'Arrival',level:2,storyDate:'2 March 1250'},
+    {id:'h2',title:'Arrival',level:2,storyDate:'3 March 1250',fileTitle:'Old arrival'}
+  ]};
+  const wants = c.swWants(doc,true,{all:true});
+  assert.equal(wants[0].id,'h1');
+  assert.equal(wants[0].date,'Long 2 March 1250');
+  assert.equal(wants[1].id,'h2');
+  assert.equal(wants[1].nth,1);
+  assert.equal(wants[1].rename,'Arrival');
+});
 test('Word anchor writer exposes bookmark, subtitle and heading-renaming choices', () => {
   assert.match(source, /function swModal\(\)/);
   assert.match(source, /Invisible anchors/);
