@@ -1,6 +1,6 @@
 # Story Organiser: Plan of Action
 
-**Status:** Phases 0–5 source audits and targeted fixes recorded; browser/device and live integration verification remain outstanding  
+**Status:** Phases 0–6 documentation and source-level work recorded; browser/device and live integration release checks remain outstanding  
 **Baseline reviewed:** `main` at `c968783787fbec20078b6a2cd13358bb973f8f8c`  
 **Last reviewed:** 5 December 2026
 
@@ -173,6 +173,8 @@ Tasks:
 
 ## Phase 6: Final documentation and release audit
 
+**Status:** User guide, README, developer guide and release checklist updated. Automated regression CI is the remaining check for this documentation pass; manual browser/device and live integration checks remain open. See [Developer Guide](DEVELOPER_GUIDE.md) and [Release Checklist](RELEASE_CHECKLIST.md).
+
 **Goal:** Ensure the repository describes the application that actually exists.
 
 Tasks:
@@ -186,6 +188,17 @@ Tasks:
 - Review the deployment and service-worker update path.
 
 **Deliverable:** Consistent user and developer documentation plus a release checklist.
+
+**Completed in this phase:**
+
+- Corrected the guide's contradictory description of Find repeats: title grouping is separate from the optional real Word-text comparison.
+- Clarified that `index.html` and `calendar.html` are separate entry points, and documented the current service-worker limitation: the shell caches the main organiser, not the standalone planner.
+- Clarified Microsoft Entra SPA setup, redirect URI and delegated permissions; explicitly warned against putting a client secret in a browser app.
+- Added `DEVELOPER_GUIDE.md` with repository structure, local run instructions, integration boundaries, data-safety constraints and test workflow.
+- Added `RELEASE_CHECKLIST.md` separating automated checks from browser, device, Word, OneDrive and GitHub checks.
+- Updated README maintenance links and clarified what the automated suites do not test.
+
+**Still open:** The manual release checklist is intentionally not marked complete. This environment did not provide a real browser/device session, Microsoft account, disposable Word files or GitHub integration credentials for end-to-end verification.
 
 **Exit criteria:** Documentation matches observed behaviour and all automated checks pass.
 
