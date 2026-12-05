@@ -274,6 +274,7 @@ The calendar turns story dates into something you can see. It works for a real-w
 - **Items.** Put chapters, events, birthdays or anything else on a day. Click a day to add or open one.
 - **Relationships.** Link items to characters and locations, and the links show on both sides.
 - **Ages.** Birth dates give each character's age on any day you view.
+- **Linked birthdays.** A character's Birthday field and their yearly birthday calendar item stay synchronised in both directions. Editing either side updates the same item. Clearing the profile date removes its linked calendar item; deleting the calendar item clears the profile date. Reassigning a linked birthday to another character clears the old profile and updates the new one. Duplicate generated links are consolidated.
 
 ### Painting days
 
