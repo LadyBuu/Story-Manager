@@ -509,14 +509,14 @@ test('shared pure helpers have one implementation loaded by both entry points', 
   const shared = fs.readFileSync('shared-utils.js','utf8');
   const main = fs.readFileSync('index.html','utf8');
   const calendar = fs.readFileSync('calendar.html','utf8');
-  assert.match(main, /<script src="shared-utils.js"><\\/script>/);
-  assert.match(calendar, /<script src="shared-utils.js"><\\/script>/);
+  assert.ok(main.includes('<script src="shared-utils.js"></script>'));
+  assert.ok(calendar.includes('<script src="shared-utils.js"></script>'));
   assert.ok(main.indexOf('shared-utils.js') < main.indexOf('<script>'));
   assert.ok(calendar.indexOf('shared-utils.js') < calendar.indexOf('<script>'));
   for (const name of ['getPath','slugOf','ordinal','dayWord','kY','kO','kD','inYrs']) {
-    assert.match(shared, new RegExp('\\\\b' + name + ': function'));
-    assert.doesNotMatch(main, new RegExp('function\\\\s+' + name + '\\\\s*\\\\('));
-    assert.doesNotMatch(calendar, new RegExp('function\\\\s+' + name + '\\\\s*\\\\('));
+    assert.ok(shared.includes(name + ': function'));
+    assert.doesNotMatch(main, new RegExp('function\\s+' + name + '\\s*\\('));
+    assert.doesNotMatch(calendar, new RegExp('function\\s+' + name + '\\s*\\('));
   }
   const context = { window: {} };
   vm.createContext(context);
