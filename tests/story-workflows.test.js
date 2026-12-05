@@ -335,7 +335,7 @@ test('Chapters toolbar exposes a project-wide automatic date ordering action', (
   assert.match(source, /data-act="ix-auto-date"[^>]*>Auto order by date/);
   assert.match(source, /'ix-auto-date':function\(\)/);
   assert.match(source, /pr\.readSeq=keys\.slice\(\);pr\.dateSeq=keys\.slice\(\)/);
-  assert.match(source, /Undated chapters are placed last/);
+  assert.match(source, /Undated items are placed last/);
 });
 test('Word action is visible on the document card and can write chapter names', () => {
   assert.match(source, /Write anchors and chapter names to Word/);
