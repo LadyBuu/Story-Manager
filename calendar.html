@@ -3968,6 +3968,7 @@ clear:function(el){
     if((m.school||'').trim())cur.school=m.school.trim();else delete cur.school;
     if(Array.isArray(m.rest))cur.rest=m.rest.slice().sort(function(p,q){return p-q});else delete cur.rest;
     cur.name=nm;cur.s={y:+t.s.y,m:+t.s.m,d:+t.s.d};cur.e={y:+t.e.y,m:+t.e.m,d:+t.e.d};
+    cur.scheduleRefs=Array.isArray(m.scheduleRefs)?m.scheduleRefs.slice():[];
     if(t.sr)cur.sr=t.sr;else delete cur.sr;
     if(t.er)cur.er=t.er;else delete cur.er;
     if(yr.terms.indexOf(cur)<0)yr.terms.push(cur);
