@@ -5716,8 +5716,11 @@ async function odPush(){
   try{
     var pl=odPayload(),body=JSON.stringify(pl),why=odShrinkWhy(odCounts(pl),body.length);
     if(why&&!(OD.okShrink&&OD.okShrink>Date.now())){
-      if(OD.baseText&&Date.now()-(OD.lastBackup||0)>60000){try{await odBackup(OD.baseText,'held')}catch(e){}}
-      odHold('Saving is paused to protect your library: '+why+' OneDrive still has the full copy, and a backup of it was made.',[{label:'Save anyway',act:'od-shrink-ok'},{label:'Reload from OneDrive',act:'od-reload'},{label:'Download this device\'s copy',act:'od-dl'}]);
+      var lastBackup=OD.lastBackup||parseInt(localStorage.getItem('so-last-backup')||'0',10)||0,backupNote='';
+      if(OD.baseText&&Date.now()-lastBackup>60000){try{backupNote=await odBackup(OD.baseText,'held')?' A safety backup was created.':' A new safety backup could not be confirmed.'}catch(e){backupNote=' A new safety backup could not be confirmed.'}}
+      else if(OD.baseText)backupNote=' A recent safety backup is already recorded.';
+      else backupNote=' No previous library snapshot is available for an extra backup.';
+      odHold('Saving is paused to protect your library: '+why+' The last saved OneDrive copy has not been overwritten.'+backupNote,[{label:'Save anyway',act:'od-shrink-ok'},{label:'Reload from OneDrive',act:'od-reload'},{label:'Download this device\'s copy',act:'od-dl'}]);
       OD.saving=false;return;
     }
     if(OD.baseText&&Date.now()-(OD.lastBackup||parseInt(localStorage.getItem('so-last-backup')||'0',10)||0)>3600000){try{await odBackup(OD.baseText,'')}catch(e){}}
