@@ -23,7 +23,7 @@ Updated `undo()` in `index.html` and `calendar.html`:
 - Remove only the matching entry after it has been selected.
 - Report that there is nothing to undo in the active project when no matching entry exists.
 
-Regression coverage verifies both entry points retain the other project's history and that the newest matching entry is restored.
+Regression coverage verifies both entry points retain the other project's history and that the newest matching entry is restored. GitHub Actions run [47569601394](https://github.com/LadyBuu/Story-Manager/actions/runs/47569601394) passed both regression suites.
 
 ### Honest OneDrive backup status
 
@@ -130,4 +130,4 @@ Use disposable `.docx` files containing duplicate headings, nested headings, boo
 
 ## Phase 4 result
 
-**Source-level data-safety defects fixed and regression coverage added.** Automated verification is the gate for the changes in this phase. The manual checklist above remains open until the required accounts, test files and browser sessions are exercised. Passing CI must not be interpreted as proof that live integrations have been tested.
+**Source-level data-safety defects fixed; regression coverage added; automated verification passed.** GitHub Actions run [47569601394](https://github.com/LadyBuu/Story-Manager/actions/runs/47569601394) passed both the calendar and story-workflow regression suites. The manual checklist above remains open until the required accounts, test files and browser sessions are exercised. Passing CI must not be interpreted as proof that live integrations have been tested.
