@@ -2032,8 +2032,9 @@ function stable(v){return JSON.stringify(v,function(k,x){if(x&&typeof x==='objec
 function snap(){var o={};COLLS.forEach(function(c){if(c==='projects')return;o[c]=S[c].filter(function(x){return x.pid===S.pid}).map(function(x){return stable(x)})});return {pid:S.pid,d:o}}
 function pushUndo(label,u,after){undoStack.push({label:label,u:u,after:after});if(undoStack.length>20)undoStack.shift()}
 function undo(){
-  var e=undoStack.pop();if(!e){toast('Nothing to undo.');return}
-  if(e.u.pid!==S.pid){toast('That change was in another project.');return}
+  var idx=-1;for(var i=undoStack.length-1;i>=0;i--)if(undoStack[i]&&undoStack[i].u&&undoStack[i].u.pid===S.pid){idx=i;break}
+  if(idx<0){toast('Nothing to undo in this project.');return}
+  var e=undoStack.splice(idx,1)[0];
   if(e.after){try{e.after()}catch(x){}}
   withBulk(function(){COLLS.forEach(function(c){
     if(c==='projects')return;
