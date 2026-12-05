@@ -28,7 +28,9 @@ For OneDrive sign-in, register a Microsoft Entra single-page application and add
 
 The Chapters view can be sorted by story date or reading order. In Story date mode, use the up/down controls beside chapters sharing a date to change their order within that day. This date tie-break order is separate from the manual reading sequence. In Reading order mode, drag a chapter grip or use its arrow keys to change the overall sequence. **Auto order by date** resets the project-wide reading sequence from chapter dates across all routes and variants, with undated items last and existing order preserved for ties.
 
-On narrow screens, the bottom navigation is intentionally icon-only. Each icon retains an accessible name and tooltip.\n\n## Tests
+On narrow screens, the bottom navigation is intentionally icon-only. Each icon retains an accessible name and tooltip.
+
+## Tests
 
 Run the regression suites from the repository root:
 
