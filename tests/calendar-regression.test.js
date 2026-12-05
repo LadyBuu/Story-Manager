@@ -102,7 +102,7 @@ test('term-linked character schedules resolve across overlapping schools without
   const linked = engine.resolveTermSchedules({ all: [{ kind: 't', term: termA }, { kind: 't', term: termB }] }, getCharacter);
   assert.equal(linked.length, 1, 'same character timetable should appear once across overlapping terms');
   assert.equal(linked[0].schedule.id, 'weekly');
-  assert.deepEqual(linked[0].terms.map(x => x.id), ['t1', 't2']);
+  assert.equal(linked[0].terms.map(x => x.id).join(','), 't1,t2');
   assert.equal(engine.resolveTermSchedules({ all: [{ kind: 'b', term: termA }, { kind: 'r', term: termB }] }, getCharacter).length, 0);
   assert.equal(engine.resolveTermSchedules({ all: [{ kind: 't', term: termB }] }, getCharacter).length, 0, 'stale character and timetable references should be ignored');
 });
