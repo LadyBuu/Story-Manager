@@ -103,7 +103,7 @@ Tasks:
 
 ## Phase 3: Calendar, birthdays and lifecycle correctness
 
-**Status:** Source lifecycle audit and character-deletion cleanup implemented in both entry points; executable regression added. Browser/undo/OneDrive round-trip checks remain for Phase 4. See [Phase 3 Calendar Lifecycle Audit](PHASE_3_CALENDAR_LIFECYCLE_AUDIT.md).
+**Status:** Source lifecycle audit and character-deletion cleanup implemented in both entry points; regression added and GitHub Actions run 77 passed. Browser/undo/OneDrive round-trip checks remain for Phase 4. See [Phase 3 Calendar Lifecycle Audit](PHASE_3_CALENDAR_LIFECYCLE_AUDIT.md).
 
 **Goal:** Treat dates and relationships as data-integrity features, not merely calendar decoration.
 
