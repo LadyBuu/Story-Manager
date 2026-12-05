@@ -3527,6 +3527,15 @@ function removeEntity(coll,id){
   if(coll==='characters'||coll==='locations')pullHeads(id);
   if(coll==='events')S.routes.forEach(function(r){if(r.divergenceEventId===id){r.divergenceEventId='';save('routes',r,true)}});
   if(coll==='characters'){
+    var removedCharacter=byId('characters',id), pr=proj(), calChanged=false;
+    if(pr&&Array.isArray(pr.calItems)){
+      pr.calItems=pr.calItems.filter(function(it){
+        if(it.source==='character-birthday'&&(it.charId===id||(removedCharacter&&it.id===removedCharacter.birthdayItemId))){calChanged=true;return false}
+        if(it.charId===id){it.charId='';calChanged=true}
+        return true;
+      });
+      if(calChanged)save('projects',pr,true);
+    }
     pull('documents','characterIds',id);pull('documents','mentionIds',id);pull('events','characterIds',id);
     S.documents.forEach(function(d){if(d.pov===id){d.pov='';save('documents',d,true)}});
     S.characters.forEach(function(c){if((c.rels||[]).some(function(r){return r.other===id})){c.rels=c.rels.filter(function(r){return r.other!==id});save('characters',c,true)}});
