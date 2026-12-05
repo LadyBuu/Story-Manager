@@ -241,6 +241,11 @@ test('birthday sync lifecycle behaves correctly in both calendar builds', () => 
 
     bob.birthday = '1 January 2000';
     ctx.syncCharacterBirthday(bob);
+    bob.birthday = '';
+    ctx.syncCharacterBirthday(bob);
+    assert.equal(state.project.calItems.some(x => x.charId === 'bob'), false, file + ' clearing the profile date should remove its calendar item');
+    bob.birthday = '1 January 2000';
+    ctx.syncCharacterBirthday(bob);
     const finalItem = state.project.calItems.find(x => x.charId === 'bob');
     ctx.clearCharacterBirthday(bob, finalItem.id);
     assert.equal(bob.birthday, '', file + ' deleting a linked calendar birthday should clear the profile');
