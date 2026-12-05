@@ -1947,11 +1947,14 @@ html[data-theme="ukiyo-e"] .row.sel { border-left:6px solid var(--ukiyo-seal); }
   .detail .dbar .crumb { flex: 1 1 auto; }
 }
 
-/* Mobile taskbar: icon-only navigation keeps all tabs usable on narrow screens. */
+/* Mobile navigation: keep labels readable and let the taskbar scroll instead of
+   shrinking eight destinations into a row of mystery icons. */
 @media (max-width: 959px) {
-  .tab { justify-content:center; gap:0; min-width:0; padding:8px 0; }
-  .tab span { display:none !important; }
-  .tab svg { width:22px; height:22px; }
+  .tabs { overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab { flex:0 0 68px; min-width:68px; justify-content:center; gap:3px; padding:6px 2px; }
+  .tab span { display:block !important; white-space:nowrap; font-size:10px; }
+  .tab svg { width:21px; height:21px; flex:none; }
 }
 
 /* Same-day chapter ordering controls in the date-sorted index. */
