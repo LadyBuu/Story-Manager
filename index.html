@@ -1446,6 +1446,14 @@ function schoolDayHtml(y,mo,d){
   h+='<div class="actions" style="justify-content:flex-start;margin:6px 0 0"><button class="btn sm" data-act="sch-term-new" data-y="'+y+'" data-m="'+idOrd(y,mo)+'" data-d="'+d+'">'+ic('plus',14)+'Term starts here</button>'+(x?'<button class="btn sm" data-act="sch-break-new" data-tid="'+x.term.id+'" data-y="'+y+'" data-m="'+idOrd(y,mo)+'" data-d="'+d+'">'+ic('plus',14)+'Break starts here</button>':'')+'</div></div>';
   return h;
 }
+function linkedCharacterSchedulesHtml(dayInfo,y,mo,d){
+  var linked=CalendarCore.resolveTermSchedules(dayInfo,function(id){return byId('characters',id)}),dayNo=CalendarCore.weekdayNumber(WEEKDAYS,wdayOf(y,mo,d));
+  var body=linked.map(function(x){
+    var terms=x.terms.map(function(t){return (t.school?t.school+' · ':'')+(t.name||'Term')}).join(', ');
+    return '<div class="sch-card"><div class="sch-h"><div><b>'+esc(x.character.name||'Character')+'</b><small>'+esc(x.schedule.name||'Timetable')+' · '+esc(terms)+'</small></div></div>'+(dayNo?charTimetable(x.schedule,dayNo):'<p class="hint">This custom calendar weekday has no matching Monday–Sunday timetable day.</p>')+'</div>';
+  }).join('');
+  return '<div class="sec"><h3>Character schedules</h3>'+(body||'<p class="hint">No character timetable is linked to an active term for this day.</p>')+'</div>';
+}
 function ymdHtml(p,v){
   var target=p==='sc-s'?'sch:s':'sch:e';
   return '<div class="calrow sch3"><input class="in" id="'+p+'-d" type="number" min="1" max="'+CAL.maxd+'" inputmode="numeric" placeholder="Day" value="'+esc(v.d||'')+'" aria-label="Day" data-change="sch-sync"><select class="in" id="'+p+'-m" aria-label="Month" data-change="sch-sync"><option value="">Month</option>'+yearMonthIds(+v.y||S.calY||0,+v.m)+'</select><input class="in" id="'+p+'-y" type="number" min="100" max="9999" inputmode="numeric" placeholder="Year" value="'+esc(v.y||'')+'" aria-label="Year" data-change="sch-sync"><button class="btn sm" type="button" data-act="cal-open" data-t="'+target+'" aria-label="Open calendar" title="Calendar">'+ic('cal',16)+'</button></div>'+(S.cal&&S.cal.t===target?calHtml(target,v):'');
@@ -1641,9 +1649,7 @@ function calDayModal(){
   h+='<div class="sec"><h3>Colour</h3><div class="calpaint">'+PAINT.map(function(c,i){return '<button type="button" class="pcol'+(cur===i?' on':'')+'" data-act="paint-day" data-c="'+i+'" style="--pc:'+c+';width:22px;height:22px;border-radius:50%;padding:0;cursor:pointer;background:'+c+';border:2px solid '+(cur===i?'var(--fg,#fff)':'transparent')+'" aria-label="Colour '+(i+1)+'" aria-pressed="'+(cur===i)+'"></button>'}).join('')+(cur!=null?'<button type="button" class="btn sm" data-act="paint-day" data-c="-1">Remove colour</button>':'')+'</div></div>';
   if(!PL)h+='<div class="sec"><h3>Chapters</h3>'+(ch.length?ch.map(function(c){var pv=(c.h&&c.h.pov)||c.d.pov;return '<button class="lk" data-act="cal-chap" data-id="'+c.d.id+'" data-hid="'+(c.h?c.h.id:'')+'"><span class="n">'+(ARCC[chArc(c)]?'<i class="calsw" style="--rc:'+ARCC[chArc(c)]+'"></i>':'')+'</span><span><span class="lkt">'+(esc(c.h?c.h.title:c.d.title)||'Untitled')+'</span><small>'+esc([c.d.title,chArc(c)?nameOf('arcs',chArc(c)):'',pv?'POV '+nameOf('characters',pv):''].filter(Boolean).join(' · '))+'</small></span></button>'}).join(''):'<p class="hint">No chapter is set on this day.</p>')+'</div>';
   h+=schoolDayHtml(y,mo,d);
-  var dayCanon=canon, schoolInfo=schoolCalc().days[k], terms=schoolInfo?(schoolInfo.all||[schoolInfo]).map(function(z){return z.term}):[], linked=[];
-  terms.forEach(function(t){(t.scheduleRefs||[]).forEach(function(ref){var c=byId('characters',ref.charId),a=c&&(c.schedules||[]).find(function(x){return x.id===ref.scheduleId});if(a)linked.push({c:c,a:a,t:t})})});
-  h+='<div class="sec"><h3>Character schedules</h3>'+(linked.length?linked.map(function(x){return '<div class="actions" style="justify-content:space-between"><span><b>'+esc(x.c.name||'Character')+'</b><small style="display:block">'+esc(x.a.name||'Timetable')+' · '+esc(x.t.name||'Term')+'</small></span><button class="btn sm" data-act="char-sched-view" data-id="'+x.c.id+'" data-sid="'+x.a.id+'" data-day="'+(function(){var wd=wdayOf(y,mo,d),name=WEEKDAYS[wd],ix=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'].indexOf(name);return ix<0?'':ix+1})()+'">Visualise</button></div>'}).join(''):'<p class="hint">No character timetable is linked to the term for this day.</p>')+'</div>';
+  h+=linkedCharacterSchedulesHtml(schoolCalc().days[k],y,mo,d);
   h+=relDayHtml(y,mo,d);
   h+='<div class="sec"><h3>Calendar items</h3>'+(its.length?its.map(function(it){
     var who=it.charId?nameOf('characters',it.charId):'', ag=itemAge(it,y);
