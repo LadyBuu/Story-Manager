@@ -1,6 +1,6 @@
 # Story Organiser: Plan of Action
 
-**Status:** Planning document  
+**Status:** Phases 0–2 source audits and targeted changes recorded; browser/device verification remains outstanding  
 **Baseline reviewed:** `main` at `c968783787fbec20078b6a2cd13358bb973f8f8c`  
 **Last reviewed:** 5 December 2026
 
@@ -81,6 +81,8 @@ Tasks:
 
 ## Phase 2: Responsive layout and theme audit
 
+**Status:** Shared source audit and dynamic-viewport/modal safeguards implemented; browser/device and theme contrast verification remain outstanding. See [Phase 2 Responsive Audit](PHASE_2_RESPONSIVE_AUDIT.md).
+
 **Goal:** Make the same workflows practical on phones, tablets and desktop, regardless of selected theme.
 
 Tasks:
@@ -92,8 +94,10 @@ Tasks:
 - Audit all themes for contrast, borders, muted text, form controls, selected states, focus states, dialogs, popovers and destructive actions.
 - Consolidate repeated theme tokens where safe; avoid one-off overrides that fix one page while breaking another.
 - Verify light/dark/system behaviour and theme persistence.
+- Use dynamic viewport sizing for the app shell where supported, with a legacy viewport fallback.
+- Constrain modal sheets to the dynamic viewport and contain their overscroll.
 
-**Deliverable:** Responsive and theme fixes, with a repeatable viewport/theme test matrix.
+**Deliverable:** [Phase 2 Responsive Audit](PHASE_2_RESPONSIVE_AUDIT.md), responsive safeguards and a repeatable viewport/theme test matrix.
 
 **Exit criteria:** No critical clipping, overlap, unreadable contrast or inaccessible interaction remains in the tested viewports and themes.
 
