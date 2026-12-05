@@ -70,7 +70,7 @@ Settings has a section for the current project:
 
 ### Install it as an app
 
-On a phone, open the site in Chrome and use Install app (or Add to Home screen). It opens full screen with its own icon. The page loads the newest files first and only uses its saved copy when you are offline. Sign-in and OneDrive requests are never saved. The bottom navigation keeps section labels visible; swipe it horizontally to reach every section on a narrow screen.
+On a phone, open the site in Chrome and use Install app (or Add to Home screen). It opens full screen with its own icon. The page loads the newest files first and only uses its saved copy when you are offline. Sign-in and OneDrive requests are never saved. On narrow screens the bottom navigation is icon-only; each icon keeps its accessible name and tooltip.
 
 ## Documents
 
@@ -130,7 +130,7 @@ Every chapter on its own row, with the same fields as Documents.
 
 - **Story date** orders chapters by their date; undated chapters follow their file. Chapters sharing a date have their own tie-break order. Use the up/down controls beside a chapter to move it earlier or later within that day. This does not change its story date or the manual reading sequence.
 - **Reading order** follows your book and can be dragged. Dragging here changes the overall manual sequence.
-- **Auto order by date** (Chapters toolbar) resets the reading order for every in-order story item in the project using its story date, across all routes and variants regardless of the current filters. Trashed and out-of-order material is excluded. Undated items go last; items on the same date keep their existing relative order.
+- **Auto order by date** (Chapters toolbar) resets the reading order for every in-order story item in the project using its story date, across all routes and variants regardless of the current filters. Trashed and out-of-order material is excluded. Undated items go last; items on the same date keep their existing relative order.\n- When the chapter list is sorted by story date, use the up/down controls inside a chapter to change its position among chapters on that same date. The same controls are available in the arc's date-sorted chapter view. They do not change story dates or reorder chapters outside the current document or arc.
 - **From and To** limit the list to a date range. Try a year, a month and year, or a full date.
 - **Arc and Route** dropdowns show only the chapters of one arc (sub arcs included) or one route (plus the main story it branches from). Clear filters resets everything. Dragging is off while a filter is active.
 - **Unused titles.** Keep possible chapter names at the bottom of the view. Use **Copy names** to copy them to the clipboard, or **Download .txt** to save them as a plain-text list with one name per line. These names are not chapters and do not enter the reading order.
@@ -341,7 +341,7 @@ Open Settings, Backups, pick a backup by date and restore it. The current state 
 
 ### Settings note
 
-The Settings hint says your Word files are only read, never changed. That text is out of date: the app writes into Word, but only through the tools in the Word and OneDrive section, and only when you press the button.
+Word files are read when you refresh headings. The app only writes to an existing Word file when you explicitly run one of the documented Word actions; each action explains what it changes and creates a backup first.
 
 ## Limits, troubleshooting and glossary
 
