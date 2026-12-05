@@ -265,7 +265,7 @@ test('deleting a character removes generated birthdays and clears other calendar
   for (const file of ['index.html', 'calendar.html']) {
     const source = fs.readFileSync(file, 'utf8');
     const start = source.indexOf('function removeEntity(coll,id){');
-    const end = source.indexOf('\\nvar CLEAR_WORD', start);
+    const end = source.indexOf('\nvar CLEAR_WORD', start);
     assert.ok(start >= 0 && end > start, file + ' should contain the entity deletion lifecycle');
     const ctx = {
       S: {
