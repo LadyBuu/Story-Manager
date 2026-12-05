@@ -173,7 +173,7 @@ Tasks:
 
 ## Phase 6: Final documentation and release audit
 
-**Status:** User guide, README, developer guide and release checklist updated. Automated regression CI is the remaining check for this documentation pass; manual browser/device and live integration checks remain open. See [Developer Guide](DEVELOPER_GUIDE.md) and [Release Checklist](RELEASE_CHECKLIST.md).
+**Status:** User guide, README, developer guide and release checklist updated; automated regression CI passed. Manual browser/device and live integration checks remain open. See [Phase 6 Final Audit](PHASE_6_FINAL_AUDIT.md), [Developer Guide](DEVELOPER_GUIDE.md) and [Release Checklist](RELEASE_CHECKLIST.md).
 
 **Goal:** Ensure the repository describes the application that actually exists.
 
@@ -198,7 +198,7 @@ Tasks:
 - Added `RELEASE_CHECKLIST.md` separating automated checks from browser, device, Word, OneDrive and GitHub checks.
 - Updated README maintenance links and clarified what the automated suites do not test.
 
-**Still open:** The manual release checklist is intentionally not marked complete. This environment did not provide a real browser/device session, Microsoft account, disposable Word files or GitHub integration credentials for end-to-end verification.
+**Still open:** The manual release checklist is intentionally not marked complete. This environment did not provide a real browser/device session, Microsoft account, disposable Word files or GitHub integration credentials for end-to-end verification. Both automated regression suites passed in [GitHub Actions run 47573145214](https://github.com/LadyBuu/Story-Manager/actions/runs/47573145214).
 
 **Exit criteria:** Documentation matches observed behaviour and all automated checks pass.
 
