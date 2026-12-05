@@ -1,6 +1,6 @@
 # Story Organiser: Plan of Action
 
-**Status:** Phases 0–2 source audits and targeted changes recorded; browser/device verification remains outstanding  
+**Status:** Phases 0–3 source audits and targeted fixes recorded; browser/device and live integration verification remain outstanding  
 **Baseline reviewed:** `main` at `c968783787fbec20078b6a2cd13358bb973f8f8c`  
 **Last reviewed:** 5 December 2026
 
@@ -103,6 +103,8 @@ Tasks:
 
 ## Phase 3: Calendar, birthdays and lifecycle correctness
 
+**Status:** Source lifecycle audit and character-deletion cleanup implemented in both entry points; executable regression added. Browser/undo/OneDrive round-trip checks remain for Phase 4. See [Phase 3 Calendar Lifecycle Audit](PHASE_3_CALENDAR_LIFECYCLE_AUDIT.md).
+
 **Goal:** Treat dates and relationships as data-integrity features, not merely calendar decoration.
 
 Recent commits show active work on birthday lifecycle and stale birthday-link cleanup. That work should be audited as a complete lifecycle, not assumed complete because individual deletion cases have tests.
@@ -116,10 +118,12 @@ Tasks:
 - Check that calendar calculations are consistent between the main app and calendar view.
 - Confirm that event updates survive reload, backup/restore, undo and OneDrive sync.
 - Expand regression tests around complete lifecycle sequences, not only isolated helper functions.
+- When deleting a character, remove generated character-birthday entries (including legacy pointer-linked entries) and clear the deleted character ID from other calendar items without deleting those events.
+- Keep the birthday lifecycle implementation in the main and standalone calendar entry points in sync.
 
-**Deliverable:** A documented birthday/event lifecycle and regression coverage for create, update, unlink, delete, restore and migration paths.
+**Deliverable:** [Phase 3 Calendar Lifecycle Audit](PHASE_3_CALENDAR_LIFECYCLE_AUDIT.md), birthday/event lifecycle inventory, character-deletion cleanup in both entry points and regression coverage for the deletion path.
 
-**Exit criteria:** No stale birthday references or duplicate/orphaned events in tested lifecycle paths; calendar behaviour is consistent across entry points.
+**Exit criteria:** No stale birthday references or duplicate/orphaned events remain in the tested lifecycle paths; calendar behaviour is consistent across entry points. Live undo, restore and OneDrive round-trip verification is tracked in Phase 4.
 
 ## Phase 4: Integration and data-safety verification
 
