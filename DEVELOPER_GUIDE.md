@@ -1,0 +1,84 @@
+# Developer Guide
+
+## Repository shape
+
+This is a static browser application. There is no build step or package manager workflow.
+
+| File | Responsibility |
+| --- | --- |
+| `index.html` | Main Story Organiser UI and application workflow |
+| `calendar.html` | Standalone School Planner entry point |
+| `styles.css` | Shared layout, responsive rules and theme styling |
+| `calendar-engine.js` | Calendar/date calculation helpers |
+| `holiday-engine.js` | Holiday and observance calculations |
+| `shared-utils.js` | Pure helpers shared by both HTML entry points |
+| `config.js` | Browser-safe Microsoft Entra client configuration |
+| `sw.js` | Main app service-worker shell cache and network fallback |
+| `tests/calendar-regression.test.js` | Calendar and lifecycle regression suite |
+| `tests/story-workflows.test.js` | Story workflow and source-contract regression suite |
+
+Both HTML entry points load the shared engines and utilities before their inline application code. The application scripts are still large inline blocks. Do not move functions merely because their text is duplicated: first map their state, DOM, storage and integration dependencies.
+
+## Run locally
+
+Serve the repository root over HTTP:
+
+```sh
+python3 -m http.server 8080
+```
+
+Open `http://localhost:8080/`. Do not use `file://`; browser storage and service-worker behaviour require an HTTP origin. Service workers require HTTPS in deployment, with localhost treated specially by browsers.
+
+## Configuration and integrations
+
+### Microsoft OneDrive
+
+- Register a Microsoft Entra application as a Single-page application (SPA).
+- Add the exact redirect URI generated from the deployed origin and page path.
+- Configure the Application (client) ID in Settings or `config.js`.
+- The current client requests delegated `User.Read` and `Files.ReadWrite` permissions.
+- Never add a client secret to this repository. A browser-delivered client cannot keep secrets.
+- Use a test OneDrive account and disposable .docx files for integration testing. Do not test destructive Word actions against a real manuscript.
+
+### GitHub Markdown export
+
+GitHub export is an optional integration used for arc Markdown output. Configure it through the app's GitHub setup flow and use a test repository for validation. Never commit personal access tokens or other credentials. Verify the resulting path, update behaviour and repository permissions with a disposable arc before using a production repository.
+
+## Data and safety boundaries
+
+- Project structure is stored locally in the browser or in the user's OneDrive project data file.
+- Manuscript prose remains in Word files. Features that inspect prose read it for the requested operation; do not add manuscript text to persistent project data.
+- Word write operations must preserve the existing backup-before-write and stale-file protection behaviour.
+- Data migrations require a backup path, a migration test and a rollback story.
+- Keep undo scoped to the correct project.
+- Deleting a character must not leave generated birthday items or stale character references.
+- Treat OneDrive and GitHub responses as external data. Never assume a successful request means a subsequent write is safe without checking the current remote version.
+
+## Tests
+
+Run both suites from the repository root:
+
+```sh
+node tests/calendar-regression.test.js
+node tests/story-workflows.test.js
+```
+
+CI runs these commands on Node 20 for pushes and pull requests. The tests include source-contract assertions and isolated VM tests. They are useful regression guards, but they are not browser automation and do not prove live Microsoft Graph, Word or GitHub behaviour.
+
+## Safe change procedure
+
+1. Inspect both entry points if a shared workflow is involved.
+2. Identify state, DOM, storage and external integration dependencies before extracting code.
+3. Add a regression test that fails before the fix.
+4. Make the smallest change that preserves existing data and call sites.
+5. Run both test suites.
+6. Inspect the final diff and check script load order, service-worker cache entries and cache version when adding a new asset.
+7. Update user documentation only for behaviour that actually changed.
+8. Test the changed workflow in a browser with disposable data when the required environment is available.
+
+## Current architectural constraints
+
+- The main and standalone planner scripts remain large and substantially duplicated.
+- `shared-utils.js` contains only the first low-risk extraction of pure helpers.
+- The service worker currently caches the main organiser shell, not the standalone `calendar.html` entry point.
+- Responsive, focus, touch, theme contrast and offline behaviour still need real browser/device verification.
