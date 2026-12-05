@@ -362,3 +362,18 @@ test('missing POV warnings offer character creation and repair all matching refe
   assert.match(source, /ch\.pov===oldId/);
   assert.match(source, /ch\.characterIds=uniq/);
 });
+
+
+test('mobile section navigation keeps labels visible in a horizontally scrollable taskbar', () => {
+  const css = fs.readFileSync('styles.css','utf8');
+  assert.match(css, /\.tabs\s*\{[^}]*overflow-x:auto/s);
+  assert.match(css, /\.tab span\s*\{[^}]*display:block\s*!important/s);
+  assert.match(css, /\.tab\s*\{[^}]*flex:0 0 68px/s);
+});
+test('documentation names the visible Word action and explains project-wide date ordering', () => {
+  const docs = fs.readFileSync('Story Organiser Documentation.md','utf8');
+  assert.match(docs, /Write anchors and chapter names to Word/);
+  assert.match(docs, /Auto order by date/);
+  assert.match(docs, /Research \| Notes, outlines and research documents/);
+  assert.doesNotMatch(docs, /Write anchors and dates/);
+});
