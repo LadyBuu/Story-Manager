@@ -107,8 +107,8 @@ test('same-day date ordering can be changed without changing manual reading orde
     {d:{id:'d'},h:{id:'c',storyDate:'20240101'}},
     {d:{id:'e'},h:{id:'x',storyDate:'20240102'}}
   ];
-  const c=sandbox(['ixMoveSameDay','rdByDate'],{
-    proj:()=>project,rdItemsBase:()=>items,rdAttachPages:xs=>xs,liveH:()=>true,
+  const c=sandbox(['ixMoveSameDay','sameDayItems','rdByDate'],{
+    proj:()=>project,rdAllProjectItems:()=>items,rdAttachPages:xs=>xs,liveH:()=>true,
     rdKey:x=>x.d.id+'|'+x.h.id,itemKey:x=>Number(x.storyDate),
     save:(coll,obj)=>assert.equal(coll,'projects'),render:()=>{}
   });
@@ -366,11 +366,11 @@ test('missing POV warnings offer character creation and repair all matching refe
 });
 
 
-test('mobile section navigation keeps labels visible in a horizontally scrollable taskbar', () => {
+test('mobile section navigation remains icon-only with accessible labels', () => {
   const css = fs.readFileSync('styles.css','utf8');
-  assert.match(css, /\.tabs\s*\{[^}]*overflow-x:auto/s);
-  assert.match(css, /\.tab span\s*\{[^}]*display:block\s*!important/s);
-  assert.match(css, /\.tab\s*\{[^}]*flex:0 0 68px/s);
+  assert.match(css, /\.tab span\s*\{[^}]*display:none\s*!important/s);
+  assert.match(css, /\.tab svg\s*\{[^}]*width:22px/s);
+  assert.match(source, /aria-label="'+ "'+n[1]+'" +'/);
 });
 test('documentation names the visible Word action and explains project-wide date ordering', () => {
   const docs = fs.readFileSync('Story Organiser Documentation.md','utf8');
