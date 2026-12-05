@@ -189,7 +189,8 @@ test('Word anchor writer exposes bookmark, subtitle and heading-renaming choices
   assert.match(source, /function swModal\(\)/);
   assert.match(source, /Invisible anchors/);
   assert.match(source, /Story date as a subtitle/);
-  assert.match(source, /Write chapter names into Word/);\n  assert.match(source, /Write anchors and chapter names to Word/);
+  assert.match(source, /Write chapter names into Word/);
+  assert.match(source, /Write anchors and chapter names to Word/);
   assert.match(source, /data-act="sw-go"/);
   assert.match(source, /async function swRun\(/);
   assert.match(source, /async function injectDocx\(file,wants,opt\)/);
