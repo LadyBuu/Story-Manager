@@ -91,6 +91,36 @@ test('school-day traversal includes leap day and skips rest days and breaks', ()
   assert.deepEqual(JSON.parse(JSON.stringify(seen)), [[2024,2,28],[2024,2,29],[2024,3,1]]);
   assert.deepEqual(JSON.parse(JSON.stringify(engine.schoolEndDate(date(2024,2,2), 2, [0,6], [[20240205,20240205]]))), { y: 2024, m: 2, d: 6 });
 });
+test('term-linked character schedules resolve across overlapping schools without leaking into breaks', () => {
+  const character = {
+    id: 'c1', name: 'Ada',
+    schedules: [{ id: 'weekly', name: 'Weekly', disciplines: [], slots: [{ day: 1, start: '09:00', duration: 2, disciplineId: 'math' }] }]
+  };
+  const termA = { id: 't1', school: 'North', name: 'Autumn', scheduleRefs: [{ charId: 'c1', scheduleId: 'weekly' }] };
+  const termB = { id: 't2', school: 'South', name: 'Spring', scheduleRefs: [{ charId: 'c1', scheduleId: 'weekly' }, { charId: 'missing', scheduleId: 'gone' }] };
+  const getCharacter = id => id === 'c1' ? character : null;
+  const linked = engine.resolveTermSchedules({ all: [{ kind: 't', term: termA }, { kind: 't', term: termB }] }, getCharacter);
+  assert.equal(linked.length, 1, 'same character timetable should appear once across overlapping terms');
+  assert.equal(linked[0].schedule.id, 'weekly');
+  assert.deepEqual(linked[0].terms.map(x => x.id), ['t1', 't2']);
+  assert.equal(engine.resolveTermSchedules({ all: [{ kind: 'b', term: termA }, { kind: 'r', term: termB }] }, getCharacter).length, 0);
+  assert.equal(engine.resolveTermSchedules({ all: [{ kind: 't', term: termB }] }, getCharacter).length, 0, 'stale character and timetable references should be ignored');
+});
+test('calendar weekday names map to the Monday-first character timetable convention', () => {
+  assert.equal(engine.weekdayNumber(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], 0), 7);
+  assert.equal(engine.weekdayNumber(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], 1), 1);
+  assert.equal(engine.weekdayNumber(['First','Second','Third'], 0), 0);
+});
+test('main calendar and standalone School Planner both link and render character timetables inline', () => {
+  for (const file of ['index.html', 'calendar.html']) {
+    const source = fs.readFileSync(file, 'utf8');
+    assert.match(source, /data-term-schedule/);
+    assert.match(source, /scheduleRefs/);
+    assert.match(source, /function linkedCharacterSchedulesHtml\(/);
+    assert.match(source, /linkedCharacterSchedulesHtml\(schoolCalc\(\)\.days\[k\],y,mo,d\)/);
+    assert.match(source, /function charTimetable\(s,dayOnly\)/);
+  }
+});
 test('Gregorian Easter computus and movable observances match known dates', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(holidays.easterSunday(2024))), { year: 2024, month: 3, day: 31 });
   assert.deepEqual(JSON.parse(JSON.stringify(holidays.easterSunday(2025))), { year: 2025, month: 4, day: 20 });
