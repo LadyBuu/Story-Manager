@@ -125,7 +125,7 @@ Theme sampling should include every theme for focus/selected/destructive states,
 
 **Shared source audit: complete.**  
 **Targeted responsive fixes: implemented.**  
-**Regression coverage: added; CI result to be confirmed for this commit.**  
+**Regression coverage: added; both GitHub Actions regression suites passed.**  
 **Physical browser/device and theme contrast verification: outstanding.**
 
 Phase 3 can proceed with the calendar and birthday lifecycle source audit, but any critical viewport defect found during manual testing should be fixed before release.
