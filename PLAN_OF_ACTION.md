@@ -66,7 +66,7 @@ Tasks:
 - Identify duplicate controls, unclear labels, inconsistent button hierarchy, excessive visual weight and actions hidden in surprising places.
 - Establish shared rules for primary, secondary, quiet, destructive and icon-only actions.
 - Make icon-only controls genuinely icon-only only where space requires it, while retaining accessible names and tooltips. Do not remove useful labels from desktop controls merely for visual uniformity.
-- Review navigation at narrow widths. Keep section names readable where space permits; allow intentional horizontal scrolling rather than compressing controls into unusable targets.
+- Preserve the intentionally icon-only mobile bottom navigation. Audit icon clarity, accessible names, tooltips, focus states and touch-target size; do not add visible section labels to mobile navigation.
 - Check keyboard focus, tab order, escape/close behaviour, visible focus states and screen-reader labels.
 - Audit dialogs for sensible sizing, scrolling, focus management and clear save/cancel behaviour.
 - Check empty, loading, error, disabled and confirmation states, not just the happy path.
