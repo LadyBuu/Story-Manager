@@ -85,4 +85,4 @@ Do not treat passing source-level tests as proof of live OneDrive consistency. N
 
 ## Phase 3 result
 
-**Source-level lifecycle defect fixed; regression added.** The automated workflow result is recorded in the plan after it completes. Phase 3 is ready to close once that run passes. Browser and live-sync verification remain explicitly assigned to Phase 4.
+**Source-level lifecycle defect fixed; regression added; automated verification passed.** GitHub Actions run 77 passed both regression steps. Browser, undo/restore and live-sync verification remain explicitly assigned to Phase 4.
