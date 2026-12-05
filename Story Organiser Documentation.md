@@ -304,7 +304,7 @@ The main Calendar and the standalone School Planner use the same term and timeta
 
 ### Installing as an app
 
-Both builds can be installed as a web app from the browser menu (Install or Add to Home Screen). They work as normal pages in the browser; the install gives an icon and a window of their own. There is no Android APK. On narrow screens, the main organiser's bottom navigation scrolls horizontally and keeps text labels visible.
+Both builds can be installed as a web app from the browser menu (Install or Add to Home Screen). They work as normal pages in the browser; the install gives an icon and a window of their own. There is no Android APK. On narrow screens, the main organiser's bottom navigation uses centred, icon-only controls with accessible labels.
 
 ## Reader, data safety, backups and export
 
