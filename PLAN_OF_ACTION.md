@@ -58,6 +58,8 @@ Tasks:
 
 ## Phase 1: UI inventory and consistency audit
 
+**Status:** Source inventory and targeted keyboard-focus fix completed; full browser/device verification remains outstanding. See [Phase 1 UI Audit](PHASE_1_UI_AUDIT.md).
+
 **Goal:** Remove interface friction before changing the underlying structure.
 
 Tasks:
@@ -70,8 +72,10 @@ Tasks:
 - Check keyboard focus, tab order, escape/close behaviour, visible focus states and screen-reader labels.
 - Audit dialogs for sensible sizing, scrolling, focus management and clear save/cancel behaviour.
 - Check empty, loading, error, disabled and confirmation states, not just the happy path.
+- Keep keyboard focus visible on shared text and title inputs across themes; regression coverage added.
+- Preserve the icon-only mobile bottom navigation and its accessible names/tooltips.
 
-**Deliverable:** A prioritised UI issue list, followed by small visual and interaction fixes.
+**Deliverable:** [Phase 1 UI Audit](PHASE_1_UI_AUDIT.md), with a prioritised issue list, one targeted accessibility fix and the remaining browser verification matrix.
 
 **Exit criteria:** No known high-severity navigation or interaction defects remain in the audited views. Core actions are visually consistent and accessible.
 
