@@ -130,6 +130,7 @@ Every chapter on its own row, with the same fields as Documents.
 
 - **Story date** orders chapters by their date; undated chapters follow their file. Chapters sharing a date have their own tie-break order. Use the up/down controls beside a chapter to move it earlier or later within that day. This does not change its story date or the manual reading sequence.
 - **Reading order** follows your book and can be dragged. Dragging here changes the overall manual sequence.
+- **Auto order by date** (Chapters toolbar) resets the reading order for every chapter in the project using its story date, regardless of the current filters. Undated chapters go last; chapters on the same date keep their existing relative order.
 - **From and To** limit the list to a date range. Try a year, a month and year, or a full date.
 - **Arc and Route** dropdowns show only the chapters of one arc (sub arcs included) or one route (plus the main story it branches from). Clear filters resets everything. Dragging is off while a filter is active.
 - **Unused titles.** Keep possible chapter names at the bottom of the view. Use **Copy names** to copy them to the clipboard, or **Download .txt** to save them as a plain-text list with one name per line. These names are not chapters and do not enter the reading order.
@@ -169,7 +170,7 @@ Each of these saves a copy of the file first in a hidden `.so-backups` folder ne
 
 | Tool | Where | What it does |
 | --- | --- | --- |
-| Write anchors and dates | Document card | Hidden bookmarks on chapter headings, the story date as a Subtitle line under each heading, and optionally renaming headings in Word to match the app |
+| Write anchors and chapter names to Word | Document card | Hidden bookmarks on chapter headings, the story date as a Subtitle line under each heading, and optionally renaming Word headings to match the app |
 | Add a chapter to Word | Document card | Inserts plain text into the file at the end or after a chapter. Paste text, or copy a chapter from another document. Italics, images and footnotes are not carried over |
 | Move or copy to another file | Chapter row | Sends a chapter, with its formatting, into another OneDrive file at a chosen position. Copy keeps it in the original; Move removes it once it is safely in the other file. The chapter's arc, date, point of view, characters, locations and tags go with it. It stops if the chapter has images, footnotes or comments |
 
