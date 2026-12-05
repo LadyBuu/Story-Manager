@@ -1984,3 +1984,12 @@ html[data-theme="ukiyo-e"] .row.sel { border-left:6px solid var(--ukiyo-seal); }
 @media(max-width:700px){.detail .fgrid{grid-template-columns:minmax(0,1fr)}.detail .fgrid>.span2{grid-column:1/-1}.date-duration-grid{grid-template-columns:minmax(0,1fr) minmax(130px,.55fr)}}
 @media(max-width:480px){.date-duration-grid{grid-template-columns:minmax(0,1fr)}.date-duration-grid .dpick{grid-template-columns:58px minmax(0,1fr) 68px}.date-duration-grid .dpick .btn{grid-row:2}.date-duration-grid .dpick .btn:nth-last-child(2){grid-column:2}.date-duration-grid .dpick .btn:last-child{grid-column:3}}
 
+
+
+/* Phase 1 accessibility fallback: shared inputs suppress their default outline
+   on focus. Restore a clear keyboard-only indicator consistently in every theme. */
+.in:focus-visible,
+.title-in:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
