@@ -189,7 +189,7 @@ test('Word anchor writer exposes bookmark, subtitle and heading-renaming choices
   assert.match(source, /function swModal\(\)/);
   assert.match(source, /Invisible anchors/);
   assert.match(source, /Story date as a subtitle/);
-  assert.match(source, /Rename headings in Word/);
+  assert.match(source, /Write chapter names into Word/);\n  assert.match(source, /Write anchors and chapter names to Word/);
   assert.match(source, /data-act="sw-go"/);
   assert.match(source, /async function swRun\(/);
   assert.match(source, /async function injectDocx\(file,wants,opt\)/);
@@ -303,11 +303,12 @@ test('whole-file relationship controls are not duplicated by chapter-spread acti
 });
 
 
-test('infrequent Word-file actions are grouped behind a disclosure', () => {
-  assert.ok(source.includes('class="word-more"'));
-  assert.ok(source.includes('More Word actions'));
-  assert.ok(source.includes('data-act="sw-open"'));
-  assert.ok(source.includes('data-act="ac-open"'));
+test('document cards keep the primary Word and extraction actions directly accessible', () => {
+  assert.match(source, /Write anchors and chapter names to Word/);
+  assert.match(source, /data-act="sw-open"/);
+  assert.match(source, /data-act="ext-open"/);
+  assert.match(source, /data-act="ac-open"/);
+  assert.doesNotMatch(source, /class="word-more"/);
 });
 
 
