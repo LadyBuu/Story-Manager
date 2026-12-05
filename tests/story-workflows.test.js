@@ -235,6 +235,34 @@ test('undo snapshots and restores active project settings as well as story recor
   assert.equal(state.documents.find(x=>x.id==='d1').title,'Original');
   assert.equal(state.projects.find(x=>x.id==='p2').name,'Other project');
 });
+test('undo history remains available per project when switching between projects', () => {
+  const state = {
+    pid:'p2',
+    projects:[],
+    documents:[
+      {id:'d1',pid:'p1',title:'Changed P1'},
+      {id:'d2',pid:'p2',title:'Changed P2'}
+    ]
+  };
+  const stack = [
+    {label:'P2 edit',u:{pid:'p2',d:{documents:[JSON.stringify({id:'d2',pid:'p2',title:'Original P2'})]}}},
+    {label:'P1 edit',u:{pid:'p1',d:{documents:[JSON.stringify({id:'d1',pid:'p1',title:'Original P1'})]}}}
+  ];
+  const c = sandbox(['undo','stable'], {
+    S:state,COLLS:['documents'],undoStack:stack,
+    withBulk:fn=>fn(),byId:(coll,id)=>state[coll].find(x=>x.id===id),
+    save:()=>{},dropDoc:(coll,id)=>{state[coll]=state[coll].filter(x=>x.id!==id)},
+    render:()=>{},toast:()=>{}
+  });
+  c.undo();
+  assert.equal(state.documents.find(x=>x.id==='d2').title,'Original P2');
+  assert.equal(stack.length,1);
+  assert.equal(stack[0].u.pid,'p1');
+  state.pid='p1';
+  c.undo();
+  assert.equal(state.documents.find(x=>x.id==='d1').title,'Original P1');
+  assert.equal(stack.length,0);
+});
 test('OneDrive sync handles changed, missing, deleted, restored files and remote conflicts', () => {
   assert.match(source, /async function odCheck\(p\)/);
   assert.match(source, /if\(!f\)\{/);
