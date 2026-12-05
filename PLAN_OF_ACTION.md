@@ -1,6 +1,6 @@
 # Story Organiser: Plan of Action
 
-**Status:** Phases 0–4 source audits and targeted fixes recorded; browser/device and live integration verification remain outstanding  
+**Status:** Phases 0–5 source audits and targeted fixes recorded; browser/device and live integration verification remain outstanding  
 **Baseline reviewed:** `main` at `c968783787fbec20078b6a2cd13358bb973f8f8c`  
 **Last reviewed:** 5 December 2026
 
@@ -148,6 +148,8 @@ Tasks:
 **Exit criteria:** Source-level safeguards are covered by regression tests; critical live integration workflows pass in a real browser with test files/accounts, or have clearly documented blockers and safe fallbacks. Manual verification remains open until those external environments are available.
 
 ## Phase 5: Architecture and shared-code extraction
+
+**Status:** First low-risk shared utility extraction completed; further dependency mapping and browser verification remain. See [Phase 5 Architecture Audit](PHASE_5_ARCHITECTURE_AUDIT.md).
 
 **Goal:** Reduce duplication and make future changes safer without destabilising the working app.
 
