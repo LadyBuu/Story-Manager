@@ -267,7 +267,7 @@ test('undo history is selected by active project in both entry points', () => {
   for (const file of ['index.html', 'calendar.html']) {
     const html = fs.readFileSync(file, 'utf8');
     const start = html.indexOf('function undo(){');
-    const end = html.indexOf('\\nvar label=', start);
+    const end = html.indexOf('\nvar label=', start);
     assert.ok(start >= 0 && end > start, file + ' should contain undo');
     const fn = html.slice(start, end);
     assert.match(fn, /for\(var i=undoStack\.length-1;i>=0;i--\)/);
