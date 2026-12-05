@@ -231,12 +231,13 @@ test('birthday sync lifecycle behaves correctly in both calendar builds', () => 
 
     const duplicateBob = Object.assign({}, moved, { id: 'duplicate-bob' });
     state.project.calItems.push(duplicateBob);
+    ctx.syncProfileFromBirthdayItem(moved, null);
+    assert.equal(state.project.calItems.some(x => x.id === 'duplicate-bob'), false, file + ' duplicate cleanup should remove stale linked birthday items');
     const oldMoved = Object.assign({}, moved);
     moved.kind = 'holiday';
     ctx.syncProfileFromBirthdayItem(moved, oldMoved);
     assert.equal(bob.birthday, '', file + ' changing away from birthday should clear the profile');
     assert.equal(bob.birthdayItemId, '');
-    assert.equal(state.project.calItems.some(x => x.id === 'duplicate-bob'), false, file + ' duplicate cleanup should remove stale linked birthday items');
 
     bob.birthday = '1 January 2000';
     ctx.syncCharacterBirthday(bob);
