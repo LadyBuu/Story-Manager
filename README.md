@@ -22,7 +22,7 @@ python3 -m http.server 8080
 
 Then open http://localhost:8080/.
 
-For OneDrive sign-in, register a Microsoft Entra single-page application and add its client ID in Settings or `config.js`. The app uses Microsoft Graph delegated permissions for profile and file access. See [Story Organiser Documentation](Story%20Organiser%20Documentation.md) for setup and workflow details.
+For OneDrive sign-in, register a Microsoft Entra single-page application and configure its client ID in Settings or `config.js`. The app uses Microsoft Graph delegated permissions for profile and file access. See [Story Organiser Documentation](Story%20Organiser%20Documentation.md) for setup and workflow details. Never put a client secret in this browser app.
 
 ## Chapters and ordering
 
@@ -39,4 +39,10 @@ node tests/calendar-regression.test.js
 node tests/story-workflows.test.js
 ```
 
-The suites cover calendar logic and core story workflows. They do not perform live Microsoft OneDrive or GitHub network operations.
+The suites cover calendar logic and core story workflows. They do not perform live Microsoft OneDrive or GitHub network operations, Word editing, or visual browser/device checks.
+
+## Project maintenance
+
+- [Developer guide](DEVELOPER_GUIDE.md)
+- [Release checklist](RELEASE_CHECKLIST.md)
+- [Audit plan and phase reports](PLAN_OF_ACTION.md)
