@@ -378,3 +378,10 @@ test('documentation names the visible Word action and explains project-wide date
   assert.match(docs, /Research \| Notes, outlines and research documents/);
   assert.doesNotMatch(docs, /Write anchors and dates/);
 });
+
+test('AU is migrated to Alternate and is no longer presented as a built-in version', () => {
+  assert.match(source, /function migAU\(\)/);
+  assert.match(source, /o\.variant==='au'\)\{o\.variant='alternate'/);
+  assert.match(source, /Canon, Alternate and Trashed are built in/);
+  assert.doesNotMatch(source, /Canon, AU, Alternate and Trashed are built in/);
+});
