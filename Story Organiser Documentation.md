@@ -294,9 +294,13 @@ A generic system for the physical world of your story. Open **World and sky** an
 
 The calendar day then shows the phases, season and festivals that apply, and the month header shows the season. Leave it empty and nothing extra appears.
 
-### School planner build
+### School terms and character timetables
 
-There is a second build, `calendar.html`, made for planning a school year. It shows the calendar, items and painting, but has no Documents list and no World and sky section. It reads the same project data.
+Open **School terms** to define school years, terms, breaks and rest days. A term can belong to a named school, so overlapping terms from different schools remain independent. When editing a term, select any saved timetable under the relevant character. The timetable stays on the character; the term stores only a reference, so you do not need to import it again.
+
+Click a calendar day to see the active school terms and the linked character timetables for that weekday. The daily view shows each character's classes inline, including the discipline and time. A timetable is shown only on teaching days: breaks and rest days do not display ordinary classes. If two schools overlap, their linked timetables are both included, while the same character timetable is not duplicated.
+
+The main Calendar and the standalone School Planner use the same term and timetable data. The standalone build includes the same term schedule linking and daily timetable details, but still omits the Documents list and World and sky section.
 
 ### Installing as an app
 
