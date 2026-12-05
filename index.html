@@ -589,7 +589,7 @@ function ixView(){
     var d=x.d,hd=x.h,dt=x.k!=null?keyLong(x.k):'No date',arc=chapArc(d,hd||{}),pov=(hd&&hd.pov)||d.pov||'',o=!!off[x.key], pos=rdPosOf(d,hd);
     if(mode==='date'&&dt!==last){rows+='<div class="ixg">'+esc(dt)+'</div>';last=dt}
     var dm=dayMoves[x.key]||{};
-    rows+='<div class="row'+(canDrag?'':' nohandle')+(mode==='date'&&(dm.up||dm.down)?' ix-day-row':'')+(S.sel===x.key?' sel':'')+(o?' off':'')+'" role="listitem" tabindex="0" data-act="ix-sel" data-id="'+esc(x.key)+'">'+(canDrag?'<button class="handle" data-handle aria-label="Move '+esc(hd?hd.title:d.title)+'. Use arrow keys or drag.">'+ic('grip',16)+'</button>':(mode==='date'&&(dm.up||dm.down)?'<span class="ix-daymove">'+(dm.up?'<button class="btn sm" data-act="ix-day-move" data-id="'+esc(x.key)+'" data-dir="-1" aria-label="Move '+esc(hd?hd.title:d.title)+' earlier on this day" title="Move earlier on this day">↑</button>':'')+(dm.down?'<button class="btn sm" data-act="ix-day-move" data-id="'+esc(x.key)+'" data-dir="1" aria-label="Move '+esc(hd?hd.title:d.title)+' later on this day" title="Move later on this day">↓</button>':'')+'</span>':'') )+
+    rows+='<div class="row'+(canDrag?'':' nohandle')+(mode==='date'&&(dm.up||dm.down)?' ix-day-row':'')+(S.sel===x.key?' sel':'')+(o?' off':'')+'" role="listitem" tabindex="0" data-act="ix-sel" data-id="'+esc(x.key)+'">'+(canDrag?'<button class="handle" data-handle aria-label="Move '+esc(hd?hd.title:d.title)+'. Use arrow keys or drag.">'+ic('grip',16)+'</button>':(mode==='date'&&(dm.up||dm.down)?'<span class="ix-daymove">'+(dm.up?'<button class="btn sm" data-act="ix-day-move" data-id="'+esc(x.key)+'" data-dir="-1" data-scope="all" aria-label="Move '+esc(hd?hd.title:d.title)+' earlier on this day" title="Move earlier on this day">↑</button>':'')+(dm.down?'<button class="btn sm" data-act="ix-day-move" data-id="'+esc(x.key)+'" data-dir="1" data-scope="all" aria-label="Move '+esc(hd?hd.title:d.title)+' later on this day" title="Move later on this day">↓</button>':'')+'</span>':'') )+
       '<div class="folio"><b>'+(pos?pad(pos):'')+'</b></div><div class="rb"><div class="rt">'+(esc(hd?hd.title:d.title)||'Untitled')+'</div><div class="rm">'+esc([mode==='read'?dt:'',d.title,arc?nameOf('arcs',arc):'',pov?'POV '+nameOf('characters',pov):''].filter(function(v){return v&&v!=='No date'||false}).join(' · '))+'</div></div>'+
       '<label class="ixck" title="Include in the export"><input type="checkbox" data-change="ix-tick" data-k="'+esc(x.key)+'"'+(o?'':' checked')+' aria-label="Include in the export"></label></div>';
   });
@@ -1894,7 +1894,13 @@ function chapView(d,heads){
     b.k=k;b.i=i;if(k!=null)last=k;
   });
   if(!any)return heads;
-  bl.sort(function(a,c){if(a.k==null&&c.k==null)return a.i-c.i;if(a.k==null)return 1;if(c.k==null)return -1;return (a.k-c.k)||(a.i-c.i)});
+  var pr=proj(),seq=(pr&&pr.dateSeq)||[],rank={};seq.forEach(function(k,i){rank[k]=i});
+  bl.sort(function(a,c){
+    if(a.k==null&&c.k!=null)return 1;if(c.k==null&&a.k!=null)return -1;
+    if(a.k!=null&&c.k!=null&&a.k!==c.k)return a.k-c.k;
+    var ar=rank[rdKey({d:d,h:a.o})],cr=rank[rdKey({d:d,h:c.o})];
+    return ((ar==null?a.i:ar)-(cr==null?c.i:cr))||(a.i-c.i);
+  });
   return pre.concat.apply(pre,bl.map(function(b){return b.h}));
 }
 function chapSortBar(d,heads,cl){
@@ -2506,7 +2512,7 @@ function entityNotesHtml(type,id,notes){
   });
   return h+'</div>';
 }
-function chapterRow(d,hd,oc){
+function chapterRow(d,hd,oc,moveScope,moveScopeId){
   if(hd.titlePage)return '<div class="ixg ix-titlepage">'+esc(hd.title||'Title page')+' <small>Title page · not a chapter</small></div>';
   var pv=nameOf('characters',hd.pov), n=(hd.characterIds||[]).length, k=d.id+':'+hd.id+':';
   var cw=chapWords(d,hd), ak=nameOf('arcs',chapArc(d,hd));
@@ -2528,7 +2534,7 @@ function chapterRow(d,hd,oc){
     '<div class="chapsec"><span class="lab">Tags</span><div class="chips">'+(hd.tags||[]).map(function(t){return '<span class="chip mut">#'+esc(t)+'<button class="x" data-act="ctag-del" data-id="'+d.id+'" data-hid="'+hd.id+'" data-v="'+esc(t)+'" aria-label="Remove tag '+esc(t)+'">'+ic('x',12)+'</button></span>'}).join('')+'</div><div class="addrow"><input class="in" id="ct-'+hd.id+'" data-enter="ctag-add" data-id="'+d.id+'" data-hid="'+hd.id+'" placeholder="Add tags, separated by commas" aria-label="New tags for this chapter"><button class="btn" data-act="ctag-add" data-id="'+d.id+'" data-hid="'+hd.id+'">Add</button></div></div>'+
     '<div class="chapsec"><span class="lab">Characters</span><div class="chips">'+chipsFor(d,hd,'characterIds','characters')+add('characterIds','characters','character')+'</div></div>'+
     '<div class="chapsec"><span class="lab">Locations</span><div class="chips">'+chipsFor(d,hd,'locationIds','locations')+add('locationIds','locations','location')+'</div></div>'+
-    '<div class="chapsec chap-action-row"><button class="btn sm" data-act="read-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Read</button>'+(hd.level===chapLvl(d)?'<button class="btn sm" data-act="chap-title-page" data-id="'+d.id+'" data-hid="'+hd.id+'">Title page</button><button class="btn sm" data-act="ext-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Extract</button>'+(d.file&&d.file.gh?'':'<button class="btn sm" data-act="mv-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Move / copy</button>'):'')+'</div>'+
+    '<div class="chapsec chap-action-row"><button class="btn sm" data-act="read-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Read</button>'+(moveScope&&hd.level===chapLvl(d)?(function(){var mv=sameDayMoveState(d,hd,moveScope,moveScopeId),key=esc(rdKey({d:d,h:hd}));return (mv.up?'<button class="btn sm" data-act="ix-day-move" data-id="'+key+'" data-dir="-1" data-scope="'+moveScope+'" data-scope-id="'+esc(moveScopeId||'')+'" aria-label="Move earlier among chapters on this date" title="Move earlier on this date">↑</button>':'')+(mv.down?'<button class="btn sm" data-act="ix-day-move" data-id="'+key+'" data-dir="1" data-scope="'+moveScope+'" data-scope-id="'+esc(moveScopeId||'')+'" aria-label="Move later among chapters on this date" title="Move later on this date">↓</button>':'')})():'')+(hd.level===chapLvl(d)?'<button class="btn sm" data-act="chap-title-page" data-id="'+d.id+'" data-hid="'+hd.id+'">Title page</button><button class="btn sm" data-act="ext-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Extract</button>'+(d.file&&d.file.gh?'':'<button class="btn sm" data-act="mv-open" data-id="'+d.id+'" data-hid="'+hd.id+'">Move / copy</button>'):'')+'</div>'+
     '</div></details>';
 }
 function fileSummary(d){
@@ -2597,7 +2603,7 @@ function docCard(d){
     var oc=openByHead[hd.title];
     if(hd.missing)return '<div class="hl moved" style="--lv:'+hd.level+'"><span class="hlab">'+esc(label(hd.level)||('H'+hd.level))+'</span><span class="t" style="text-decoration:none">'+esc(hd.title)+'</span><small>Not found in the file now. Its info is kept.</small><div class="actions" style="justify-content:flex-start;margin:4px 0"><button class="btn sm" data-act="miss-move" data-id="'+d.id+'" data-hid="'+hd.id+'">Move its info to a heading</button><button class="btn sm danger" data-act="miss-drop" data-id="'+d.id+'" data-hid="'+hd.id+'">Discard</button></div></div>';
     if(hd.moved)return '<div class="hl moved" style="--lv:'+hd.level+'"><span class="hlab">'+esc(label(hd.level)||('H'+hd.level))+'</span><span class="t">'+esc(hd.title)+'</span><small>Moved to '+esc(hd.moved.name||'a new file')+'</small><div class="actions" style="justify-content:flex-start;margin:4px 0"><button class="btn sm" data-act="unmark-extracted" data-id="'+d.id+'" data-hid="'+hd.id+'">Unmark as extracted</button></div></div>';
-    if(1)return chapterRow(d,hd,oc);
+    if(1)return chapterRow(d,hd,oc,chapSortOn()?'doc':null,d.id);
     return '<div class="hl" style="--lv:'+hd.level+'"><span class="hlab">'+esc(label(hd.level)||('H'+hd.level))+'</span><span class="t">'+esc(hd.title)+'</span>'+(oc?'<span class="nb">'+oc+' open</span>':'')+'</div>';
   })(hd)}).join('')+'</div>':'<p class="hint">No headings read yet. Use Heading 1, 2 and 3 styles in Word, then read this file below.</p>')+'</div>';
   if(f.gh){h+=ghFileSec(d,f,chs);return h}
@@ -2754,9 +2760,15 @@ function arcCard(a){
   var ords=Object.keys(byDoc).map(function(k){return byDoc[k]}), arcOrder=(proj()||{}).arcChapterOrder||'document';
   if(arcOrder==='date'){
     var flat=[];ords.forEach(function(g){var hs=g.d.headings||[];g.l.forEach(function(x){var i=hs.indexOf(x),e=i+1;while(e<hs.length&&hs[e].level>x.level)e++;hs.slice(i,e).filter(function(y){return !y.missing&&!y.moved}).forEach(function(y){flat.push({d:g.d,h:y,docOrder:g.d.order||0,headOrder:hs.indexOf(y),key:itemKey(y)||itemKey(g.d)})})})});
-    flat.sort(function(a,b){if(a.key==null&&b.key!=null)return 1;if(b.key==null&&a.key!=null)return -1;return (a.key==null?0:a.key-b.key)||(a.docOrder-b.docOrder)||(a.headOrder-b.headOrder)});
+    var pr=proj(),ds=(pr&&pr.dateSeq)||[],dr={};ds.forEach(function(k,i){dr[k]=i});
+    flat.sort(function(a,b){
+      if(a.key==null&&b.key!=null)return 1;if(b.key==null&&a.key!=null)return -1;
+      if(a.key!=null&&b.key!=null&&a.key!==b.key)return a.key-b.key;
+      var ak=rdKey({d:a.d,h:a.h}),bk=rdKey({d:b.d,h:b.h}),ar=dr[ak],br=dr[bk];
+      return ((ar==null?0:ar)-(br==null?0:br))||(a.docOrder-b.docOrder)||(a.headOrder-b.headOrder);
+    });
   }
-  h+='<div class="sec"><h3>Chapters in this arc</h3><div class="actions" style="justify-content:flex-start;margin:0 0 8px"><button class="btn sm" data-act="arc-chapter-order" aria-pressed="'+(arcOrder==='date')+'">'+(arcOrder==='date'?'Ordered by date · Show by document':'Ordered by document · Show by date')+'</button></div>'+(arcOrder==='date'?(flat.length?'<div class="links">'+flat.map(function(x){return '<div class="arcdoc-h"><b>'+esc(x.d.title)+'</b></div>'+chapterRow(x.d,x.h,chapOpenN(x.d,x.h))}).join('')+'</div>':''):(ords.length?ords.map(function(g){
+  h+='<div class="sec"><h3>Chapters in this arc</h3><div class="actions" style="justify-content:flex-start;margin:0 0 8px"><button class="btn sm" data-act="arc-chapter-order" aria-pressed="'+(arcOrder==='date')+'">'+(arcOrder==='date'?'Ordered by date · Show by document':'Ordered by document · Show by date')+'</button></div>'+(arcOrder==='date'?(flat.length?'<div class="links">'+flat.map(function(x){return '<div class="arcdoc-h"><b>'+esc(x.d.title)+'</b></div>'+chapterRow(x.d,x.h,chapOpenN(x.d,x.h),'arc',a.id)}).join('')+'</div>':''):(ords.length?ords.map(function(g){
     var hs=g.d.headings||[];
     return '<div class="arcdoc"><div class="arcdoc-h"><b>'+esc(g.d.title)+'</b><button class="btn sm" data-act="goto" data-view="documents" data-id="'+g.d.id+'">Open the file</button></div>'+g.l.map(function(x){
       var i=hs.indexOf(x),e=i+1;while(e<hs.length&&hs[e].level>x.level)e++;
@@ -4031,7 +4043,7 @@ clear:function(el){
 'char-sched-save':function(){var m=S.modal,c=m&&byId('characters',m.charId);if(!c)return;var d=m.data;c.schedules=c.schedules||[];c.schedules.push({id:uid(),name:(document.getElementById('cs-name').value||'').trim()||'Weekly timetable',disciplines:d.disciplines,slots:d.slots});save('characters',c,true);closeModal();render();toast('Timetable added to '+(c.name||'character')+'.')},
 'ix-sort':function(el){ixSt().sort=el.dataset.v;render()},
 'ix-auto-date':function(){var pr=proj();if(!pr)return;var sorted=rdByDate(rdAllProjectItems()).filter(function(x){return !x.arcPage}),keys=sorted.map(rdKey);if(!keys.length){toast('There are no story items to order.');return}pr.readSeq=keys.slice();pr.dateSeq=keys.slice();save('projects',pr);rdWriteBackAll(keys);render();toast('Reading order set by date for '+keys.length+' story items across all routes and variants. Undated items are placed last; items on the same date keep their current relative order.')},
-'ix-day-move':function(el){ixMoveSameDay(el.dataset.id,+el.dataset.dir);},
+'ix-day-move':function(el){ixMoveSameDay(el.dataset.id,+el.dataset.dir,el.dataset.scope||'',el.dataset.scopeId||'');},
 'doc-export-word':function(el){docExportWord(el.dataset.id)},
 'doc-export-md':function(el){docExportMarkdown(el.dataset.id)},
 'ix-export':function(){var s=ixSt(),nm='Chapters';if((s.from||'').trim()||(s.to||'').trim())nm+=' '+((s.from||'').trim()||'start')+' to '+((s.to||'').trim()||'end');else nm+=' in story order';S.modal={type:'ixexp',name:nm,date:true,pb:true,mark:false};renderModal()},
@@ -4948,14 +4960,27 @@ function rdByDate(b){
   rows.sort(function(a,c){if(a.k==null&&c.k==null)return a.i-c.i;if(a.k==null)return 1;if(c.k==null)return -1;if(a.k!==c.k)return a.k-c.k;var ak=rdKey(a.x),ck=rdKey(c.x),ar=dateRank[ak],cr=dateRank[ck];return ((ar==null?a.i:ar)-(cr==null?c.i:cr))||(a.i-c.i)});
   return rdAttachPages(rows.map(function(r){return {d:r.x.d,h:r.x.h,ek:r.k}}));
 }
-function ixMoveSameDay(key,delta){
+function sameDayItems(key,scope,scopeId){
+  var items=rdByDate(rdAllProjectItems()).filter(function(x){return !x.arcPage}),at=items.findIndex(function(x){return rdKey(x)===key});
+  if(at<0)return [];
+  var day=itemKey(items[at].h||items[at].d);if(day==null)return [];
+  return items.filter(function(x){
+    if(itemKey(x.h||x.d)!==day)return false;
+    if(scope==='doc'&&x.d.id!==scopeId)return false;
+    if(scope==='arc'&&chapArc(x.d,x.h||{})!==scopeId)return false;
+    return true;
+  });
+}
+function sameDayMoveState(d,hd,scope,scopeId){
+  if(!hd||hd.level!==chapLvl(d)||!liveH(hd)||itemKey(hd)==null)return {up:false,down:false};
+  var key=rdKey({d:d,h:hd}),peers=sameDayItems(key,scope,scopeId),at=peers.findIndex(function(x){return rdKey(x)===key});
+  return {up:at>0,down:at>=0&&at<peers.length-1};
+}
+function ixMoveSameDay(key,delta,scope,scopeId){
   var pr=proj();if(!pr)return;
-  var items=rdByDate(rdItemsBase()).filter(function(x){return !x.arcPage}),at=items.findIndex(function(x){return rdKey(x)===key});
-  if(at<0)return;
-  var day=itemKey(items[at].h||items[at].d);if(day==null)return;
-  var peers=items.filter(function(x){return itemKey(x.h||x.d)===day}),pi=peers.findIndex(function(x){return rdKey(x)===key}),target=peers[pi+(delta<0?-1:1)];
-  if(!target)return;
-  var order=items.map(rdKey),from=order.indexOf(key),to=order.indexOf(rdKey(target));
+  var peers=sameDayItems(key,scope,scopeId),at=peers.findIndex(function(x){return rdKey(x)===key}),target=peers[at+(delta<0?-1:1)];
+  if(at<0||!target)return;
+  var all=rdByDate(rdAllProjectItems()).filter(function(x){return !x.arcPage}),order=all.map(rdKey),from=order.indexOf(key),to=order.indexOf(rdKey(target));
   if(from<0||to<0)return;
   var tmp=order[from];order[from]=order[to];order[to]=tmp;
   pr.dateSeq=order;save('projects',pr);render();
