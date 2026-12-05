@@ -370,7 +370,7 @@ test('mobile section navigation remains icon-only with accessible labels', () =>
   const css = fs.readFileSync('styles.css','utf8');
   assert.match(css, /\.tab span\s*\{[^}]*display:none\s*!important/s);
   assert.match(css, /\.tab svg\s*\{[^}]*width:22px/s);
-  assert.match(source, /aria-label="'+ "'+n[1]+'" +'/);
+  assert.ok(source.includes(`aria-label="'+n[1]+'" title="`));
 });
 test('documentation names the visible Word action and explains project-wide date ordering', () => {
   const docs = fs.readFileSync('Story Organiser Documentation.md','utf8');
