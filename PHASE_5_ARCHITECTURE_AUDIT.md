@@ -35,7 +35,7 @@ The story workflow suite now:
 - Checks the original duplicate function declarations are absent from both entry points.
 - Checks the service worker caches the new file and uses the refreshed cache identifier.
 
-The existing calendar and story workflow suites both passed in GitHub Actions on commit `f02870ca0979ff68467333d8b32ec58b4a73aa58`. The follow-up test additionally covers service-worker caching and is running separately: [latest regression run](https://github.com/LadyBuu/Story-Manager/actions/runs/47571865606).
+The existing calendar and story workflow suites both passed in GitHub Actions on the follow-up test commit `2a41be099b6ead6a580081ef4bf93fe3ad4b1e94`: [regression run 47571865606](https://github.com/LadyBuu/Story-Manager/actions/runs/47571865606). Both named test steps completed successfully.
 
 ## What was deliberately not extracted
 
