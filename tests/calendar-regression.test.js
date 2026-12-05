@@ -287,7 +287,7 @@ test('deleting a character removes generated birthdays and clears other calendar
       COLLS: []
     };
     vm.createContext(ctx);
-    vm.runInContext('function proj(){return project} function byId(collection,id){return (S[collection]||[]).find(x=>x.id===id)||null}\\n' + source.slice(start, end), ctx, { filename: file + ' removeEntity' });
+    vm.runInContext('function proj(){return project} function byId(collection,id){return (S[collection]||[]).find(x=>x.id===id)||null}\n' + source.slice(start, end), ctx, { filename: file + ' removeEntity' });
     ctx.removeEntity('characters', 'ada');
     assert.deepEqual(
       JSON.parse(JSON.stringify(ctx.project.calItems)),
