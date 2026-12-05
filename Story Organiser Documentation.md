@@ -1,6 +1,6 @@
 # Story Organiser: Documentation
 
-Dec 4, 2026
+Dec 5, 2026
 
 ## Overview
 
@@ -19,13 +19,13 @@ It is one web page you open in the browser or install on your phone. It runs ent
 
 **When it writes into your Word files**
 
-Only when you ask, through four tools: Write anchors and dates, Add a chapter to Word, Move or copy a chapter, and the Chapters export (which creates a new file). Each of the three that change an existing file saves a backup copy of it first.
+Only when you ask. Three tools change an existing Word file: **Write anchors and chapter names to Word**, **Add a chapter to Word**, and **Move or copy to another file**. Each saves a backup first. Other actions such as Extract chapters, Chapters export, and whole-arc Word export create a separate file and leave the source document unchanged.
 
 **The main places**
 
 | Place | What it is for |
 | --- | --- |
-| Documents | Your Word files in reading order, grouped by arc |
+| Documents | Your Word files in reading order, grouped by arc |\n| Research | Notes, outlines and research documents kept outside the main story sequence |
 | Arcs | Storylines and sub arcs, with cover, summary, notes |
 | Chapters | Every chapter on its own, by story date or reading order; export to Word |
 | Timeline | Events and documents in story order |
@@ -70,7 +70,7 @@ Settings has a section for the current project:
 
 ### Install it as an app
 
-On a phone, open the site in Chrome and use Install app (or Add to Home screen). It opens full screen with its own icon. The page loads the newest files first and only uses its saved copy when you are offline. Sign-in and OneDrive requests are never saved.
+On a phone, open the site in Chrome and use Install app (or Add to Home screen). It opens full screen with its own icon. The page loads the newest files first and only uses its saved copy when you are offline. Sign-in and OneDrive requests are never saved. The bottom navigation keeps section labels visible; swipe it horizontally to reach every section on a narrow screen.
 
 ## Documents
 
@@ -122,7 +122,7 @@ Open a file in Documents and expand a chapter to edit these. The Chapters view e
 - **Read this / Refresh** reads the file again and updates headings and word counts. Only heading text and counts are saved, never prose.
 - Each heading is matched by its Word bookmark, or failing that by level, title and position. A heading you renamed in Word shows as not found.
 - **Move the info** lets you pick the heading a renamed chapter now corresponds to. Dates, POV, characters, locations, tags, summary and notes are carried over.
-- **Write anchors and dates into Word** (see Word and OneDrive) adds invisible bookmarks so renames are tracked from then on.
+- **Write anchors and chapter names to Word** (see Word and OneDrive) adds invisible bookmarks so renames are tracked from then on.
 
 ### The Chapters view
 
@@ -300,7 +300,7 @@ There is a second build, `calendar.html`, made for planning a school year. It sh
 
 ### Installing as an app
 
-Both builds can be installed as a web app from the browser menu (Install or Add to Home Screen). They work as normal pages in the browser; the install gives an icon and a window of their own. There is no Android APK.
+Both builds can be installed as a web app from the browser menu (Install or Add to Home Screen). They work as normal pages in the browser; the install gives an icon and a window of their own. There is no Android APK. On narrow screens, the main organiser's bottom navigation scrolls horizontally and keeps text labels visible.
 
 ## Reader, data safety, backups and export
 
