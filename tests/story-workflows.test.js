@@ -263,6 +263,31 @@ test('undo history remains available per project when switching between projects
   assert.equal(state.documents.find(x=>x.id==='d1').title,'Original P1');
   assert.equal(stack.length,0);
 });
+test('undo history is selected by active project in both entry points', () => {
+  for (const file of ['index.html', 'calendar.html']) {
+    const html = fs.readFileSync(file, 'utf8');
+    const start = html.indexOf('function undo(){');
+    const end = html.indexOf('\\nvar label=', start);
+    assert.ok(start >= 0 && end > start, file + ' should contain undo');
+    const fn = html.slice(start, end);
+    assert.match(fn, /for\(var i=undoStack\.length-1;i>=0;i--\)/);
+    assert.match(fn, /undoStack\.splice\(idx,1\)\[0\]/);
+    assert.doesNotMatch(fn, /undoStack\.pop\(\)/);
+  }
+});
+test('OneDrive shrink protection reports backup success only when confirmed in both entry points', () => {
+  for (const file of ['index.html', 'calendar.html']) {
+    const html = fs.readFileSync(file, 'utf8');
+    const start = html.indexOf('async function odPush(){');
+    const end = html.indexOf('\\nasync function odBoot(){', start);
+    assert.ok(start >= 0 && end > start, file + ' should contain the sync save guard');
+    const fn = html.slice(start, end);
+    assert.match(fn, /backupNote=await odBackup\(OD\.baseText,'held'\)\?' A safety backup was created\.'/);
+    assert.match(fn, /A new safety backup could not be confirmed/);
+    assert.match(fn, /The last saved OneDrive copy has not been overwritten/);
+    assert.doesNotMatch(fn, /a backup of it was made/);
+  }
+});
 test('OneDrive sync handles changed, missing, deleted, restored files and remote conflicts', () => {
   assert.match(source, /async function odCheck\(p\)/);
   assert.match(source, /if\(!f\)\{/);
