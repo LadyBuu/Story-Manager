@@ -279,7 +279,7 @@ test('OneDrive shrink protection reports backup success only when confirmed in b
   for (const file of ['index.html', 'calendar.html']) {
     const html = fs.readFileSync(file, 'utf8');
     const start = html.indexOf('async function odPush(){');
-    const end = html.indexOf('\\nasync function odBoot(){', start);
+    const end = html.indexOf('async function odBoot(){', start);
     assert.ok(start >= 0 && end > start, file + ' should contain the sync save guard');
     const fn = html.slice(start, end);
     assert.match(fn, /backupNote=await odBackup\(OD\.baseText,'held'\)\?' A safety backup was created\.'/);
