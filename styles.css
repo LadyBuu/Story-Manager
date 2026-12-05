@@ -1960,6 +1960,10 @@ html[data-theme="ukiyo-e"] .row.sel { border-left:6px solid var(--ukiyo-seal); }
 .ix-daymove{display:flex;align-items:center;gap:2px}
 .ix-daymove .btn{min-width:26px;padding:3px 6px;line-height:1.2}
 
+/* Same-date chapter controls stay visible even while the chapter details are closed. */
+.chap-order-controls{display:flex;justify-content:flex-end;gap:4px;padding:3px 10px 0}
+.chap-order-controls .btn{min-width:28px;padding:2px 7px;line-height:1.2}
+
 
 /* Documents and Research action bar: compact icon controls share the theme button tokens. */
 .doc-actions{align-items:center;gap:7px;flex-wrap:wrap}
