@@ -2773,7 +2773,7 @@ function settingsModal(){
       '<label class="lab" style="margin-top:12px">Word heading levels</label><p class="hint" style="margin-bottom:8px">Names shown beside each heading level in a document structure.</p><div class="fgrid" style="margin-top:0">'+
       [1,2,3,4].map(function(l){return '<div><label class="lab" for="sp-l'+l+'">Heading '+l+'</label><input class="in" id="sp-l'+l+'" data-bind="projects:'+p.id+':labels.'+l+'" value="'+esc(label(l))+'"></div>'}).join('')+'</div></div>';
   }
-  if(p){h+='<div class="sec"><h3>Versions</h3><p class="hint">Canon, AU, Alternate and Trashed are built in. Add your own, such as Draft 1 or Cut. They show up everywhere you pick a version, and as export filters. Only Canon counts as canon for Canon only reading.</p>'+
+  if(p){h+='<div class="sec"><h3>Versions</h3><p class="hint">Canon, Alternate and Trashed are built in. Add your own, such as Draft 1 or Cut. They show up everywhere you pick a version, and as export filters. Only Canon counts as canon for Canon only reading.</p>'+
     (p.versions||[]).map(function(v){return '<div class="addrow"><input class="in" data-change="ver-name" data-id="'+v.id+'" value="'+esc(v.name)+'" aria-label="Version name"><button class="btn" data-act="ver-del" data-id="'+v.id+'" aria-label="Remove '+esc(v.name)+'">'+ic('x',14)+'</button></div>'}).join('')+
     '<div class="addrow"><input class="in" id="verIn" data-enter="ver-add" placeholder="New version name" aria-label="New version name"><button class="btn" data-act="ver-add">Add</button></div></div>'}
   var lc=null;try{lc=JSON.parse(localStorage.getItem('so-last-clear')||'null')}catch(e){}
