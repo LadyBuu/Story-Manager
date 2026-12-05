@@ -428,3 +428,10 @@ test('same-date ordering scopes document and arc moves without changing chapter 
   assert.match(source, /scope==='arc'&&chapArc\(x\.d,x\.h\|\|\{\}\)!==scopeId/);
   assert.match(source, /pr\.dateSeq=order;save\('projects',pr\);render\(\)/);
 });
+
+test('same-date reorder controls remain visible without opening chapter details', () => {
+  assert.match(source, /<\/summary>'\+moveBtns\+'<div class="chapbody">/);
+  assert.match(source, /var trashed=chapVariant\(d,hd\)==='trashed',moveBtns=''/);
+  const css = fs.readFileSync('styles.css','utf8');
+  assert.match(css, /\.chap-order-controls\s*\{/);
+});
