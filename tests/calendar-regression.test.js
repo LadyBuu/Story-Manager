@@ -119,6 +119,7 @@ test('main calendar and standalone School Planner both link and render character
     assert.match(source, /function linkedCharacterSchedulesHtml\(/);
     assert.match(source, /linkedCharacterSchedulesHtml\(schoolCalc\(\)\.days\[k\],y,mo,d\)/);
     assert.match(source, /function charTimetable\(s,dayOnly\)/);
+    assert.match(source, /cur\.scheduleRefs=Array\.isArray\(m\.scheduleRefs\)/);
   }
 });
 test('Gregorian Easter computus and movable observances match known dates', () => {
