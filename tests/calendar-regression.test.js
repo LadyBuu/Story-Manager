@@ -168,6 +168,84 @@ test('main and standalone calendars retain the same birthday-link lifecycle', ()
   assert.ok(main.includes('function syncCharacterBirthday(c)'));
   assert.ok(standalone.includes('function syncCharacterBirthday(c)'));
 });
+test('birthday sync lifecycle behaves correctly in both calendar builds', () => {
+  const monthNames = ['', 'January','February','March','April','May','June','July','August','September','October','November','December'];
+  for (const file of ['index.html', 'calendar.html']) {
+    const source = fs.readFileSync(file, 'utf8');
+    const start = source.indexOf('function birthdayText(');
+    const end = source.indexOf('function calItemsSection(', start);
+    assert.ok(start >= 0 && end > start, file + ' birthday lifecycle functions should be present');
+    const state = { project: { calItems: [] }, characters: [] };
+    const ctx = {
+      S: { calY: 2024 },
+      proj: () => state.project,
+      byId: (collection, id) => collection === 'characters' ? state.characters.find(c => c.id === id) : null,
+      save: (collection, value) => {},
+      uid: (() => { let n = 0; return () => 'birthday-' + (++n); })(),
+      toast: message => { throw new Error(message); },
+      dateParts: value => {
+        const match = /^(\d{1,2}) ([A-Za-z]+)(?: (\d{3,4}))?$/.exec(String(value || ''));
+        if (!match) return { d: '', m: '', y: '' };
+        return { d: +match[1], m: monthNames.findIndex(x => x.toLowerCase() === match[2].toLowerCase()), y: +(match[3] || 0) };
+      },
+      idOrd: (year, month) => month >= 1 && month <= 12 ? month : 0,
+      ordId: (year, month) => month >= 1 && month <= 12 ? month : 0,
+      dim: (year, month) => [31, year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28, 31,30,31,30,31,31,30,31,30,31][month-1] || 0,
+      mname: (year, month) => monthNames[month] || ''
+    };
+    vm.createContext(ctx);
+    vm.runInContext(source.slice(start, end), ctx, { filename: file + ' birthday functions' });
+    const ada = { id: 'ada', name: 'Ada', birthday: '12 March 1990', birthdayItemId: '' };
+    const bob = { id: 'bob', name: 'Bob', birthday: '', birthdayItemId: '' };
+    state.characters.push(ada, bob);
+
+    ctx.syncCharacterBirthday(ada);
+    assert.equal(state.project.calItems.length, 1, file + ' profile date should create one calendar item');
+    const first = state.project.calItems[0];
+    assert.equal(first.charId, 'ada');
+    assert.equal(first.d, 12);
+    assert.equal(first.m, 3);
+    assert.equal(first.y0, 1990);
+    assert.equal(ada.birthdayItemId, first.id);
+
+    ada.birthday = '13 April 1991';
+    ctx.syncCharacterBirthday(ada);
+    assert.equal(state.project.calItems.length, 1, file + ' editing profile should update, not duplicate');
+    assert.equal(state.project.calItems[0].id, first.id);
+    assert.equal(state.project.calItems[0].d, 13);
+    assert.equal(state.project.calItems[0].m, 4);
+
+    const duplicate = Object.assign({}, first, { id: 'duplicate' });
+    state.project.calItems.push(duplicate);
+    ctx.syncCharacterBirthday(ada);
+    assert.equal(state.project.calItems.length, 1, file + ' duplicate linked items should be collapsed');
+
+    const moved = Object.assign({}, state.project.calItems[0], { charId: 'bob', d: 7, m: 8, y0: 0 });
+    const old = Object.assign({}, state.project.calItems[0]);
+    state.project.calItems[0] = moved;
+    ctx.syncProfileFromBirthdayItem(moved, old);
+    assert.equal(ada.birthday, '', file + ' reassigning the calendar item should clear the old character');
+    assert.equal(ada.birthdayItemId, '');
+    assert.equal(bob.birthday, '7 August');
+    assert.equal(bob.birthdayItemId, moved.id);
+
+    const duplicateBob = Object.assign({}, moved, { id: 'duplicate-bob' });
+    state.project.calItems.push(duplicateBob);
+    const oldMoved = Object.assign({}, moved);
+    moved.kind = 'holiday';
+    ctx.syncProfileFromBirthdayItem(moved, oldMoved);
+    assert.equal(bob.birthday, '', file + ' changing away from birthday should clear the profile');
+    assert.equal(bob.birthdayItemId, '');
+    assert.equal(state.project.calItems.some(x => x.id === 'duplicate-bob'), false, file + ' duplicate cleanup should remove stale linked birthday items');
+
+    bob.birthday = '1 January 2000';
+    ctx.syncCharacterBirthday(bob);
+    const finalItem = state.project.calItems.find(x => x.charId === 'bob');
+    ctx.clearCharacterBirthday(bob, finalItem.id);
+    assert.equal(bob.birthday, '', file + ' deleting a linked calendar birthday should clear the profile');
+    assert.equal(bob.birthdayItemId, '');
+  }
+});
 test('calendar kit export/import and offline shell include holiday configuration and engine', () => {
   for (const file of ['index.html', 'calendar.html']) {
     const source = fs.readFileSync(file, 'utf8');
