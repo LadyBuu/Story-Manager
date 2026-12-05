@@ -1661,7 +1661,7 @@ function ciCapture(){
 }
 function birthdayText(y,m,d,includeYear){return d+' '+mname(y,m)+(includeYear?' '+y:'')}
 function clearCharacterBirthday(c,itemId){
-  if(!c||!itemId||c.birthdayItemId!==itemId)return;
+  if(!c||!itemId||(c.birthdayItemId&&c.birthdayItemId!==itemId))return;
   c.birthday='';c.birthdayItemId='';save('characters',c);
 }
 function syncCharacterBirthday(c){
