@@ -43,6 +43,7 @@
 <script src="vendor/msal-browser.min.js"></script>
 <script src="calendar-engine.js"></script>
 <script src="holiday-engine.js"></script>
+<script src="shared-utils.js"></script>
 <script>
 (function(){
 'use strict';
@@ -90,7 +91,7 @@ function normChar(c){
   [c.weapons,c.previousNames,c.specialMoves.physical,c.specialMoves.magical].forEach(function(a){a.forEach(function(x){if(!x.id)x.id='a'+uid()})});
   return c;
 }
-function getPath(o,path){var p=path.split('.'),t=o;for(var i=0;i<p.length;i++){if(t==null)return undefined;t=t[p[i]]}return t}
+var getPath=StorySharedUtils.getPath;
 function showAv(){try{return localStorage.getItem('so-av')==='1'}catch(e){return false}}
 function portraitOf(c){return (window.SO_PORTRAITS&&window.SO_PORTRAITS[c.id])||c.portrait||''}
 function avatar(c,sz){
@@ -193,7 +194,7 @@ function calHtml(target,pt){
     (nt?'<div class="cal-n">'+nt+'</div>':'')+(showSch?'<div class="cal-lg"><span><i class="calsw sw-t"></i>term</span><span><i class="calsw sw-b"></i>break</span><span><i class="calsw sw-r"></i>rest</span>'+(sc.multi?'<span><i class="calsw sw-x"></i>second school</span>':'')+'</div>':'')+
     '<div class="cal-f"><small class="hint">'+(CAL.greg?'Weekdays follow the modern calendar, counted back for old years.':'Weekdays follow your calendar.')+'</small>'+sw+'<button type="button" class="btn sm" data-act="cal-close">Close</button></div></div>';
 }
-function ordinal(n){var t=n%100;if(t>=11&&t<=13)return n+'th';return n+({1:'st',2:'nd',3:'rd'}[n%10]||'th')}
+var ordinal=StorySharedUtils.ordinal;
 function longDate(text){
   var t=(text||'').trim();if(!t||dateMode()!=='auto')return t;
   var k=autoKey(t);if(k==null)return t;
@@ -240,7 +241,7 @@ function parseSchedule(text){
   });
   return {cols:head.map(function(x){return x.t}),rows:rows};
 }
-function slugOf(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
+var slugOf=StorySharedUtils.slugOf;
 function schedGuess(name){
   var base=name.replace(/\.[a-z0-9]+$/i,''), out={title:'',charId:'',y:'',m:'',d:''};
   var iso=/(\d{4})-(\d{2})-(\d{2})/.exec(base);if(iso){out.y=+iso[1];out.m=+iso[2];out.d=+iso[3]}
@@ -279,7 +280,7 @@ function calEvMap(){
   return map;
 }
 /* relationships: an event that starts one, with an optional end */
-function kY(k){return Math.floor(k/10000)}function kO(k){return Math.floor(k/100)%100}function kD(k){return k%100}
+var kY=StorySharedUtils.kY;var kO=StorySharedUtils.kO;var kD=StorySharedUtils.kD;
 function relFull(k){return k!=null&&kY(k)>=1&&kO(k)>0&&kD(k)>0&&dim(kY(k),kO(k))>=kD(k)}
 function relDayN(k){return dayCount(kY(k),kO(k),kD(k))}
 function relAnn(sk,n){var y=kY(sk)+n,o=Math.min(kO(sk),nmOf(y)),d=Math.min(kD(sk),dim(y,o));return y*10000+o*100+d}
@@ -344,7 +345,7 @@ function calChapMap(){
   if(a.length>1&&a[a.length-1]-a[0]<=25){years=[];for(var y=a[0];y<=a[a.length-1];y++)years.push(y)}
   return {map:map,years:years};
 }
-function inYrs(it,yr){return (!it.y0||yr>=it.y0)&&(!it.y1||yr<=it.y1)}
+var inYrs=StorySharedUtils.inYrs;
 var NTHL={'1':'First','2':'Second','3':'Third','4':'Fourth','5':'Fifth','-1':'Last'};
 function nthDay(y,m,n,wd){return CalendarCore.nthDay(y,m,n,wd)}
 function spanKeys(it,sy){return CalendarCore.spanKeys(it,sy)}
@@ -352,7 +353,7 @@ function itemOn(it,y,m,d){return CalendarCore.itemOn(it,y,m,d)}
 function itemsOn(y,m,d,list){return (list||calDisplayItems()).filter(function(it){return itemOn(it,y,m,d)})}
 function calFiltered(){var f=S.calF||{};return calDisplayItems().filter(function(it){return (!f.kind||it.kind===f.kind)&&(!f.char||it.charId===f.char)})}
 function spanDays(y,m,d,ey,em,ed){return CalendarCore.spanDays(y,m,d,ey,em,ed)}
-function dayWord(n){return n+' day'+(n===1?'':'s')}
+var dayWord=StorySharedUtils.dayWord;
 function itemLen(it,y){
   if(it.rule==='dates')return 0;
   if(!it.em||!it.ed)return 0;
