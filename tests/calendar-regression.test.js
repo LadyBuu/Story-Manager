@@ -261,6 +261,46 @@ test('birthday sync lifecycle behaves correctly in both calendar builds', () => 
     assert.equal(bob.birthday, '3 March 2002', file + ' clearing an older link must not erase a newer birthday');
   }
 });
+test('deleting a character removes generated birthdays and clears other calendar links in both entry points', () => {
+  for (const file of ['index.html', 'calendar.html']) {
+    const source = fs.readFileSync(file, 'utf8');
+    const start = source.indexOf('function removeEntity(coll,id){');
+    const end = source.indexOf('\\nvar CLEAR_WORD', start);
+    assert.ok(start >= 0 && end > start, file + ' should contain the entity deletion lifecycle');
+    const ctx = {
+      S: {
+        characters: [{ id: 'ada', birthday: '12 March 1990', birthdayItemId: 'birth-ada', rels: [] }],
+        documents: [], events: [], routes: [], projects: []
+      },
+      project: {
+        calItems: [
+          { id: 'birth-ada', source: 'character-birthday', kind: 'birthday', charId: 'ada' },
+          { id: 'legacy-birth-ada', source: 'character-birthday', kind: 'birthday', charId: 'ada' },
+          { id: 'meeting-ada', kind: 'event', charId: 'ada' },
+          { id: 'meeting-bob', kind: 'event', charId: 'bob' }
+        ]
+      },
+      proj: function () { return this.project; },
+      byId: function (collection, id) { return (this.S[collection] || []).find(x => x.id === id) || null; },
+      pullHeads: function () {},
+      pull: function () {},
+      save: function () {},
+      dropDoc: function () {},
+      COLLS: []
+    };
+    vm.createContext(ctx);
+    vm.runInContext(source.slice(start, end), ctx, { filename: file + ' removeEntity' });
+    ctx.removeEntity('characters', 'ada');
+    assert.deepEqual(
+      JSON.parse(JSON.stringify(ctx.project.calItems)),
+      [
+        { id: 'meeting-ada', kind: 'event', charId: '' },
+        { id: 'meeting-bob', kind: 'event', charId: 'bob' }
+      ],
+      file + ' should remove all generated birthdays and preserve unrelated events without stale character links'
+    );
+  }
+});
 test('calendar kit export/import and offline shell include holiday configuration and engine', () => {
   for (const file of ['index.html', 'calendar.html']) {
     const source = fs.readFileSync(file, 'utf8');
