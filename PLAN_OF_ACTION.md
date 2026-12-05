@@ -127,7 +127,7 @@ Tasks:
 
 ## Phase 4: Integration and data-safety verification
 
-**Status:** Source audit complete. Fixed project-scoped undo history and corrected OneDrive shrink-guard backup reporting in both entry points; added regression coverage. Live browser, Microsoft Graph, Word and GitHub integration checks remain open. See [Phase 4 Integration Audit](PHASE_4_INTEGRATION_AUDIT.md).
+**Status:** Source audit complete; project-scoped undo and OneDrive shrink-guard backup reporting fixed in both entry points. Both regression suites passed in [GitHub Actions run 47569601394](https://github.com/LadyBuu/Story-Manager/actions/runs/47569601394). Live browser, Microsoft Graph, Word and GitHub integration checks remain open. See [Phase 4 Integration Audit](PHASE_4_INTEGRATION_AUDIT.md).
 
 **Goal:** Test the boundaries that source-level tests cannot prove.
 
