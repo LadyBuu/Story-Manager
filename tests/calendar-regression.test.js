@@ -250,6 +250,14 @@ test('birthday sync lifecycle behaves correctly in both calendar builds', () => 
     ctx.clearCharacterBirthday(bob, finalItem.id);
     assert.equal(bob.birthday, '', file + ' deleting a linked calendar birthday should clear the profile');
     assert.equal(bob.birthdayItemId, '');
+    bob.birthday = '2 February 2001';
+    bob.birthdayItemId = '';
+    ctx.clearCharacterBirthday(bob, 'legacy-linked-item');
+    assert.equal(bob.birthday, '', file + ' deleting a legacy linked item without a profile pointer should still clear the date');
+    bob.birthday = '3 March 2002';
+    bob.birthdayItemId = 'newer-link';
+    ctx.clearCharacterBirthday(bob, 'older-link');
+    assert.equal(bob.birthday, '3 March 2002', file + ' clearing an older link must not erase a newer birthday');
   }
 });
 test('calendar kit export/import and offline shell include holiday configuration and engine', () => {
