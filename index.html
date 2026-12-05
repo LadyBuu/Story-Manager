@@ -1236,7 +1236,7 @@ async function acRun(){
 function swModal(){
   var m=S.modal,d=byId('documents',m.id);if(!d)return '';
   var chs=chapters(d),dated=chs.filter(function(x){return (x.storyDate||'').trim()}).length,auto=EXT.auto(d),ready=xReady(d),pend=(d.headings||[]).filter(function(x){return x.fileTitle&&!x.missing&&!x.moved});
-  return '<h2>Write anchors and dates into Word</h2><p class="hint">'+esc(d.title||'')+' · '+chs.length+' chapter'+(chs.length===1?'':'s')+', '+dated+' with a story date.</p>'+
+  return '<h2>Write anchors and chapter names to Word</h2><p class="hint">'+esc(d.title||'')+' · '+chs.length+' chapter'+(chs.length===1?'':'s')+', '+dated+' with a story date.</p>'+
     '<label class="chk"><input type="checkbox" id="swA"'+(m.anchors?' checked':'')+'><span><b>Invisible anchors</b><small>A hidden bookmark on each chapter heading. The app then finds chapters even if you rename or move headings. Nothing shows in the text.</small></span></label>'+
     '<label class="chk"><input type="checkbox" id="swS"'+(m.sub?' checked':'')+'><span><b>Story date as a subtitle</b><small>A line under each chapter heading, in Word’s Subtitle style. Run this again after changing dates and it updates the same line. Chapters with no date get none.</small></span></label>'+
     (chs.length?'<label class="chk"><input type="checkbox" id="swR"'+(m.rename!==false?' checked':'')+'><span><b>Write chapter names into Word</b><small>'+(pend.length?pend.slice(0,6).map(function(x){return esc(x.fileTitle)+' → '+esc(x.title)}).join('<br>')+(pend.length>6?'<br>and '+(pend.length-6)+' more':''):'Chapter headings will be updated wherever their names differ from the organiser.')+'</small></span></label>':'')+
