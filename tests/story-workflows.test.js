@@ -329,6 +329,18 @@ test('Tools avoids duplicate reading-path and GitHub-import entries but keeps us
 });
 
 
+test('Chapters toolbar exposes a project-wide automatic date ordering action', () => {
+  assert.match(source, /data-act="ix-auto-date"[^>]*>Auto order by date/);
+  assert.match(source, /'ix-auto-date':function\(\)/);
+  assert.match(source, /pr\.readSeq=keys\.slice\(\);pr\.dateSeq=keys\.slice\(\)/);
+  assert.match(source, /Undated chapters are placed last/);
+});
+test('Word action is visible on the document card and can write chapter names', () => {
+  assert.match(source, /Write anchors and chapter names to Word/);
+  assert.match(source, /Write chapter names into Word/);
+  assert.match(source, /id="swR"/);
+});
+
 test('continuity checks flag orphaned POV references for repair', () => {
   const orphan = {id:'gone-id'};
   const doc = {id:'doc1',title:'The Scene',pov:'gone-id',characterIds:[],headings:[]};
