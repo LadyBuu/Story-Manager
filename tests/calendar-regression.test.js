@@ -280,8 +280,8 @@ test('deleting a character removes generated birthdays and clears other calendar
           { id: 'meeting-bob', kind: 'event', charId: 'bob' }
         ]
       },
-      proj: () => project,
-      byId: (collection, id) => (S[collection] || []).find(x => x.id === id) || null,
+      proj: function () { return this.project; },
+      byId: function (collection, id) { return (this.S[collection] || []).find(x => x.id === id) || null; },
       pullHeads: function () {},
       pull: function () {},
       save: function () {},
