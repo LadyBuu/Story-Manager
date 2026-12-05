@@ -6,7 +6,7 @@ Dec 5, 2026
 
 Story Organiser is a private planning app for long fiction. It keeps the structure of your book (files, chapters, arcs, routes, characters, places, events, a calendar) while the prose stays in your Word files.
 
-It is one web page you open in the browser or install on your phone. It runs entirely on your device and, if you sign in, in your own OneDrive. There is no server of ours in between.
+The main organiser and the standalone School Planner are separate page entry points (`index.html` and `calendar.html`). You open either in a browser or install it from the browser. Project data runs in the browser and, if you sign in, syncs through your own OneDrive. There is no application server in between.
 
 **What it stores**
 
@@ -47,7 +47,7 @@ You can use the app with no account, or sign in with Microsoft so your library f
 | Writing into Word | Downloads a changed copy | Writes into the file, with a backup |
 | Safety net | Backup to a JSON file by hand | Hourly backups, restore, shrink guard |
 
-The OneDrive edition needs a free Azure app registration (single-page app). In Settings, OneDrive, paste its Application (client) ID. The page shows the redirect address to register. After that, "Sign in with Microsoft" works on any device.
+OneDrive needs a Microsoft Entra app registration configured as a **Single-page application (SPA)**. Add the exact redirect URI shown by the app for the address where it is hosted. Configure the Application (client) ID in Settings, OneDrive, or in `config.js`. The app requests the delegated `User.Read` and `Files.ReadWrite` permissions. A browser app must not contain a client secret. After registration and configuration, use **Sign in with Microsoft**.
 
 ### First steps
 
@@ -70,7 +70,7 @@ Settings has a section for the current project:
 
 ### Install it as an app
 
-On a phone, open the site in Chrome and use Install app (or Add to Home screen). It opens full screen with its own icon. The page loads the newest files first and only uses its saved copy when you are offline. Sign-in and OneDrive requests are never saved. On narrow screens the bottom navigation is icon-only; each icon keeps its accessible name and tooltip.
+On a phone, open the site in Chrome and use Install app (or Add to Home screen). It opens full screen with its own icon. The service worker caches the main organiser shell and its local dependencies. The standalone planner page is not currently included in that shell cache, and the offline fallback points to `index.html`; do not rely on offline launch of `calendar.html` until this is addressed. Sign-in and OneDrive requests are never saved. On narrow screens the bottom navigation is icon-only; each icon keeps its accessible name and tooltip.
 
 ## Documents
 
@@ -256,7 +256,7 @@ An event is a thread or happening that you link chapters to, for example the Inv
 
 ### Finding repeats
 
-**Find repeats** (Chapters view) lists chapters with the same title or near-identical text, so you can spot duplicates left over from drafts. It compares only what the app already knows (titles and word counts), not your prose.
+**Find repeats** (Documents Tools menu) first groups matching titles. Its optional **Compare the text** action reads linked Word files and compares chapter text using overlapping five-word phrases. It includes chapters with at least 25 words and reports unreadable files as skipped. This is a real text comparison, not a title or word-count estimate; the prose is read for the comparison and is not saved in project data.
 
 ## Calendar
 
@@ -301,7 +301,7 @@ Open **School terms** to define school years, terms, breaks and rest days. A ter
 
 Click a calendar day to see the active school terms and the linked character timetables for that weekday. The daily view shows each character's classes inline, including the discipline and time. A timetable is shown only on teaching days: breaks and rest days do not display ordinary classes. If two schools overlap, their linked timetables are both included, while the same character timetable is not duplicated.
 
-The main Calendar and the standalone School Planner use the same term and timetable data. The standalone build includes the same term schedule linking and daily timetable details, but still omits the Documents list and World and sky section.
+The main Calendar and standalone School Planner use the same term and timetable data. The standalone build (`calendar.html`) includes term schedule linking and daily timetable details, but omits the Documents list and World and sky section. Its offline shell behaviour is not equivalent to the main organiser: see the install/offline note above.
 
 ### Installing as an app
 
