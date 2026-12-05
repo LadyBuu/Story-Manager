@@ -435,3 +435,9 @@ test('same-date reorder controls remain visible without opening chapter details'
   const css = fs.readFileSync('styles.css','utf8');
   assert.match(css, /\.chap-order-controls\s*\{/);
 });
+
+
+test('shared text inputs retain a visible keyboard focus indicator in every theme', () => {
+  const css = fs.readFileSync('styles.css','utf8');
+  assert.match(css, /\.in:focus-visible,\s*\.title-in:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--accent\)/s);
+});
