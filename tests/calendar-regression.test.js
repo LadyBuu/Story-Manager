@@ -104,7 +104,8 @@ test('term-linked character schedules resolve across overlapping schools without
   assert.equal(linked[0].schedule.id, 'weekly');
   assert.equal(linked[0].terms.map(x => x.id).join(','), 't1,t2');
   assert.equal(engine.resolveTermSchedules({ all: [{ kind: 'b', term: termA }, { kind: 'r', term: termB }] }, getCharacter).length, 0);
-  assert.equal(engine.resolveTermSchedules({ all: [{ kind: 't', term: termB }] }, getCharacter).length, 0, 'stale character and timetable references should be ignored');
+  const staleTerm = { id: 'stale', scheduleRefs: [{ charId: 'missing', scheduleId: 'gone' }, { charId: 'c1', scheduleId: 'gone' }] };
+  assert.equal(engine.resolveTermSchedules({ all: [{ kind: 't', term: staleTerm }] }, getCharacter).length, 0, 'stale character and timetable references should be ignored');
 });
 test('calendar weekday names map to the Monday-first character timetable convention', () => {
   assert.equal(engine.weekdayNumber(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], 0), 7);
