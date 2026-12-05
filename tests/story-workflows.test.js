@@ -386,3 +386,26 @@ test('AU is migrated to Alternate and is no longer presented as a built-in versi
   assert.match(source, /Canon, Alternate and Trashed are built in/);
   assert.doesNotMatch(source, /Canon, AU, Alternate and Trashed are built in/);
 });
+
+test('automatic date ordering includes all routes and variants but excludes trashed and out-of-order documents', () => {
+  const docs = [
+    {id:'main',order:1,routeId:'root',variant:'canon',headings:[{id:'later',storyDate:20240202}]},
+    {id:'branch',order:2,routeId:'branch-1',variant:'alternate',headings:[{id:'earlier',storyDate:20240101}]},
+    {id:'trash',order:3,routeId:'root',variant:'trashed',headings:[{id:'gone',storyDate:20240115}]},
+    {id:'notes',order:4,kind:'notes',headings:[{id:'note',storyDate:20231201}]},
+    {id:'dated-file',order:5,routeId:'branch-2',variant:'alternate',storyDate:20240103,headings:[]}
+  ];
+  const c = sandbox(['rdAllProjectItems','rdByDate','rdKey'], {
+    P:()=>docs, inOrder:d=>d.kind!=='notes', isTrashed:d=>d.variant==='trashed',
+    sortBy:(a,k)=>a.slice().sort((x,y)=>(x[k]||0)-(y[k]||0)),
+    chapters:d=>d.headings||[], itemKey:x=>x.storyDate||x.date||null,
+    liveH:()=>true, proj:()=>({dateSeq:[]}), rdAttachPages:a=>a
+  });
+  const items = c.rdByDate(c.rdAllProjectItems());
+  assert.deepEqual(Array.from(items,x=>c.rdKey(x)),['branch|earlier','dated-file|','main|later']);
+});
+test('automatic date-order action writes the complete project sequence, not the active filtered list', () => {
+  assert.match(source, /rdByDate\(rdAllProjectItems\(\)\)/);
+  assert.match(source, /rdWriteBackAll\(keys\)/);
+  assert.match(source, /across all routes and variants/);
+});
