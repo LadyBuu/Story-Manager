@@ -1,6 +1,6 @@
 # Story Organiser: Plan of Action
 
-**Status:** Phases 0–3 source audits and targeted fixes recorded; browser/device and live integration verification remain outstanding  
+**Status:** Phases 0–4 source audits and targeted fixes recorded; browser/device and live integration verification remain outstanding  
 **Baseline reviewed:** `main` at `c968783787fbec20078b6a2cd13358bb973f8f8c`  
 **Last reviewed:** 5 December 2026
 
@@ -127,6 +127,8 @@ Tasks:
 
 ## Phase 4: Integration and data-safety verification
 
+**Status:** Source audit complete. Fixed project-scoped undo history and corrected OneDrive shrink-guard backup reporting in both entry points; added regression coverage. Live browser, Microsoft Graph, Word and GitHub integration checks remain open. See [Phase 4 Integration Audit](PHASE_4_INTEGRATION_AUDIT.md).
+
 **Goal:** Test the boundaries that source-level tests cannot prove.
 
 Tasks:
@@ -138,10 +140,12 @@ Tasks:
 - Test chapter and whole-arc Word exports, Markdown export to GitHub, image references and filename/path edge cases.
 - Verify service-worker updates after deployment, including cache invalidation and recovery from an old cached shell.
 - Record which tests require real credentials or manual verification; never claim mocked tests prove a live integration works.
+- Keep undo history isolated by project when users switch between projects.
+- Make OneDrive shrink-protection messages accurately reflect whether a safety backup was confirmed.
 
-**Deliverable:** An integration test checklist with reproducible steps and results.
+**Deliverable:** [Phase 4 Integration Audit](PHASE_4_INTEGRATION_AUDIT.md), reproducible local/OneDrive/Word/GitHub/service-worker checklists, two data-safety fixes and regression coverage.
 
-**Exit criteria:** Critical integration workflows pass in a real browser with test files/accounts, or have clearly documented blockers and safe fallbacks.
+**Exit criteria:** Source-level safeguards are covered by regression tests; critical live integration workflows pass in a real browser with test files/accounts, or have clearly documented blockers and safe fallbacks. Manual verification remains open until those external environments are available.
 
 ## Phase 5: Architecture and shared-code extraction
 
