@@ -1720,19 +1720,38 @@ function ciCapture(){
   it.rule=g('ci-r')||it.rule;
 }
 function birthdayText(y,m,d,includeYear){return d+' '+mname(y,m)+(includeYear?' '+y:'')}
-function clearCharacterBirthday(c,itemId){if(!c||!c.birthdayItemId||c.birthdayItemId!==itemId)return;c.birthday='';c.birthdayItemId='';save('characters',c)}
+function clearCharacterBirthday(c,itemId){
+  if(!c||!itemId||c.birthdayItemId!==itemId)return;
+  c.birthday='';c.birthdayItemId='';save('characters',c);
+}
 function syncCharacterBirthday(c){
-  var pr=proj();if(!pr||!c)return;var arr=(pr.calItems||[]).slice(),linked=arr.find(function(x){return x.id===c.birthdayItemId||(x.source==='character-birthday'&&x.charId===c.id)}),p=dateParts(c.birthday||'');
-  if(!c.birthday||!p.d||!p.m){if(linked)arr=arr.filter(function(x){return x.id!==linked.id});c.birthdayItemId='';pr.calItems=arr;save('projects',pr);save('characters',c);return}
-  var y=+p.y||0,baseYear=y||S.calY||100,mo=idOrd(baseYear,+p.m);if(!mo){toast('That birthday month is not in the selected calendar.');return}
-  var it=linked||{id:uid(),source:'character-birthday'};it.source='character-birthday';it.title=(c.name||'Character')+' birthday';it.kind='birthday';it.charId=c.id;it.rule='yearly';it.m=mo;it.d=+p.d;it.y0=y;it.y1=0;it.em=0;it.ed=0;it.note=it.note||'';
-  var i=arr.findIndex(function(x){return x.id===it.id});if(i>=0)arr[i]=it;else arr.push(it);c.birthdayItemId=it.id;pr.calItems=arr;save('projects',pr);save('characters',c);
+  var pr=proj();if(!pr||!c)return;
+  var arr=(pr.calItems||[]).slice(),linked=arr.filter(function(x){return x.id===c.birthdayItemId||(x.source==='character-birthday'&&x.charId===c.id)}),p=dateParts(c.birthday||'');
+  if(!c.birthday||!p.d||!p.m){
+    var gone={};linked.forEach(function(x){gone[x.id]=1});
+    pr.calItems=arr.filter(function(x){return !gone[x.id]});
+    c.birthdayItemId='';save('projects',pr);save('characters',c);return;
+  }
+  var y=+p.y||0,baseYear=y||S.calY||100,mo=idOrd(baseYear,+p.m);
+  if(!mo){toast('That birthday month is not in the selected calendar.');return}
+  var it=linked.filter(function(x){return x.id===c.birthdayItemId})[0]||linked[0]||{id:uid(),source:'character-birthday'};
+  var duplicateIds={};linked.forEach(function(x){if(x.id!==it.id)duplicateIds[x.id]=1});
+  arr=arr.filter(function(x){return !duplicateIds[x.id]});
+  it.source='character-birthday';it.title=(c.name||'Character')+' birthday';it.kind='birthday';it.charId=c.id;it.rule='yearly';it.m=mo;it.d=+p.d;it.y0=y;it.y1=0;it.em=0;it.ed=0;it.note=it.note||'';
+  var i=arr.findIndex(function(x){return x.id===it.id});if(i>=0)arr[i]=it;else arr.push(it);
+  c.birthdayItemId=it.id;pr.calItems=arr;save('projects',pr);save('characters',c);
 }
 function syncProfileFromBirthdayItem(it,old){
-  if(old&&old.source==='character-birthday'&&old.charId&&old.charId!==it.charId)clearCharacterBirthday(byId('characters',old.charId),old.id);
-  if(old&&old.source==='character-birthday'&&(it.kind!=='birthday'||it.rule!=='yearly'||!it.charId))clearCharacterBirthday(byId('characters',old.charId),old.id);
-  if(it.kind!=='birthday'||it.rule!=='yearly'||!it.charId)return;var c=byId('characters',it.charId);if(!c)return;
-  var y=+it.y0||0,by=y||S.calY||100,mo=+it.m,ord=ordId(by,mo);if(!ord||!it.d)return;
+  var pr=proj();if(!pr||!it)return;
+  var oldLinked=old&&old.source==='character-birthday';
+  var eligible=it.kind==='birthday'&&it.rule==='yearly'&&!!it.charId&&!!it.m&&!!it.d;
+  if(oldLinked&&(!eligible||old.charId!==it.charId))clearCharacterBirthday(byId('characters',old.charId),old.id);
+  if(!eligible)return;
+  var c=byId('characters',it.charId);if(!c)return;
+  var y=+it.y0||0,by=y||S.calY||100,mo=+it.m,ord=ordId(by,mo);if(!ord||+it.d<1||+it.d>dim(by,ord))return;
+  var arr=(pr.calItems||[]).slice(),dupes=arr.filter(function(x){return x.id!==it.id&&x.source==='character-birthday'&&x.charId===c.id});
+  dupes.forEach(function(x){if(c.birthdayItemId===x.id)c.birthdayItemId=it.id});
+  if(dupes.length){var gone={};dupes.forEach(function(x){gone[x.id]=1});pr.calItems=arr.filter(function(x){return !gone[x.id]});save('projects',pr)}
   c.birthday=birthdayText(by,ord,+it.d,!!y);c.birthdayItemId=it.id;save('characters',c);
 }
 function calItemsSection(c){
