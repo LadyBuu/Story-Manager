@@ -441,3 +441,13 @@ test('shared text inputs retain a visible keyboard focus indicator in every them
   const css = fs.readFileSync('styles.css','utf8');
   assert.match(css, /\.in:focus-visible,\s*\.title-in:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--accent\)/s);
 });
+
+
+test('responsive shell uses dynamic viewport sizing and contained modal scrolling', () => {
+  const css = fs.readFileSync('styles.css','utf8');
+  assert.ok(css.includes('.app { height: 100vh; }'));
+  assert.ok(css.includes('@supports (height: 100dvh)'));
+  assert.ok(css.includes('.app { height: 100dvh; }'));
+  assert.ok(css.includes('overscroll-behavior: contain'));
+  assert.ok(css.includes('max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 8px)'));
+});
