@@ -409,3 +409,22 @@ test('automatic date-order action writes the complete project sequence, not the 
   assert.match(source, /rdWriteBackAll\(keys\)/);
   assert.match(source, /across all routes and variants/);
 });
+
+test('mobile navigation remains icon-only', () => {
+  const css = fs.readFileSync('styles.css','utf8');
+  assert.match(css, /\.tab span\s*\{[^}]*display:none\s*!important/s);
+  assert.match(css, /\.tab svg\s*\{[^}]*width:22px/s);
+  assert.doesNotMatch(css, /\.tab span\s*\{[^}]*display:block\s*!important/s);
+});
+test('same-date chapter ordering is available in document and arc date views', () => {
+  assert.match(source, /chapterRow\(d,hd,oc,chapSortOn\(\)\?'doc':null,d\.id\)/);
+  assert.match(source, /chapterRow\(x\.d,x\.h,chapOpenN\(x\.d,x\.h\),'arc',a\.id\)/);
+  assert.match(source, /sameDayMoveState\(d,hd,moveScope,moveScopeId\)/);
+  assert.match(source, /ixMoveSameDay\(el\.dataset\.id,\+el\.dataset\.dir,el\.dataset\.scope\|\|''/);
+  assert.match(source, /var ar=rank\[rdKey\(\{d:d,h:a\.o\}\)\]/);
+});
+test('same-date ordering scopes document and arc moves without changing chapter dates', () => {
+  assert.match(source, /scope==='doc'&&x\.d\.id!==scopeId/);
+  assert.match(source, /scope==='arc'&&chapArc\(x\.d,x\.h\|\|\{\}\)!==scopeId/);
+  assert.match(source, /pr\.dateSeq=order;save\('projects',pr\);render\(\)/);
+});
