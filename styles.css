@@ -1993,3 +1993,14 @@ html[data-theme="ukiyo-e"] .row.sel { border-left:6px solid var(--ukiyo-seal); }
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+
+
+/* Phase 2 responsive viewport safeguards.
+   Keep the percentage/legacy viewport fallback, then use the dynamic viewport
+   on browsers that support it so mobile browser chrome does not cover the app. */
+.app { height: 100vh; }
+.sheet { max-height: 90vh; overscroll-behavior: contain; }
+@supports (height: 100dvh) {
+  .app { height: 100dvh; }
+  .sheet { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 8px); }
+}
