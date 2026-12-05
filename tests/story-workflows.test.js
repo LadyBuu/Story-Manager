@@ -504,3 +504,35 @@ test('responsive shell uses dynamic viewport sizing and contained modal scrollin
   assert.ok(css.includes('overscroll-behavior: contain'));
   assert.ok(css.includes('max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 8px)'));
 });
+
+test('shared pure helpers have one implementation loaded by both entry points', () => {
+  const shared = fs.readFileSync('shared-utils.js','utf8');
+  const main = fs.readFileSync('index.html','utf8');
+  const calendar = fs.readFileSync('calendar.html','utf8');
+  assert.match(main, /<script src="shared-utils.js"><\\/script>/);
+  assert.match(calendar, /<script src="shared-utils.js"><\\/script>/);
+  assert.ok(main.indexOf('shared-utils.js') < main.indexOf('<script>'));
+  assert.ok(calendar.indexOf('shared-utils.js') < calendar.indexOf('<script>'));
+  for (const name of ['getPath','slugOf','ordinal','dayWord','kY','kO','kD','inYrs']) {
+    assert.match(shared, new RegExp('\\\\b' + name + ': function'));
+    assert.doesNotMatch(main, new RegExp('function\\\\s+' + name + '\\\\s*\\\\('));
+    assert.doesNotMatch(calendar, new RegExp('function\\\\s+' + name + '\\\\s*\\\\('));
+  }
+  const context = { window: {} };
+  vm.createContext(context);
+  vm.runInContext(shared, context);
+  const u = context.window.StorySharedUtils;
+  assert.equal(u.getPath({a:{b:4}},'a.b'),4);
+  assert.equal(u.getPath({a:null},'a.b'),undefined);
+  assert.equal(u.slugOf('Hello, World!'),'hello-world');
+  assert.equal(u.ordinal(11),'11th');
+  assert.equal(u.ordinal(23),'23rd');
+  assert.equal(u.dayWord(1),'1 day');
+  assert.equal(u.dayWord(4),'4 days');
+  assert.equal(u.kY(20261205),2026);
+  assert.equal(u.kO(20261205),12);
+  assert.equal(u.kD(20261205),5);
+  assert.equal(u.inYrs({y0:2020,y1:2030},2026),true);
+  assert.equal(u.inYrs({y0:2020,y1:2030},2031),false);
+  assert.ok(Object.isFrozen(u));
+});
