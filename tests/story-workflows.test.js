@@ -34,6 +34,12 @@ function sandbox(names, stubs) {
   return context;
 }
 
+let passed = 0;
+function test(name, fn) {
+  try { fn(); passed++; console.log('✓ ' + name); }
+  catch (error) { console.error('✗ ' + name + '\n' + error.stack); process.exitCode = 1; }
+}
+
 test('stale Word bookmarks are ignored when they point to a different heading', () => {
   const c=sandbox(['findHeadingBookmark']);
   const items=[
@@ -64,11 +70,6 @@ test('all Word text readers validate bookmark heading identity before using it',
   assert.match(source,/findHeadingBookmark\(B\.info,bn,w\.level,w\.title\)/);
 });
 
-let passed = 0;
-function test(name, fn) {
-  try { fn(); passed++; console.log('✓ ' + name); }
-  catch (error) { console.error('✗ ' + name + '\n' + error.stack); process.exitCode = 1; }
-}
 
 test('unused chapter names export as a clean one-name-per-line text list', () => {
   const c=sandbox(['unusedTitleText'],{proj:()=>({unusedTitles:[{id:'a',t:'  The Arrival  '},{id:'b',t:'A Quiet Room'},{id:'c',t:'   '}]})});
