@@ -44,6 +44,14 @@ Open `http://localhost:8080/`. Do not use `file://`; browser storage and service
 
 GitHub export is an optional integration used for arc Markdown output. Configure it through the app's GitHub setup flow and use a test repository for validation. Never commit personal access tokens or other credentials. Verify the resulting path, update behaviour and repository permissions with a disposable arc before using a production repository.
 
+## Word chapter identity and reading
+
+- The Word document's current heading sequence is the source of truth for chapter order.
+- On refresh, unchanged heading level/title pairs are matched before bookmarks. Bookmarks remain a secondary identity hint for genuine heading renames, because Word can leave a bookmark at an old position when paragraphs are moved.
+- A bookmark is valid for reading, extraction or writing only when it is attached to a heading with the expected level and title. If it points elsewhere, ignore it and use the exact heading title and occurrence as the fallback.
+- Refreshing a Word document's headings must invalidate its cached parsed paragraphs. Otherwise the organiser can show current heading names over text read from an older version of the file.
+- Regression coverage for stale bookmarks and reordered headings lives in `tests/story-workflows.test.js`.
+
 ## Data and safety boundaries
 
 - Project structure is stored locally in the browser or in the user's OneDrive project data file.
