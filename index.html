@@ -998,7 +998,7 @@ async function injectDocx(file,wants,opt){
   var rep={anchored:0,dated:0,cleared:0,renamed:0,missing:[]}, needSub=false;
   wants.forEach(function(w){
     var bn=bmName(w.id), dn=bmName(w.id,true), x=null, i, c=0;
-    for(i=0;i<info.length;i++)if(info[i].bm.indexOf(bn)>-1){x=info[i];break}
+    var bi=findHeadingBookmark(info,bn,w.level,w.title);if(bi>=0)x=info[bi];
     if(!x)for(i=0;i<info.length;i++){var y=info[i];if(y.lv===w.level&&y.plain===(w.title||'').toLowerCase()){if(c===w.nth){x=y;break}c++}}
     if(!x){rep.missing.push(w.title);return}
     var p=x.p;
@@ -2059,11 +2059,13 @@ function titleSim(a,b){
 function mergeHeads(old,nu,d){
   old=old||[];
   var usedO={}, mN=[], stat={renamed:0,missing:0};
-  nu.forEach(function(x,i){if(!x.bm)return;for(var k=0;k<old.length;k++){if(!usedO[k]&&old[k].id&&bmName(old[k].id)===x.bm){usedO[k]=1;mN[i]=k;break}}});
+  // Match unchanged heading names first. Bookmarks can be left behind when Word moves
+  // paragraphs, so they must not override an unambiguous title match.
   nu.forEach(function(x,i){
-    if(mN[i]!=null)return;
     for(var k=0;k<old.length;k++){if(!usedO[k]&&old[k].level===x.level&&ftitle(old[k]).toLowerCase()===(x.title||'').toLowerCase()){usedO[k]=1;mN[i]=k;break}}
   });
+  // Use bookmarks secondarily to preserve metadata across genuine heading renames.
+  nu.forEach(function(x,i){if(mN[i]!=null||!x.bm)return;for(var k=0;k<old.length;k++){if(!usedO[k]&&old[k].id&&bmName(old[k].id)===x.bm){usedO[k]=1;mN[i]=k;break}}});
   var anc=[[-1,-1]];nu.forEach(function(x,i){if(mN[i]!=null)anc.push([i,mN[i]])});anc.push([nu.length,old.length]);
   for(var g=0;g<anc.length-1;g++){
     var A=anc[g],B=anc[g+1], un=[], uo=[];
@@ -3025,6 +3027,14 @@ var W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 function ftitle(x){return (x&&(x.fileTitle||x.title))||''}
 function bmName(id,date){return (date?'so_d_':'so_')+String(id).replace(/[^A-Za-z0-9]/g,'_').slice(0,32)}
 function bmOf(p){var l=p.getElementsByTagNameNS(W,'bookmarkStart'),o=[],i,n;for(i=0;i<l.length;i++){n=l[i].getAttributeNS(W,'name')||'';if(/^so_/.test(n))o.push(n)}return o}
+function findHeadingBookmark(items,bn,level,title){
+  var want=String(title||'').trim().toLowerCase();if(!bn||!want)return -1;
+  for(var i=0;i<items.length;i++){
+    var x=items[i],plain=String(x.plain!=null?x.plain:(x.rawText||'')).trim().toLowerCase();
+    if(x.lv===level&&plain===want&&x.bm&&x.bm.indexOf(bn)>-1)return i;
+  }
+  return -1;
+}
 function lvlOfStyle(id,styles){
   for(var i=0;i<8&&id;i++){
     var s=styles[id];if(!s)return 0;
@@ -3108,7 +3118,7 @@ async function extractDocx(file,wants){
   wants.forEach(function(w){
     var n=0, start=-1;
     var bn0=w.id?bmName(w.id):'';
-    if(bn0)for(var b0=0;b0<paras.length;b0++)if(paras[b0].bm&&paras[b0].bm.indexOf(bn0)>-1){start=b0;break}
+    if(bn0)start=findHeadingBookmark(paras,bn0,w.level,w.title);
     if(start<0)for(var k=0;k<heads.length;k++){var x=paras[heads[k]];if(x.lv===w.level&&x.plain.toLowerCase()===(w.title||'').toLowerCase()){if(n===w.nth){start=heads[k];break}n++}}
     if(start<0){missing.push(w.title);return}
     var end=paras.length;
@@ -3234,7 +3244,7 @@ async function loadBody(file){
 }
 function findRange(B,w){
   var s0=-1,c=0,j,bn=w.id?bmName(w.id):'';
-  if(bn)for(j=0;j<B.info.length;j++)if(B.info[j].bm.indexOf(bn)>-1){s0=j;break}
+  if(bn)s0=findHeadingBookmark(B.info,bn,w.level,w.title);
   if(s0<0)for(j=0;j<B.info.length;j++){var y=B.info[j];if(y.lv===w.level&&y.plain===(w.title||'').toLowerCase()){if(c===w.nth){s0=j;break}c++}}
   if(s0<0)return null;
   var e=B.limit;
@@ -4913,6 +4923,8 @@ async function applyRefresh(d,file){
   S.modal={type:'busy',msg:'Reading headings.'};renderModal();
   try{
     var info=await parseDocx(file), before=(d.headings||[]).length;
+    // The source file may have been reordered or edited; never keep parsed paragraphs from its previous version.
+    if(typeof RDP!=='undefined')delete RDP[d.id];
     d.headings=mergeHeads(d.headings,info.headings,d);
     d.file=Object.assign({url:''},d.file,{words:info.words,modified:info.modified,analysed:new Date().toISOString(),size:file.size});
     if(file._od){d.file.od={id:file._od.id,drive:file._od.drive||'',etag:file._od.etag,mtime:file._od.mtime};d.file.url=file._od.url;d.file.stale=false}
@@ -5091,7 +5103,7 @@ function rdSlice(d,hd,paras){
   for(var k=0;k<i;k++){var y=hs[k];if(y.level===hd.level&&ftitle(y).toLowerCase()===ftitle(hd).toLowerCase())n++}
   var heads=[];paras.forEach(function(x,j){if(x.lv>0)heads.push(j)});
   var start=-1, c=0, bn=hd.id?bmName(hd.id):'';
-  if(bn)for(var b=0;b<paras.length;b++)if(paras[b].bm&&paras[b].bm.indexOf(bn)>-1){start=b;break}
+  if(bn)start=findHeadingBookmark(paras,bn,hd.level,ftitle(hd));
   if(start<0)for(var m=0;m<heads.length;m++){var x=paras[heads[m]];if(x.lv===hd.level&&x.plain.toLowerCase()===ftitle(hd).toLowerCase()){if(c===n){start=heads[m];break}c++}}
   if(start<0)return null;
   var end=paras.length;
