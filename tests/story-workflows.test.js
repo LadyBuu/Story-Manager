@@ -33,6 +33,37 @@ function sandbox(names, stubs) {
   vm.runInContext(names.map(declaration).join('\n'), context);
   return context;
 }
+
+test('stale Word bookmarks are ignored when they point to a different heading', () => {
+  const c=sandbox(['findHeadingBookmark']);
+  const items=[
+    {lv:2,plain:'chapter 2',bm:['so_chapter_1']},
+    {lv:2,plain:'chapter 1',bm:[]}
+  ];
+  assert.equal(c.findHeadingBookmark(items,'so_chapter_1',2,'Chapter 1'),-1);
+  assert.equal(c.findHeadingBookmark(items,'so_chapter_1',2,'Chapter 2'),0);
+});
+test('reordered headings keep their existing records when stale bookmarks disagree', () => {
+  const c=sandbox(['mergeHeads'],{
+    bmName:id=>'so_'+id,ftitle:x=>x.title,titleSim:()=>0,hasData:()=>false
+  });
+  const old=[
+    {id:'chapter_1',level:2,title:'Chapter 1'},
+    {id:'chapter_2',level:2,title:'Chapter 2'}
+  ];
+  const refreshed=[
+    {level:2,title:'Chapter 1',words:10,bm:'so_chapter_2'},
+    {level:2,title:'Chapter 2',words:20,bm:'so_chapter_1'}
+  ];
+  const merged=c.mergeHeads(old,refreshed,{});
+  assert.deepEqual(Array.from(merged,x=>x.id),['chapter_1','chapter_2']);
+});
+test('all Word text readers validate bookmark heading identity before using it', () => {
+  assert.match(source,/findHeadingBookmark\(paras,bn,hd\.level,ftitle\(hd\)\)/);
+  assert.match(source,/findHeadingBookmark\(paras,bn0,w\.level,w\.title\)/);
+  assert.match(source,/findHeadingBookmark\(B\.info,bn,w\.level,w\.title\)/);
+});
+
 let passed = 0;
 function test(name, fn) {
   try { fn(); passed++; console.log('✓ ' + name); }
