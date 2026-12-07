@@ -428,6 +428,14 @@ test('Word action is visible on the document card and can write chapter names', 
   assert.match(source, /id="swR"/);
 });
 
+test('document controls expose a separate Story Manager anchor removal action', () => {
+  assert.match(source, /data-act="swa-open"[^>]*>Remove Story Manager anchors/);
+  assert.match(source, /'swa-go':function\(\)\{swClearRun\(\)\}/);
+  assert.match(source, /async function stripStoryAnchors\(file\)/);
+  assert.match(source, /if\(\/\^so_\//);
+  assert.match(source, /ids\[node\.getAttributeNS\(W,'id'\)\]/);
+  assert.match(source, /Your Story Manager data was not changed/);
+});
 test('continuity checks flag orphaned POV references for repair', () => {
   const orphan = {id:'gone-id'};
   const doc = {id:'doc1',title:'The Scene',pov:'gone-id',characterIds:[],headings:[]};
