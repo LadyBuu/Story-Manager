@@ -1259,7 +1259,7 @@ async function acRun(){
   }
 }
 function swClearModal(){
-  var m=S.modal,d=byId('documents',m.id),ready=d&&xReady(d),auto=d&&EXT.auto(d);
+  var m=S.modal,d=byId('documents',m.id),auto=d&&EXT.auto(d),ready=!!(d&&(auto||RDF[d.id]));
   return '<h2>Remove Story Manager anchors</h2><p class="hint">'+esc(d&&d.title||'')+'</p>'+
     '<p>Remove the invisible Story Manager bookmarks from the Word file. This does not delete chapter data, IDs, dates, reading order, notes or arc assignments from Story Manager. Chapter text, headings and date subtitles remain unchanged. Other Word bookmarks are left alone.</p>'+
     '<p class="hint">'+(auto?'A backup is saved in the hidden “.so-backups” folder before the Word file is replaced.':(ready?'The cleaned copy will be saved to your downloads. Replace the original when Word is closed.':'Pick the Word file first. The cleaned copy will be saved to your downloads.'))+'</p>'+
@@ -2696,7 +2696,7 @@ function docCard(d){
   })(hd)}).join('')+'</div>':'<p class="hint">No headings read yet. Use Heading 1, 2 and 3 styles in Word, then read this file below.</p>')+'</div>';
   if(f.gh){h+=ghFileSec(d,f,chs);return h}
   h+='<div class="sec"><h3>Word file</h3><dl class="meta"><dt>File</dt><dd>'+esc(f.name||'None attached')+'</dd><dt>Headings read</dt><dd>'+fmtDate(f.analysed)+'</dd><dt>Saved in Word</dt><dd>'+fmtDate(f.modified)+'</dd><dt>Length</dt><dd>'+(f.words!=null?fmtN(f.words)+' words':'not counted')+'</dd></dl>'+
-    '<button class="btn" data-act="'+(f.od&&OD.acct?'od-refresh':'refresh')+'" data-id="'+d.id+'">'+ic('refresh')+(f.od&&OD.acct?'Refresh from OneDrive':(f.analysed?'Refresh headings':'Read headings from a .docx'))+'</button>'+((chs.length||f.name)?'<div class="actions" style="margin-top:8px">'+(chs.length?'<button class="btn" data-act="sw-open" data-id="'+d.id+'">Write anchors and chapter names to Word</button><button class="btn sm" data-act="swa-open" data-id="'+d.id+'">Remove Story Manager anchors</button><button class="btn sm" data-act="ext-open" data-id="'+d.id+'">Extract chapters</button>':'')+(f.name?'<button class="btn sm" data-act="ac-open" data-id="'+d.id+'">Add chapter</button>':'')+'</div>':'')+
+    '<button class="btn" data-act="'+(f.od&&OD.acct?'od-refresh':'refresh')+'" data-id="'+d.id+'">'+ic('refresh')+(f.od&&OD.acct?'Refresh from OneDrive':(f.analysed?'Refresh headings':'Read headings from a .docx'))+'</button>'+((chs.length||f.name)?'<div class="actions" style="margin-top:8px">'+(chs.length?'<button class="btn" data-act="sw-open" data-id="'+d.id+'">Write anchors and chapter names to Word</button><button class="btn sm" data-act="ext-open" data-id="'+d.id+'">Extract chapters</button>':'')+(f.name?'<button class="btn sm" data-act="swa-open" data-id="'+d.id+'">Remove Story Manager anchors</button>':'')+(f.name?'<button class="btn sm" data-act="ac-open" data-id="'+d.id+'">Add chapter</button>':'')+'</div>':'')+
     '<p class="hint" style="margin-top:8px">Pick the file again after you edit it. Only heading text and a word count are saved.</p></div>';
   return h;
 }
