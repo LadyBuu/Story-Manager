@@ -965,6 +965,30 @@ async function ixRun(){
 }
 
 /* ---------- write anchors and dates into a Word file ---------- */
+/* Remove only Story Manager's own Word bookmarks. Chapter data stays in the app. */
+async function stripStoryAnchors(file){
+  if(typeof JSZip==='undefined')throw new Error('zip');
+  var zip=await JSZip.loadAsync(await file.arrayBuffer()),docF=zip.file('word/document.xml');
+  if(!docF)throw new Error('nodoc');
+  var doc=new DOMParser().parseFromString(await docF.async('string'),'application/xml');
+  if(doc.getElementsByTagName('parsererror').length)throw new Error('xml');
+  var starts=[].slice.call(doc.getElementsByTagNameNS(W,'bookmarkStart')),ids={},
+      count=0;
+  starts.forEach(function(node){
+    var name=node.getAttributeNS(W,'name')||'';
+    if(/^so_/.test(name)){
+      ids[node.getAttributeNS(W,'id')]=1;
+      if(node.parentNode)node.parentNode.removeChild(node);
+      count++;
+    }
+  });
+  if(!count)return {blob:null,report:{removed:0}};
+  [].slice.call(doc.getElementsByTagNameNS(W,'bookmarkEnd')).forEach(function(node){
+    if(ids[node.getAttributeNS(W,'id')]&&node.parentNode)node.parentNode.removeChild(node);
+  });
+  zip.file('word/document.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\\n'+new XMLSerializer().serializeToString(doc.documentElement));
+  return {blob:await zip.generateAsync({type:'blob',mimeType:DOCX_MIME,compression:'DEFLATE'}),report:{removed:count}};
+}
 async function injectDocx(file,wants,opt){
   if(typeof JSZip==='undefined')throw new Error('zip');
   var zip=await JSZip.loadAsync(await file.arrayBuffer());
@@ -1232,6 +1256,35 @@ async function acRun(){
     else if(err&&err.code==='changed')toast('The file changed in OneDrive while I was working, so nothing was written. Close it in Word and try again.');
     else if(err&&err.code==='locked')toast('Word has the file open, so OneDrive would not let me change it. Close it and try again.');
     else toast('Could not write to the file'+(err&&err.message?' ('+err.message+')':'')+'. Nothing was changed.');
+  }
+}
+function swClearModal(){
+  var m=S.modal,d=byId('documents',m.id),ready=d&&xReady(d),auto=d&&EXT.auto(d);
+  return '<h2>Remove Story Manager anchors</h2><p class="hint">'+esc(d&&d.title||'')+'</p>'+
+    '<p>Remove the invisible Story Manager bookmarks from the Word file. This does not delete chapter data, IDs, dates, reading order, notes or arc assignments from Story Manager. Chapter text, headings and date subtitles remain unchanged. Other Word bookmarks are left alone.</p>'+
+    '<p class="hint">'+(auto?'A backup is saved in the hidden “.so-backups” folder before the Word file is replaced.':(ready?'The cleaned copy will be saved to your downloads. Replace the original when Word is closed.':'Pick the Word file first. The cleaned copy will be saved to your downloads.'))+'</p>'+
+    '<div class="actions"><button class="btn" data-act="close">Cancel</button>'+(ready?'<button class="btn danger" data-act="swa-go">Remove anchors</button>':'<button class="btn primary" data-act="swa-pick" data-id="'+d.id+'">Pick the file</button>')+'</div>';
+}
+async function swClearRun(){
+  var m=S.modal,d=byId('documents',m&&m.id);if(!d)return;
+  S.modal={type:'busy',msg:'Removing Story Manager anchors from the Word file.'};renderModal();
+  try{
+    var rep;
+    if(EXT.auto(d)&&EXT.sync){
+      var res=await EXT.sync(d,stripStoryAnchors);rep=res.report||{removed:0};
+      if(res.file)await applyRefresh(d,res.file);else closeModal();
+    }else{
+      var f=RDF[d.id];if(!f){closeModal();toast('Pick the Word file first.');return}
+      var out=await stripStoryAnchors(f);rep=out.report;
+      if(out.blob)await downloadBlob(cleanName((d.file&&d.file.name||d.title||'File')+' (without Story Manager anchors)'),out.blob);
+      closeModal();
+    }
+    toast(rep.removed?rep.removed+' Story Manager bookmark'+(rep.removed===1?'':'s')+' removed from the Word file.'+(EXT.auto(d)&&EXT.sync?'':' A cleaned copy is in your downloads.'):'No Story Manager anchors were found. Your Story Manager data was not changed.');
+  }catch(err){
+    closeModal();
+    if(err&&err.code==='changed')toast('The file changed in OneDrive while I was working, so nothing was written. Close it in Word and try again.');
+    else if(err&&err.code==='locked')toast('Word has the file open, so OneDrive would not let me change it. Close it and try again.');
+    else toast('Could not remove the anchors'+(err&&err.message?' ('+err.message+')':'')+'. Nothing was changed.');
   }
 }
 function swModal(){
@@ -2643,7 +2696,7 @@ function docCard(d){
   })(hd)}).join('')+'</div>':'<p class="hint">No headings read yet. Use Heading 1, 2 and 3 styles in Word, then read this file below.</p>')+'</div>';
   if(f.gh){h+=ghFileSec(d,f,chs);return h}
   h+='<div class="sec"><h3>Word file</h3><dl class="meta"><dt>File</dt><dd>'+esc(f.name||'None attached')+'</dd><dt>Headings read</dt><dd>'+fmtDate(f.analysed)+'</dd><dt>Saved in Word</dt><dd>'+fmtDate(f.modified)+'</dd><dt>Length</dt><dd>'+(f.words!=null?fmtN(f.words)+' words':'not counted')+'</dd></dl>'+
-    '<button class="btn" data-act="'+(f.od&&OD.acct?'od-refresh':'refresh')+'" data-id="'+d.id+'">'+ic('refresh')+(f.od&&OD.acct?'Refresh from OneDrive':(f.analysed?'Refresh headings':'Read headings from a .docx'))+'</button>'+((chs.length||f.name)?'<div class="actions" style="margin-top:8px">'+(chs.length?'<button class="btn" data-act="sw-open" data-id="'+d.id+'">Write anchors and chapter names to Word</button><button class="btn sm" data-act="ext-open" data-id="'+d.id+'">Extract chapters</button>':'')+(f.name?'<button class="btn sm" data-act="ac-open" data-id="'+d.id+'">Add chapter</button>':'')+'</div>':'')+
+    '<button class="btn" data-act="'+(f.od&&OD.acct?'od-refresh':'refresh')+'" data-id="'+d.id+'">'+ic('refresh')+(f.od&&OD.acct?'Refresh from OneDrive':(f.analysed?'Refresh headings':'Read headings from a .docx'))+'</button>'+((chs.length||f.name)?'<div class="actions" style="margin-top:8px">'+(chs.length?'<button class="btn" data-act="sw-open" data-id="'+d.id+'">Write anchors and chapter names to Word</button><button class="btn sm" data-act="swa-open" data-id="'+d.id+'">Remove Story Manager anchors</button><button class="btn sm" data-act="ext-open" data-id="'+d.id+'">Extract chapters</button>':'')+(f.name?'<button class="btn sm" data-act="ac-open" data-id="'+d.id+'">Add chapter</button>':'')+'</div>':'')+
     '<p class="hint" style="margin-top:8px">Pick the file again after you edit it. Only heading text and a word count are saved.</p></div>';
   return h;
 }
@@ -2871,6 +2924,7 @@ function renderModal(){
   else if(m.type==='schyear')inner=schYearModal();
   else if(m.type==='ixexp')inner=ixExpModal();
   else if(m.type==='swsync')inner=swModal();
+  else if(m.type==='swclear')inner=swClearModal();
   else if(m.type==='addch')inner=acModal();
   else if(m.type==='calset')inner=calModal();
   else if(m.type==='world')inner=wModal();
@@ -4084,6 +4138,9 @@ clear:function(el){
 'ac-go':function(){acRun()},
 'sw-open':function(el){S.modal={type:'swsync',id:el.dataset.id,anchors:true,sub:true,rename:true};renderModal()},
 'sw-go':function(){swRun()},
+'swa-open':function(el){S.modal={type:'swclear',id:el.dataset.id};renderModal()},
+'swa-pick':function(el){S.refreshId=el.dataset.id;$('#fileRead').click()},
+'swa-go':function(){swClearRun()},
 'sw-pick':function(el){S.refreshId=el.dataset.id;$('#fileRead').click()},
 'ix-clear':function(){var s=ixSt();s.from='';s.to='';s.arc='';s.route='';s.tag='';s.unassigned=false;render()},
 'ix-unassigned':function(){var s=ixSt();s.unassigned=!s.unassigned;if(s.unassigned)s.arc='';render()},
@@ -4961,7 +5018,7 @@ $('#fileRead').addEventListener('change',function(){
   if(!hit)toast('None of those files match a document by name.');
   if(S.modal&&S.modal.type==='xport'){S.modal.err='';renderModal();return}
   if(S.modal&&S.modal.type==='ixexp'&&S.modal.missing){var mm=S.modal,still=[],seenIx={};ixSelected().forEach(function(x){if(!seenIx[x.d.id]){seenIx[x.d.id]=1;if(!xReady(x.d))still.push(x.d)}});mm.missing=still.map(function(d){return d.file&&d.file.name||d.title});renderModal();if(!still.length){mm.missing=null;ixRun()}return}
-  if(S.modal&&S.modal.type==='swsync'){renderModal();return}
+  if(S.modal&&(S.modal.type==='swsync'||S.modal.type==='swclear')){renderModal();return}
   renderReader(true);
 });
 $('#fileExtract').addEventListener('change',function(){
