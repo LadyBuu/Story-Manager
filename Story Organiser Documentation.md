@@ -19,7 +19,7 @@ The main organiser and the standalone School Planner are separate page entry poi
 
 **When it writes into your Word files**
 
-Only when you ask. Three tools change an existing Word file: **Write anchors and chapter names to Word**, **Add a chapter to Word**, and **Move or copy to another file**. Each saves a backup first. Other actions such as Extract chapters, Chapters export, and whole-arc Word export create a separate file and leave the source document unchanged.
+Only when you ask. Tools that change an existing Word file include **Write anchors and chapter names to Word**, **Remove Story Manager anchors**, **Add a chapter to Word**, and **Move or copy to another file**. Each saves a backup first. Other actions such as Extract chapters, Chapters export, and whole-arc Word export create a separate file and leave the source document unchanged.
 
 **The main places**
 
@@ -103,6 +103,12 @@ A document is one Word file. The Documents list is your book in reading order, a
 - **A Deleted folder in OneDrive.** A Word file inside any folder in your manuscript folder whose name contains Deleted or Trash counts as deleted. The app trashes its document and sync does not bring it back. Move the file back out and the document returns.
 - **Permanently deleted files** are remembered so sync skips them. Settings, OneDrive lists them with Allow again.
 - **New files picker.** When sync finds Word files that are not in the organiser, it asks which to add. Unticked ones are remembered and left alone.
+
+## Word anchors
+
+In a document's Word file controls, **Remove Story Manager anchors** removes the invisible bookmarks Story Manager has written into the Word file. It removes only Story Manager bookmarks, not unrelated Word bookmarks. Visible chapter headings and date subtitle lines are left in place.
+
+This operation changes the Word file only. It does **not** delete or reset anything in Story Manager: chapter records and IDs, story dates, reading order, notes, arc assignments, character/location links and other metadata remain saved. OneDrive makes a backup before replacing the file; in local mode, the app downloads a cleaned copy for you to replace manually. Once removed, the organiser can no longer use those bookmarks to identify renamed or moved headings, so it will fall back to matching heading names and their occurrence.
 
 ## Chapters
 
