@@ -51,6 +51,7 @@ GitHub export is an optional integration used for arc Markdown output. Configure
 - A bookmark is valid for reading, extraction or writing only when it is attached to a heading with the expected level and title. If it points elsewhere, ignore it and use the exact heading title and occurrence as the fallback.
 - Refreshing a Word document's headings must invalidate its cached parsed paragraphs. Otherwise the organiser can show current heading names over text read from an older version of the file.
 - Regression coverage for stale bookmarks and reordered headings lives in `tests/story-workflows.test.js`.
+- The document-level **Remove Story Manager anchors** action strips only bookmarks whose names begin with `so_` (including chapter and date anchors). It removes matching bookmark ends by ID, preserves unrelated Word bookmarks and leaves visible date subtitle paragraphs untouched. It does not modify Story Manager's stored chapter data. OneDrive writes retain the normal backup and stale-file checks; local files produce a cleaned download.
 
 ## Data and safety boundaries
 
