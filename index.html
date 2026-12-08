@@ -6264,7 +6264,8 @@ async function uploadArcImage(file){
   }catch(e){closeModal();render();toast('Could not upload the illustration. Check your OneDrive connection and permissions.');}
 }
 async function arcImagesOpen(arcId,pageIndex){
-  var p=proj(),folder=p&&p.illustrationFolder;if(!folder){toast('Choose an illustrations folder in OneDrive settings first.');return}
+  var p=proj(),folder=p&&p.illustrationFolder;
+  if(!folder){if(!OD.acct){toast('Sign in to OneDrive before choosing an existing illustration.');return}try{folder=await odEnsureIllustrationsFolder();p.illustrationFolder={id:folder.id,name:folder.name,drive:folder.parentReference&&folder.parentReference.driveId||''};save('projects',p,true)}catch(e){toast('Could not create the Illustrations folder in OneDrive.');return}}
   S.modal={type:'arcimages',arcId:arcId,pageIndex:pageIndex,items:[],loading:true,err:''};renderModal();
   try{var url='/me/drive/items/'+folder.id+'/children?$select=id,name,file&$top=200',items=[];while(url){var r=await gfetch(url);if(!r.ok)throw new Error(r.status);var j=await r.json();(j.value||[]).forEach(function(x){if(x.file&&/\.(png|jpe?g|gif|webp|avif|bmp)$/i.test(x.name))items.push({id:x.id,name:x.name})});url=j['@odata.nextLink']||null}items.sort(function(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true})});if(S.modal&&S.modal.type==='arcimages'){S.modal.items=items;S.modal.loading=false;renderModal()}}
   catch(e){if(S.modal&&S.modal.type==='arcimages'){S.modal.loading=false;S.modal.err='Could not list images in this OneDrive folder.';renderModal()}}
