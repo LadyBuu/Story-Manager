@@ -38,6 +38,7 @@
 <input type="file" id="fileRefresh" accept=".docx" hidden>
 <input type="file" id="fileExtract" accept=".docx" hidden>
 <input type="file" id="fileBackup" accept=".json,application/json" multiple hidden>
+<input type="file" id="fileArcImage" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp" hidden>
 
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/msal-browser.min.js"></script>
@@ -69,7 +70,7 @@ var NAV=[['documents','Documents','doc'],['research','Research','book-open'],['a
 var S={projects:[],documents:[],characters:[],locations:[],events:[],arcs:[],routes:[],
   pid:null,view:'documents',sel:null,seg:'chron',filter:{status:'',arc:'',tag:'',q:''},
   modal:null,mode:'loading',loaded:0,banner:'',refreshId:null,rid:null,vis:'canon'};
-var db=null, pickerSpec=null, textBox='', lastFocus=null, undoStack=[];
+var db=null, pickerSpec=null, textBox='', lastFocus=null, undoStack=[], arcUploadTarget=null;
 
 /* ---------- helpers ---------- */
 var $=function(s,r){return (r||document).querySelector(s)};
@@ -2866,8 +2867,8 @@ function arcCard(a){
   }).join(''):'<p class="hint">No chapters in this arc yet. Set the arc on a chapter, in Documents, Chapters or here.</p>'))+'</div>';
   if(bare.length)h+='<div class="sec"><h3>Files without chapters</h3><div class="links">'+bare.map(function(d){return linkRow('documents','',d.id,rp[d.id],d.title,d.status)}).join('')+'</div></div>';
   var pages=arcNormalizePages(a);
-  h+='<div class="sec"><h3>Arc pages</h3><p class="hint">Title pages separate arcs in the chapter view and reading order. Add an optional passage to the same page. Illustrated pages remain separate. Pages are included in reading and exports, but are not chapters. Illustrations are selected from your OneDrive illustrations folder. '+(!(proj()||{}).illustrationFolder?'<b>To choose an image, first select an Illustrations folder in OneDrive settings.</b> ':'')+'</p><div class="actions" style="justify-content:flex-start"><button class="btn sm" data-act="arc-page-add" data-id="'+a.id+'" data-kind="title">Add title page</button><button class="btn sm" data-act="arc-page-add" data-id="'+a.id+'" data-kind="image" title="'+(!(proj()||{}).illustrationFolder?'Add the page now; choose an illustrations folder in OneDrive settings before selecting its image':'Add a page for an illustration')+'">Add illustrated page</button></div>';
-  h+=pages.length?pages.map(function(p,i){return '<div class="sec"><div class="arcdoc-h"><b>'+(i+1)+'. '+(p.kind==='title'?'Title page':p.kind==='image'?'Illustrated page':'Passage page')+'</b><span><button class="btn sm" data-act="arc-page-move" data-id="'+a.id+'" data-i="'+i+'" data-d="-1"'+(i===0?' disabled':'')+'>↑</button> <button class="btn sm" data-act="arc-page-move" data-id="'+a.id+'" data-i="'+i+'" data-d="1"'+(i===pages.length-1?' disabled':'')+'>↓</button> <button class="btn sm" data-act="arc-page-del" data-id="'+a.id+'" data-i="'+i+'">Remove</button></span></div><label class="lab">Place in arc</label><select class="in" data-arcpage="'+a.id+':'+i+':position"><option value="before"'+((p.position||'before')==='before'?' selected':'')+'>Before the first chapter</option><option value="after"'+(p.position==='after'?' selected':'')+'>After the last chapter</option></select><label class="lab">'+(p.kind==='title'?'Title':'Heading (optional)')+'</label><input class="in" data-arcpage="'+a.id+':'+i+':title" value="'+esc(p.title||'')+'" placeholder="'+(p.kind==='title'?'Arc title':'Passage heading')+'">'+(p.kind==='title'?'<label class="lab">Passage (optional)</label><textarea class="in" rows="5" data-arcpage="'+a.id+':'+i+':text" placeholder="Leave empty for a title-only page">'+esc(p.text||'')+'</textarea>':p.kind==='image'?'<p class="hint">'+esc(p.image?p.image.name:'No image selected')+'</p><button class="btn sm" data-act="arc-image-open" data-id="'+a.id+'" data-i="'+i+'">'+(p.image?'Change image':'Choose image from OneDrive')+'</button>':'')+'</div>'}).join(''):'<p class="hint">No custom pages yet.</p>';
+  h+='<div class="sec"><h3>Arc pages</h3><p class="hint">Title pages separate arcs in the chapter view and reading order. Add an optional passage to the same page. Illustrated pages remain separate. Pages are included in reading and exports, but are not chapters. Upload an image directly from your device; Story Manager creates the OneDrive Illustrations folder automatically. You can also choose an existing image from that folder. '+'</p><div class="actions" style="justify-content:flex-start"><button class="btn sm" data-act="arc-page-add" data-id="'+a.id+'" data-kind="title">Add title page</button><button class="btn sm" data-act="arc-page-add" data-id="'+a.id+'" data-kind="image" title="'+(!(proj()||{}).illustrationFolder?'Add the page now; choose an illustrations folder in OneDrive settings before selecting its image':'Add a page for an illustration')+'">Add illustrated page</button></div>';
+  h+=pages.length?pages.map(function(p,i){return '<div class="sec"><div class="arcdoc-h"><b>'+(i+1)+'. '+(p.kind==='title'?'Title page':p.kind==='image'?'Illustrated page':'Passage page')+'</b><span><button class="btn sm" data-act="arc-page-move" data-id="'+a.id+'" data-i="'+i+'" data-d="-1"'+(i===0?' disabled':'')+'>↑</button> <button class="btn sm" data-act="arc-page-move" data-id="'+a.id+'" data-i="'+i+'" data-d="1"'+(i===pages.length-1?' disabled':'')+'>↓</button> <button class="btn sm" data-act="arc-page-del" data-id="'+a.id+'" data-i="'+i+'">Remove</button></span></div><label class="lab">Place in arc</label><select class="in" data-arcpage="'+a.id+':'+i+':position"><option value="before"'+((p.position||'before')==='before'?' selected':'')+'>Before the first chapter</option><option value="after"'+(p.position==='after'?' selected':'')+'>After the last chapter</option></select><label class="lab">'+(p.kind==='title'?'Title':'Heading (optional)')+'</label><input class="in" data-arcpage="'+a.id+':'+i+':title" value="'+esc(p.title||'')+'" placeholder="'+(p.kind==='title'?'Arc title':'Passage heading')+'">'+(p.kind==='title'?'<label class="lab">Passage (optional)</label><textarea class="in" rows="5" data-arcpage="'+a.id+':'+i+':text" placeholder="Leave empty for a title-only page">'+esc(p.text||'')+'</textarea>':p.kind==='image'?'<p class="hint">'+esc(p.image?p.image.name:'No image selected')+'</p><div class="actions" style="justify-content:flex-start"><button class="btn sm" data-act="arc-image-upload" data-id="'+a.id+'" data-i="'+i+'">'+(p.image?'Upload replacement':'Upload image')+'</button><button class="btn sm" data-act="arc-image-open" data-id="'+a.id+'" data-i="'+i+'">Choose existing</button></div>':'')+'</div>'}).join(''):'<p class="hint">No custom pages yet.</p>';
   h+='</div>';
   return h;
 }
@@ -4734,6 +4735,7 @@ path:function(){S.modal={type:'path',aux:false};renderModal()},
  'arc-export-md':function(el){var a=byId('arcs',el.dataset.id);if(!a)return;var arcs=sortBy(P('arcs'),'order'),n=arcs.findIndex(function(x){return x.id===a.id})+1,ord=String(n||1).padStart(3,'0'),nm=cleanName(a.name||'Arc'),already=new RegExp('^(?:'+ord+'|'+(n||1)+')(?:[-_. ]|$)','i').test(nm);S.modal={type:'arcmd',arcId:a.id,filename:cleanName((already?'':ord+'-')+nm)};renderModal()},
  'arc-md-go':function(){var m=S.modal,id=m.arcId,name=(document.getElementById('arcMdName')||{}).value||m.filename;m.order=(document.getElementById('arcMdOrder')||{}).value||'doc';m.notes=!!((document.getElementById('arcMdNotes')||{}).checked);arcExportMarkdownRun(id,name,m.order)},
 'arc-page-add':function(el){var a=byId('arcs',el.dataset.id);if(!a)return;var pages=a.pages||(a.pages=[]);pages.push({id:uid(),kind:el.dataset.kind,title:el.dataset.kind==='title'?(a.name||'Arc'):'',text:'',position:'before'});save('arcs',a);render();},
+'arc-image-upload':function(el){arcUploadTarget={arcId:el.dataset.id,pageIndex:+el.dataset.i};var fi=$('#fileArcImage');if(fi)fi.click()},
 'arc-image-open':function(el){arcImagesOpen(el.dataset.id,+el.dataset.i)},
 'arc-image-use':function(el){var m=S.modal,x=m&&m.items&&m.items[+el.dataset.i],a=m&&byId('arcs',m.arcId),pg=a&&a.pages&&a.pages[m.pageIndex];if(!x||!pg)return;pg.image={id:x.id,name:x.name};save('arcs',a);closeModal();render();},
 'arc-page-del':function(el){var a=byId('arcs',el.dataset.id);if(!a||!a.pages)return;var pg=a.pages[+el.dataset.i];if(pg&&pg.source){var sd=byId('documents',pg.source.docId),sh=sd&&(sd.headings||[]).find(function(x){return x.id===pg.source.hid});if(sh&&sh.titlePage){delete sh.titlePage;save('documents',sd,true)}}a.pages.splice(+el.dataset.i,1);save('arcs',a);render();},
@@ -4829,6 +4831,7 @@ document.addEventListener('change',function(e){
   var t=e.target;
   if(S.modal&&S.modal.type==='calit'&&t.id&&/^ci-o\d+-e?y$/.test(t.id)){A['cali-sync']();return}
   if(S.modal&&S.modal.type==='calit'&&t.id&&/^ci-(e-|o\d+-)/.test(t.id)){ciSpan();return}
+  if(t.id==='fileArcImage'){var af=t.files&&t.files[0];t.value='';if(af)uploadArcImage(af);return}
   if(t.dataset&&t.dataset.change&&CH[t.dataset.change]){CH[t.dataset.change](t,e);return}
   if(t.dataset&&t.dataset.bind&&/:file\.url$/.test(t.dataset.bind))renderDetail();
 });
@@ -6226,7 +6229,41 @@ async function odList(){
   if(S.modal!==m||m.tok!==tok)return;
   m.items=items;m.loading=false;renderModal();
 }
-async function arcImagesOpen(arcId,pageIndex){
+async async function odEnsureChildFolder(parentId,name){
+  var base='/me/drive/items/'+parentId, url=base+'/children?$select=id,name,folder&$top=200';
+  while(url){var r=await gfetch(url);if(!r.ok)throw new Error('folder list '+r.status);var j=await r.json();var found=(j.value||[]).find(function(x){return x.folder&&String(x.name).toLowerCase()===name.toLowerCase()});if(found)return found;url=j['@odata.nextLink']||null}
+  var cr=await gfetch(base+'/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,folder:{},'@microsoft.graph.conflictBehavior':'fail'})});
+  if(cr.ok)return await cr.json();
+  if(cr.status===409){var again=await gfetch(base+'/children?$select=id,name,folder&$top=200');if(again.ok){var jj=await again.json(),match=(jj.value||[]).find(function(x){return x.folder&&String(x.name).toLowerCase()===name.toLowerCase()});if(match)return match}}
+  throw new Error('folder create '+cr.status);
+}
+async function odEnsureIllustrationsFolder(){
+  var root=await gfetch('/me/drive/root:/Story%20Organiser?$select=id,name,folder'), parent;
+  if(root.ok)parent=await root.json();
+  else if(root.status===404){var made=await gfetch('/me/drive/root/children',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Story Organiser',folder:{},'@microsoft.graph.conflictBehavior':'fail'})});if(!made.ok)throw new Error('Story Organiser folder '+made.status);parent=await made.json()}
+  else throw new Error('Story Organiser folder '+root.status);
+  return await odEnsureChildFolder(parent.id,'Illustrations');
+}
+async function uploadArcImage(file){
+  var target=arcUploadTarget;arcUploadTarget=null;if(!target||!file)return;
+  if(!OD.acct){toast('Sign in to OneDrive before uploading an illustration.');return}
+  if(!/^image\\/(png|jpeg|gif|webp|avif|bmp)$/i.test(file.type||'')){toast('Choose a PNG, JPEG, GIF, WebP, AVIF or BMP image.');return}
+  if(file.size>250*1024*1024){toast('That image is larger than OneDrive’s 250 MB upload limit.');return}
+  var a=byId('arcs',target.arcId),pg=a&&a.pages&&a.pages[target.pageIndex];if(!pg)return;
+  S.modal={type:'busy',msg:'Preparing the Illustrations folder.'};renderModal();
+  try{
+    var folder=await odEnsureIllustrationsFolder(),p=proj();
+    p.illustrationFolder={id:folder.id,name:folder.name,drive:folder.parentReference&&folder.parentReference.driveId||''};save('projects',p,true);
+    S.modal={type:'busy',msg:'Uploading '+file.name+'.'};renderModal();
+    var clean=file.name.replace(/[\\\\/:*?"<>|]/g,'_').trim()||'illustration.'+((file.type.split('/')[1]||'png'));
+    var path='/me/drive/items/'+folder.id+':/'+encodeURIComponent(clean)+':/content?@microsoft.graph.conflictBehavior=rename';
+    var up=await gfetch(path,{method:'PUT',headers:{'Content-Type':file.type||'application/octet-stream'},body:file});
+    if(!up.ok)throw new Error('upload '+up.status);
+    var item=await up.json();pg.image={id:item.id,name:item.name||clean,webUrl:item.webUrl||'',drive:item.parentReference&&item.parentReference.driveId||''};
+    save('arcs',a);closeModal();render();toast('Illustration uploaded and added to the page.');
+  }catch(e){closeModal();render();toast('Could not upload the illustration. Check your OneDrive connection and permissions.');}
+}
+function arcImagesOpen(arcId,pageIndex){
   var p=proj(),folder=p&&p.illustrationFolder;if(!folder){toast('Choose an illustrations folder in OneDrive settings first.');return}
   S.modal={type:'arcimages',arcId:arcId,pageIndex:pageIndex,items:[],loading:true,err:''};renderModal();
   try{var url='/me/drive/items/'+folder.id+'/children?$select=id,name,file&$top=200',items=[];while(url){var r=await gfetch(url);if(!r.ok)throw new Error(r.status);var j=await r.json();(j.value||[]).forEach(function(x){if(x.file&&/\.(png|jpe?g|gif|webp|avif|bmp)$/i.test(x.name))items.push({id:x.id,name:x.name})});url=j['@odata.nextLink']||null}items.sort(function(a,b){return a.name.localeCompare(b.name,undefined,{numeric:true})});if(S.modal&&S.modal.type==='arcimages'){S.modal.items=items;S.modal.loading=false;renderModal()}}
@@ -6254,7 +6291,7 @@ function odSettings(){
     h+='<p class="hint">Signed in as '+esc(OD.acct.username||OD.acct.name||'your account')+'. Your library is saved in your OneDrive at Story Organiser/data.json, so every device sees the same thing. Your Word files are only changed when you press a button that says so, such as Write anchors, Add a chapter or Move.</p>';
     if(p){
       h+='<p class="hint" style="margin-top:8px">Manuscript folder: <b>'+esc(p.odFolder?p.odFolder.name:'not chosen')+'</b></p><div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="btn" data-act="od-pick">'+ic('folder')+(p.odFolder?'Change folder':'Choose folder')+'</button>'+(p.odFolder?'<button class="btn" data-act="od-sync">'+ic('refresh')+'Sync now</button><button class="btn" data-act="od-report">What do you see?</button>':'')+'</div>'+
-        '<p class="hint" style="margin-top:12px">Portraits folder: <b>'+esc(p.portraitFolder?p.portraitFolder.name:'not chosen')+'</b>. Name each image after the character, for example Danielle Stewart.jpg.</p><div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="btn" data-act="od-pick-portraits">'+ic('folder')+(p.portraitFolder?'Change folder':'Choose folder')+'</button></div><p class="hint" style="margin-top:12px">Illustrations folder: <b>'+esc(p.illustrationFolder?p.illustrationFolder.name:'not chosen')+'</b>. Arc illustrated pages select individual image files from this folder.</p><div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="btn" data-act="od-pick-illustrations">'+ic('folder')+(p.illustrationFolder?'Change folder':'Choose folder')+'</button></div>';
+        '<p class="hint" style="margin-top:12px">Portraits folder: <b>'+esc(p.portraitFolder?p.portraitFolder.name:'not chosen')+'</b>. Name each image after the character, for example Danielle Stewart.jpg.</p><div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="btn" data-act="od-pick-portraits">'+ic('folder')+(p.portraitFolder?'Change folder':'Choose folder')+'</button></div><p class="hint" style="margin-top:12px">Illustrations folder: <b>'+esc(p.illustrationFolder?p.illustrationFolder.name:'created automatically on first upload')+'</b>. Uploading an image to an illustrated page creates this folder automatically if needed. You can also select an existing image from it.</p><div class="actions" style="justify-content:flex-start;margin-top:8px"><button class="btn" data-act="od-pick-illustrations">'+ic('folder')+(p.illustrationFolder?'Change folder':'Choose folder')+'</button></div>';
     }
     h+='<p class="hint" style="margin-top:12px"><b>Deleted documents.</b> A trashed document stays out of the list and sync will not bring it back. A Word file inside any folder whose name contains “Deleted” or “Trash” (anywhere inside your manuscript folder) counts as deleted; move it back out and the document returns.</p><label class="chk" style="margin-top:6px"><input type="checkbox" data-act="od-delmove"'+(delMoveOn()?' checked':'')+'><span>When I trash a document, move its Word file into the Deleted folder</span></label>';
     if(p&&(p.ignored||[]).length)h+='<p class="hint" style="margin-top:8px">Permanently deleted, so sync skips these files:</p>'+p.ignored.map(function(x,i){return '<div style="display:flex;align-items:center;gap:8px;padding:4px 0"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.name||x.id)+'</span><button class="btn sm" data-act="od-unignore" data-i="'+i+'">Allow again</button></div>'}).join('');
