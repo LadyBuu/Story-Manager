@@ -4455,8 +4455,8 @@ clear:function(el){
 'rev-open':function(){S.modal={type:'revpass',i:0,doing:true,kinds:{Revision:true,Continuity:true,Ideas:true},seen:false};renderModal()},
 'rev-done':function(){var c=revCur();if(!c)return;c.n.state='done';save('documents',c.d);S.modal.seen=true;var l=revList(S.modal);if(S.modal.i>=l.length&&l.length)S.modal.i=l.length;renderModal();render()},
 'rev-doing':function(){var c=revCur();if(!c)return;c.n.state='doing';save('documents',c.d);S.modal.i++;renderModal();render()},
-'rev-skip':function(){S.modal.i++;renderModal()},
-'rev-back':function(){S.modal.i=Math.max(0,S.modal.i-1);renderModal()},
+'rev-next':function(){var l=revList(S.modal);S.modal.i=Math.min(l.length,S.modal.i+1);renderModal()},
+'rev-back':function(){var l=revList(S.modal);S.modal.i=Math.max(0,Math.min(l.length-1,S.modal.i===l.length?l.length-1:S.modal.i-1));renderModal()},
 'rev-again':function(){S.modal.i=0;renderModal()},
 'ver-add':function(){
   var pr=proj(),inp=$('#verIn');if(!pr||!inp)return;
@@ -5616,14 +5616,14 @@ function revModal(){
   var m=S.modal, list=revList(m), tot=list.length;
   var kinds='<div class="cks" style="margin:8px 0">'+NOTE_KINDS.map(function(k){return '<label class="ck"><input type="checkbox" data-change="rev-kind" data-k="'+k+'"'+(m.kinds[k]?' checked':'')+'>'+k+'</label>'}).join('')+'<label class="ck"><input type="checkbox" data-change="rev-doing"'+(m.doing?' checked':'')+'>Include in progress</label></div>';
   if(!tot)return '<h2>Revision pass</h2>'+kinds+'<p>'+(m.seen?'All caught up. Nothing open in that selection.':'No open comments in that selection.')+'</p><div class="actions"><button class="btn primary" data-act="close">Done</button></div>';
-  if(m.i>=tot)return '<h2>Revision pass</h2>'+kinds+'<p>That is the end of the pass.</p><div class="actions"><button class="btn" data-act="rev-again">Start again</button><button class="btn primary" data-act="close">Done</button></div>';
+  if(m.i>=tot)return '<h2>Revision pass</h2>'+kinds+'<p>That is the end of the pass.</p><div class="actions"><button class="btn" data-act="rev-back">'+ic('chevron-left',16)+'Previous</button><button class="btn" data-act="rev-again">Start again</button><button class="btn primary" data-act="close">Done</button></div>';
   if(m.i<0)m.i=0;
   var it=list[m.i], n=it.n, st=n.state||'open';
   return '<h2>Revision pass <span class="cnt">'+(m.i+1)+' of '+tot+'</span></h2>'+kinds+
     '<div class="sec" style="margin:0 0 10px"><div class="hint" style="margin:0">'+esc(it.d.title||'Untitled')+(n.h?' · '+esc(n.h):' · whole file')+'</div>'+
     '<div class="lab" style="margin-top:8px">'+esc(n.kind||'Revision')+' · '+esc(NOTE_LABEL[st])+'</div>'+
     '<textarea class="in" id="revText" data-change="rev-text" aria-label="Comment text">'+esc(n.text)+'</textarea></div>'+
-    '<div class="actions" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn primary" data-act="rev-done">'+ic('check',16)+'Done</button><button class="btn" data-act="rev-doing">In progress</button><button class="btn" data-act="rev-skip">Skip</button><button class="btn" data-act="rev-back"'+(m.i?'':' disabled')+'>Back</button>'+
+    '<div class="actions" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" data-act="rev-back"'+(m.i?'':' disabled')+'>'+ic('chevron-left',16)+'Previous</button><button class="btn" data-act="rev-next">Next'+ic('chevron-right',16)+'</button><button class="btn primary" data-act="rev-done">'+ic('check',16)+'Done</button><button class="btn" data-act="rev-doing">In progress</button>'+
     '<button class="btn" data-act="read-open" data-id="'+it.d.id+'" data-hid="'+it.hid+'">Read it</button><button class="btn" data-act="chap-go" data-id="'+it.d.id+'" data-hid="'+it.hid+'">Open</button></div>';
 }
 function revCount(){var n=0;P('documents').forEach(function(d){if(!isTrashed(d))(d.notes||[]).forEach(function(x){if((x.state||'open')!=='done')n++})});return n}
