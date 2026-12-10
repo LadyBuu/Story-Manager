@@ -598,7 +598,7 @@ test('theme picker exposes the expanded themes and their styles', () => {
   assert.match(css, /html\[data-theme="gumball"\] body[^}]*radial-gradient/s);
   assert.match(css, /office.*top h1[\s\S]*?color:#fff!important/);
   assert.match(css, /office.*thead th\{background:#e2eee5;color:#183d28/);
-  assert.match(css, /scandal-sheet[\\s\\S]*?--bg:#f4edcf/);
+  assert.match(css, /scandal-sheet[\s\S]*?--bg:#f4edcf/);
   assert.match(css, /scandal-sheet.*h1\{[\s\S]*?Impact/);
   assert.match(css, /scandal-sheet.*h2\{[\s\S]*?font-style:italic/);
   assert.doesNotMatch(icon, /<rect[^>]*width="512"[^>]*height="512"[^>]*fill=/);
