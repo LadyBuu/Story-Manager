@@ -65,7 +65,7 @@ Settings has a section for the current project:
 - **Calendar**: Edit calendar opens the months, weeks and leap-year editor.
 - **Chapter heading level** and **names for each heading level**.
 - **Versions**: your own variants beside Canon and Alternate (for example Draft 1 or Cut).
-- **Theme**: 25 themes, including System.
+- **Theme**: 28 themes, including System. The additional styles are Caligari Dark (German Expressionist cinema), OFFICE Spreadsheet (light grid and workbook styling), Vintage Scandal Sheet (yellowed newsprint), and Dating Sim (lavender gingham and retro game chrome). Gumball uses a deep-purple starfield.
 - **Backup**: export or restore your library as JSON.
 
 ### Install it as an app
