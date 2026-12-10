@@ -372,37 +372,6 @@
     --f-mono:'Newsreader', Georgia, serif;
 }
 
-/* --- 16. Discowing (80s Comic Book) --- */
-[data-theme="discowing"] {
-    --bg:#F8A342; 
-    --surface:#FFFFFF; 
-    --surface-2:#F0F0F0; 
-    --line:#000000; 
-    --line-strong:#000000;
-    --fg:#050505; --fg-2:#1A2A40; --fg-3:#4A5A70;
-    --accent:#0080FF; --accent-fg:#FFFFFF; --accent-soft:rgba(0,128,255,0.15);
-    --info:#0080FF; --info-soft:rgba(0,128,255,0.15); --info-hover:rgba(0,128,255,0.25);
-    --warning:#FFD700; --warning-soft:rgba(255,215,0,0.20); --warning-hover:rgba(255,215,0,0.35);
-    --danger:#FF0000; --danger-soft:rgba(255,0,0,0.15); --danger-hover:rgba(255,0,0,0.25);
-    --ok:#00A86B; --bad:#FF0000;
-    --st-idea:#4A5A70; --st-outlined:#0080FF; --st-draft:#FFD700;
-    --st-revised:#FF0000; --st-final:#00A86B;
-    --scrim:rgba(0,0,0,0.85);
-    --overlay:rgba(0,0,0,0.85);
-    --overlay-light:rgba(0,0,0,0.65);
-    --v-au:#0080FF; --v-alt:#FFD700;
-    --r-a:#0080FF; --r-b:#FFD700; --r-c:#00A86B;
-    --r-d:#FF0000; --r-e:#4A5A70; --r-f:#1A2A40;
-    color-scheme:light;
-    --radius:0px; 
-    --shadow:4px 4px 0px #000000;
-    --scrollbar-track:var(--bg);
-    --scrollbar-thumb:var(--line);
-    --chip-bg-subtle:rgba(0,0,0,0.05);
-    --f-display:'Impact', 'Arial Black', sans-serif;
-    --f-body:'Comic Neue', 'Comic Sans MS', sans-serif;
-}
-
 /* --- 17. Choc Cake (16-bit Pixel Art) --- */
 [data-theme="choc-cake"] {
     --bg:#2A0B1F; 
@@ -905,14 +874,6 @@ html[data-theme="ukiyo-e"] body {
     var(--bg);
   background-attachment: fixed;
 }
-/* Discowing */
-[data-theme="discowing"] body {
-  background:
-    radial-gradient(circle, rgba(0,0,0,0.15) 1px, transparent 1px),
-    var(--bg);
-  background-size: 6px 6px; 
-  background-attachment: fixed;
-}
 /* Choc Cake */
 [data-theme="choc-cake"] body {
   background:
@@ -1002,7 +963,6 @@ html[data-theme="ukiyo-e"] body {
 [data-theme="grotesque"] h1, [data-theme="grotesque"] h2, [data-theme="grotesque"] h3 { font-family: 'Newsreader', Georgia, serif; font-weight: 600; letter-spacing: 0.02em; color: var(--fg); text-shadow: 0 0 10px rgba(122,36,36,0.3); }
 [data-theme="illuminated"] h1, [data-theme="illuminated"] h2 { font-family: var(--f-display); color: var(--fg); }
 [data-theme="illuminated"] h3, [data-theme="illuminated"] .lab, [data-theme="illuminated"] .title-in { font-family: var(--f-body); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
-[data-theme="discowing"] h1, [data-theme="discowing"] h2, [data-theme="discowing"] h3 { font-family: var(--f-display); text-transform: uppercase; color: var(--accent); -webkit-text-stroke: 2px #000000; text-shadow: 3px 3px 0px #000000; }
 [data-theme="choc-cake"] h1, [data-theme="choc-cake"] h2, [data-theme="choc-cake"] h3 { font-family: var(--f-display); color: var(--fg); text-transform: uppercase; letter-spacing: 0.1em; text-shadow: 2px 2px 0px var(--line-strong); }
 [data-theme="dada"] h1, [data-theme="dada"] h2 { font-family: var(--f-display); font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; text-shadow: 2px 2px 0 var(--accent), -1px -1px 0 var(--info); transform: rotate(-1.5deg) translateX(-4px); display: inline-block; }
 [data-theme="dada"] h3 { font-family: var(--f-body); font-weight: 700; text-transform: uppercase; text-decoration: underline; text-underline-offset: 4px; }
@@ -1096,18 +1056,6 @@ html[data-theme="ukiyo-e"] .lk { border-bottom: 1px solid var(--line-strong); }
 [data-theme="illuminated"] .btn.primary { background: var(--accent); color: var(--accent-fg); border: 1px solid var(--line-strong); border-radius: 2px; box-shadow: 2px 2px 0 var(--gold); transform: translate(-1px, -1px); }
 [data-theme="illuminated"] .btn.primary:hover { transform: translate(0, 0); box-shadow: 0 0 0 var(--gold); }
 [data-theme="illuminated"] .row.sel { background: var(--warning-soft); border-left: 3px solid var(--gold); }
-
-/* --- Discowing --- */
-[data-theme="discowing"] .list, [data-theme="discowing"] .detail, [data-theme="discowing"] .sheet { border-radius: 0; background: var(--surface); border: 3px solid var(--line-strong); box-shadow: 6px 6px 0px #000000; }
-[data-theme="discowing"] .row { border-bottom: 2px solid #000000; }
-[data-theme="discowing"] .row:hover { background: var(--surface-2); }
-[data-theme="discowing"] .row.sel { background: var(--accent); color: #FFFFFF; }
-[data-theme="discowing"] .btn { border-radius: 0; border: 2px solid #000000; background: #FFFFFF; color: #000000; font-family: var(--f-display); text-transform: uppercase; box-shadow: 2px 2px 0px #000000; transition: all 0.1s ease; }
-[data-theme="discowing"] .btn.primary { background: var(--accent); color: #FFFFFF; }
-[data-theme="discowing"] .btn:hover { background: var(--surface-2); transform: translate(-1px, -1px); box-shadow: 3px 3px 0px #000000; }
-[data-theme="discowing"] .btn.primary:hover { background: var(--accent-hover); }
-[data-theme="discowing"] .in { border-radius: 0; background: #FFFFFF; border: 2px solid #000000; box-shadow: 2px 2px 0px #000000 inset; }
-[data-theme="discowing"] .chip { border-radius: 0; background: var(--surface-2); border: 1px solid #000000; box-shadow: 2px 2px 0px #000000; }
 
 /* --- Choc Cake --- */
 [data-theme="choc-cake"] .list, [data-theme="choc-cake"] .detail, [data-theme="choc-cake"] .sheet { border-radius: 0; background: var(--surface); border: 3px solid var(--line-strong); box-shadow: var(--shadow); }
@@ -1343,7 +1291,6 @@ html[data-theme="ukiyo-e"] .lk { border-bottom: 1px solid var(--line-strong); }
 [data-theme="grotesque"] .in:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: none; }
 [data-theme="nature"] .btn.primary:focus-visible, [data-theme="nature"] .in:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 [data-theme="illuminated"] .btn:focus-visible, [data-theme="illuminated"] .in:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-[data-theme="discowing"] .btn:focus-visible, [data-theme="discowing"] .in:focus-visible { outline: 3px dashed var(--danger); outline-offset: 3px; }
 [data-theme="choc-cake"] .btn:focus-visible, [data-theme="choc-cake"] .in:focus-visible { outline: 3px solid var(--warning); outline-offset: 2px; }
 [data-theme="dada"] .btn:focus-visible, [data-theme="dada"] .in:focus-visible { outline: 3px solid var(--danger); outline-offset: 3px; transform: scale(1.02); }
 [data-theme="brutalist"] .btn:focus-visible, [data-theme="brutalist"] .in:focus-visible, [data-theme="brutalist"] .nav:focus-visible { outline: 4px solid var(--accent); outline-offset: 4px; }
@@ -2211,3 +2158,72 @@ html[data-theme="gumball"] body{background-color:#160d2b;background-image:radial
  text-transform:uppercase;letter-spacing:.025em;
 }
 [data-theme="scandal-sheet"] .chip{background:#eee3c5;color:#493725}
+
+
+/* Illuminated: richer manuscript ornament, jewel colours and gilded details. */
+[data-theme="illuminated"] {
+  --accent:#173f86;
+  --accent-soft:rgba(23,63,134,.17);
+  --gold:#c08a22;
+  --line:#9b7440;
+  --line-strong:#4b2b20;
+  --shadow:3px 3px 0 rgba(112,65,25,.22), 0 0 0 1px rgba(192,138,34,.18);
+}
+[data-theme="illuminated"] body {
+  background-image:
+    radial-gradient(ellipse at 8% 8%,rgba(166,48,55,.16),transparent 22%),
+    radial-gradient(ellipse at 92% 12%,rgba(29,91,67,.14),transparent 24%),
+    radial-gradient(ellipse at 80% 88%,rgba(23,63,134,.11),transparent 25%),
+    repeating-linear-gradient(0deg,rgba(117,78,35,.025) 0,rgba(117,78,35,.025) 1px,transparent 1px,transparent 5px),
+    var(--bg);
+  background-attachment:fixed;
+}
+[data-theme="illuminated"] .top,
+[data-theme="illuminated"] .bar {
+  border-bottom:3px double var(--gold);
+  box-shadow:0 2px 0 rgba(166,48,55,.18);
+}
+[data-theme="illuminated"] h1,
+[data-theme="illuminated"] h2 {
+  color:#8d252c;
+  text-shadow:1px 1px 0 #f7e5b6,2px 2px 0 rgba(192,138,34,.45);
+}
+[data-theme="illuminated"] h1::first-letter,
+[data-theme="illuminated"] .detail h2::first-letter {
+  color:#a32636;
+  font-family:'UnifrakturMaguntia','Old English Text MT',Georgia,serif;
+  font-size:1.55em;
+  line-height:.8;
+  text-shadow:2px 2px 0 #d6ad4d,-1px -1px 0 #173f86;
+}
+[data-theme="illuminated"] .list,
+[data-theme="illuminated"] .detail,
+[data-theme="illuminated"] .sheet {
+  border:1px solid #a98751;
+  box-shadow:inset 0 0 0 3px rgba(192,138,34,.16),inset 0 0 0 5px rgba(166,48,55,.07),3px 4px 0 rgba(77,48,27,.16);
+}
+[data-theme="illuminated"] .btn {
+  border:1px solid #9a6b2e;
+  box-shadow:inset 0 0 0 1px rgba(255,244,208,.7),2px 2px 0 rgba(112,65,25,.2);
+  font-weight:700;
+}
+[data-theme="illuminated"] .btn.primary {
+  background:linear-gradient(135deg,#173f86,#315c9b 52%,#8d252c);
+  color:#fff5d8;
+  border-color:#c08a22;
+  text-shadow:0 1px 1px rgba(0,0,0,.35);
+}
+[data-theme="illuminated"] .chip,
+[data-theme="illuminated"] .badge {
+  border:1px solid #b18a48;
+  box-shadow:inset 0 0 0 1px rgba(255,245,216,.7);
+}
+[data-theme="illuminated"] .row.sel {
+  background:linear-gradient(90deg,rgba(23,63,134,.16),rgba(192,138,34,.17),rgba(166,48,55,.1));
+  border-left:3px solid #a32636;
+}
+[data-theme="illuminated"] .in:focus-visible,
+[data-theme="illuminated"] .btn:focus-visible {
+  outline:3px double #a32636;
+  outline-offset:3px;
+}
