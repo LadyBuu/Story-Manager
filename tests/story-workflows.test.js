@@ -40,6 +40,11 @@ function test(name, fn) {
   catch (error) { console.error('✗ ' + name + '\n' + error.stack); process.exitCode = 1; }
 }
 
+test('OneDrive discovery skips the sefeito working folder but keeps normal subfolder scanning and Deleted handling', () => {
+  assert.match(source,/toLowerCase\(\)==='sefeito'\)continue/);
+  assert.match(source,/del\|\|\/delet\|trash\|recycle\|removed\/i\.test\(it\.name\)/);
+  assert.match(source,/walk\(dr,nid,rel\.concat\(it\.name\),depth\+1/);
+});
 test('stale Word bookmarks are ignored when they point to a different heading', () => {
   const c=sandbox(['findHeadingBookmark']);
   const items=[
