@@ -592,7 +592,7 @@ test('theme picker exposes the expanded themes and their styles', () => {
   assert.match(main, /\['scandal-sheet','Scandal'/);
   assert.match(main, /\['dating-sim','Dating Sim'/);
   assert.match(main, /discowing:'dark'/);
-  assert.doesNotMatch(main, /discowing|Discowing/);
+  assert.doesNotMatch(main, /\['discowing','Discowing'/);
   assert.match(css, /illuminated[\s\S]*?border-bottom:3px double/);
   assert.match(css, /\[data-theme="caligari"\]\s*\{[^}]*color-scheme:dark/s);
   for (const theme of ['office','scandal-sheet','dating-sim','gumball']) {
