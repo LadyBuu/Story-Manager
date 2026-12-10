@@ -587,10 +587,10 @@ test('theme picker exposes the expanded themes and their styles', () => {
   const icon = fs.readFileSync('icon.svg','utf8');
   const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
   const sw = fs.readFileSync('sw.js','utf8');
-  assert.match(main, /\['caligari','Caligari Dark'/);
-  assert.match(main, /\['office','OFFICE Spreadsheet'/);
-  assert.match(main, /\['scandal-sheet','Vintage Scandal Sheet'/);
-  assert.match(main, /\['dating-sim','Dating Sim'/);
+  assert.match(main, /\['caligari','Caligari'/);
+  assert.match(main, /\['office','Spreadsheet'/);
+  assert.match(main, /\['scandal-sheet','Scandal'/);
+  assert.match(main, /\['dating-sim','Dating Sim'/);\n  assert.doesNotMatch(main, /discowing|Discowing/);\n  assert.match(css, /illuminated[\\s\\S]*?ornamental manuscript|illuminated[\\s\\S]*?double/);
   assert.match(css, /\[data-theme="caligari"\]\s*\{[^}]*color-scheme:dark/s);
   for (const theme of ['office','scandal-sheet','dating-sim','gumball']) {
     assert.ok(css.includes('[data-theme="' + theme + '"]'), theme + ' theme CSS is missing');
@@ -603,5 +603,5 @@ test('theme picker exposes the expanded themes and their styles', () => {
   assert.match(css, /scandal-sheet.*h2\{[\s\S]*?font-style:italic/);
   assert.doesNotMatch(icon, /<rect[^>]*width="512"[^>]*height="512"[^>]*fill=/);
   assert.ok(manifest.icons.some(icon => icon.src === 'icon.svg' && icon.type === 'image/svg+xml'));
-  assert.match(sw, /so-shell-25/);
+  assert.match(sw, /so-shell-26/);
 });
