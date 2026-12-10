@@ -579,3 +579,24 @@ test('shared pure helpers have one implementation loaded by both entry points', 
   assert.equal(u.inYrs({y0:2020,y1:2030},2031),false);
   assert.ok(Object.isFrozen(u));
 });
+
+
+test('theme picker exposes the expanded themes and their styles', () => {
+  const main = fs.readFileSync('index.html','utf8');
+  const css = fs.readFileSync('styles.css','utf8');
+  const icon = fs.readFileSync('icon.svg','utf8');
+  const manifest = JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
+  const sw = fs.readFileSync('sw.js','utf8');
+  assert.match(main, /\['caligari','Caligari Dark'/);
+  assert.match(main, /\['office','OFFICE Spreadsheet'/);
+  assert.match(main, /\['scandal-sheet','Vintage Scandal Sheet'/);
+  assert.match(main, /\['dating-sim','Dating Sim'/);
+  assert.match(css, /\[data-theme="caligari"\]\s*\{[^}]*color-scheme:dark/s);
+  for (const theme of ['office','scandal-sheet','dating-sim','gumball']) {
+    assert.ok(css.includes('[data-theme="' + theme + '"]'), theme + ' theme CSS is missing');
+  }
+  assert.match(css, /html\[data-theme="gumball"\] body[^}]*radial-gradient/s);
+  assert.doesNotMatch(icon, /<rect[^>]*width="512"[^>]*height="512"[^>]*fill=/);
+  assert.ok(manifest.icons.some(icon => icon.src === 'icon.svg' && icon.type === 'image/svg+xml'));
+  assert.match(sw, /so-shell-24/);
+});
