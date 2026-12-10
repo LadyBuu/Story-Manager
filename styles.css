@@ -2141,3 +2141,73 @@ html[data-theme="gumball"] body{background-color:#160d2b;background-image:radial
 [data-theme="dating-sim"] .nav[aria-current="page"]{background:#f2e3ff;color:#79559e;border-bottom:2px solid #e653c5}
 [data-theme="dating-sim"] .page-header::after{content:"♥  ✧  ♥";display:block;padding:5px 0 0;color:#df72cc;font-size:11px;letter-spacing:.45em;text-align:center}
 @media(max-width:768px){[data-theme="dating-sim"] body{background-attachment:scroll}}
+
+
+/* Readability refinements: Office workbook headers and tabloid typography. */
+[data-theme="office"] .top{background:#185c38;color:#fff}
+[data-theme="office"] .top h1,
+[data-theme="office"] .top h2,
+[data-theme="office"] .top h3,
+[data-theme="office"] .top strong,
+[data-theme="office"] .top .title,
+[data-theme="office"] .top .brand{color:#fff!important}
+[data-theme="office"] .top a,
+[data-theme="office"] .top button{color:#fff}
+[data-theme="office"] .top .muted,
+[data-theme="office"] .top small{color:#e5f1e8}
+[data-theme="office"] .list-header,
+[data-theme="office"] .list-head,
+[data-theme="office"] .section-head,
+[data-theme="office"] .panel-head,
+[data-theme="office"] .table-head,
+[data-theme="office"] thead th{background:#e2eee5;color:#183d28;font-weight:700;border-color:#aebfb2}
+[data-theme="office"] .list-header *,
+[data-theme="office"] .list-head *,
+[data-theme="office"] .section-head *,
+[data-theme="office"] .panel-head *,
+[data-theme="office"] .table-head *,
+[data-theme="office"] thead th *{color:#183d28}
+
+/* Lighter, cleaner newsprint with deliberately loud front-page typography. */
+[data-theme="scandal-sheet"]{
+ --bg:#f4edcf;--surface:#fff9e9;--surface-2:#eee3c5;
+ --line:#c8b98f;--line-strong:#756044;
+ --fg:#251d17;--fg-2:#554333;--fg-3:#78664f;
+ --accent:#a51f24;--accent-fg:#fff9e9;--accent-soft:rgba(165,31,36,.12);--accent-hover:#c42a30;
+ --scrim:rgba(36,26,10,.5);--overlay:rgba(36,26,10,.5);--overlay-light:rgba(36,26,10,.28);
+ --shadow:3px 4px 0 rgba(65,48,18,.14);
+ --scrollbar-track:#f4edcf;--scrollbar-thumb:#c8b98f;
+ --f-display:Impact,'Arial Narrow','Franklin Gothic Condensed','Arial Black',sans-serif;
+ --f-body:Georgia,'Times New Roman',serif;
+}
+[data-theme="scandal-sheet"] body{
+ background-color:#f4edcf;
+ background-image:radial-gradient(ellipse at 12% 18%,rgba(105,75,25,.07) 0 1px,transparent 2px),radial-gradient(ellipse at 74% 63%,rgba(105,75,25,.06) 0 1px,transparent 2px),repeating-linear-gradient(0deg,rgba(110,83,34,.018) 0 1px,transparent 1px 6px),linear-gradient(135deg,#faf4df,#f0e7c9);
+ background-size:19px 17px,23px 21px,100% 6px,auto;
+}
+[data-theme="scandal-sheet"] .list,
+[data-theme="scandal-sheet"] .detail,
+[data-theme="scandal-sheet"] .sheet{background:rgba(255,249,233,.98);border-color:#b9a982}
+[data-theme="scandal-sheet"] h1,
+[data-theme="scandal-sheet"] h2,
+[data-theme="scandal-sheet"] h3{
+ font-family:Impact,'Arial Narrow','Franklin Gothic Condensed','Arial Black',sans-serif;
+ font-weight:900;text-transform:uppercase;letter-spacing:.045em;color:#251d17;
+}
+[data-theme="scandal-sheet"] h1{
+ font-size:clamp(2rem,5vw,3.35rem);line-height:.96;text-align:center;
+ border-top:5px solid #251d17;border-bottom:7px double #251d17;
+ padding:10px 6px 12px;text-shadow:1px 1px 0 rgba(165,31,36,.16);
+}
+[data-theme="scandal-sheet"] h2{
+ color:#a51f24;border-bottom:3px solid #a51f24;
+ font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:900;
+ letter-spacing:.015em;
+}
+[data-theme="scandal-sheet"] h3{color:#5a211e;letter-spacing:.07em}
+[data-theme="scandal-sheet"] .btn{
+ background:#fff9e9;color:#251d17;border-color:#9c8965;
+ font-family:Impact,'Arial Narrow','Arial Black',sans-serif;
+ text-transform:uppercase;letter-spacing:.025em;
+}
+[data-theme="scandal-sheet"] .chip{background:#eee3c5;color:#493725}
