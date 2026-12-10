@@ -2266,7 +2266,7 @@ function afterLoad(){
 
 /* ---------- theme ---------- */
 function applyTheme(t){
-  t=({pastel:'light',carnival:'dark'})[t]||t;
+  t=({pastel:'light',carnival:'dark',discowing:'dark'})[t]||t;
   var r=document.documentElement;
   if(t && t!=='system') r.setAttribute('data-theme',t);
   else r.removeAttribute('data-theme');
