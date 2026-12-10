@@ -3005,13 +3005,13 @@ function settingsModal(){
     ['kmt','KMT','#000000','#A30000'],['brutalist','Brutalist','#E6E6E6','#FF3300'],
     ['gabe','Gabe','#040814','#ffd700'],['rococo','Rococo','#E8F0F2','#527F96'],
     ['gumball','Gumball','#160d2b','#ff79c8'],['choc-cake','Cake','#2A0B1F','#FF0000'],
-    ['dada','Dada','#E8E5DF','#D4A32A'],['caligari','Caligari Dark','#08090d','#d4473e'],
-    ['office','OFFICE Spreadsheet','#e9eee9','#217346'],
-    ['scandal-sheet','Vintage Scandal Sheet','#d8c77f','#9f2925'],
+    ['dada','Dada','#E8E5DF','#D4A32A'],['caligari','Caligari','#08090d','#d4473e'],
+    ['office','Spreadsheet','#e9eee9','#217346'],
+    ['scandal-sheet','Scandal','#d8c77f','#9f2925'],
     ['dating-sim','Dating Sim','#f7efff','#e653c5'],
     ['gits','GITS','#07080c','#ff1a8c'],['ukiyo-e','Ukiyo-e','#F4EAD5','#234F70'],
     ['grotesque','Grotesque','#0d0a0a','#7A2424'],['maximal','Maximal','#fff0fb','#ff2ea6'],
-    ['ulk','ULK','#0a0000','#ff0000'],['discowing','Discowing','#F8A342','#0080FF']];
+    ['ulk','ULK','#0a0000','#ff0000']];
   h+='<div class="sec"><h3>Theme</h3><div class="themegrid" role="group" aria-label="Theme">'+THEMES.map(function(v){return '<button data-act="theme" data-v="'+v[0]+'" title="'+esc(v[1])+'" aria-pressed="'+(t===v[0])+'"'+(v[0]==='system'?' style="grid-column:1/-1"':'')+'>'+(v[2]?'<i class="thsw" style="background:'+v[2]+';box-shadow:inset -7px 0 0 '+v[3]+'"></i>':'<i class="thsw sys"></i>')+'<span class="tn">'+esc(v[1])+'</span></button>'+(v[0]==='system'?'<div class="thcol">Dark</div><div class="thcol">Light</div>':'')}).join('')+'</div></div>';
   if(p){
     h+='<div class="sec"><h3>This project</h3><label class="lab" for="sp-n">Name</label><input class="in" id="sp-n" data-bind="projects:'+p.id+':name" value="'+esc(p.name)+'">'+
