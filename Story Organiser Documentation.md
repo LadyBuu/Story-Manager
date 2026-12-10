@@ -165,8 +165,8 @@ The app reads your Word files to learn their headings and word counts. It change
 
 ### Reading and syncing
 
-- **Manuscript folder.** Choose it once (Settings, OneDrive). The app scans it, including subfolders, and links each file by its OneDrive id, so renaming or moving a file does not break the link.
-- **Syncing.** While you work, the app checks the folder. Files that changed are read again; files it does not know are offered in the New files picker; files in a Deleted or Trash folder are ignored.
+- **Manuscript folder.** Choose it once (Settings, OneDrive). The app scans it, including subfolders, and links each file by its OneDrive id, so renaming or moving a file does not break the link. The working folder named `sefeito` is excluded completely, including its contents. Folder-name matching is case-insensitive.
+- **Syncing.** While you work, the app checks the folder. Files that changed are read again; files it does not know are offered in the New files picker; files in a Deleted or Trash folder are recognised as deleted rather than offered as new documents. The `sefeito` folder is not scanned and cannot affect document status.
 - **What the app sees.** The Settings, OneDrive scan shows what is new, renamed, changed, missing, skipped or up to date, with a button to add and refresh.
 - **Portraits folder.** Images named after a character (for example `Danielle Stewart.jpg`) become that character's portrait. An image named after an arc becomes the arc's cover.
 
