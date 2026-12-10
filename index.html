@@ -5881,6 +5881,8 @@ async function odScan(folder){
         var it=j.value[i], ri=it.remoteItem, isF=!!(it.folder||(ri&&ri.folder));
         if(isF){
           if(it.name.charAt(0)==='.')continue;
+          // Working/replacement folders are deliberately invisible to manuscript discovery.
+          if(String(it.name||'').trim().toLowerCase()==='sefeito')continue;
           if(depth>=10){skipped.push(it.name+' (too deep)');continue}
           folders++;
           var dr=(ri&&ri.parentReference&&ri.parentReference.driveId)||drive||'', nid=(ri&&ri.id)||it.id;
