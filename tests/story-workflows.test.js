@@ -591,7 +591,8 @@ test('theme picker exposes the expanded themes and their styles', () => {
   assert.match(main, /\['office','Spreadsheet'/);
   assert.match(main, /\['scandal-sheet','Scandal'/);
   assert.match(main, /\['dating-sim','Dating Sim'/);
-  assert.doesNotMatch(main, /discowing|Discowing/);\n  assert.match(css, /illuminated[\s\S]*?border-bottom:3px double/);
+  assert.doesNotMatch(main, /discowing|Discowing/);
+  assert.match(css, /illuminated[\s\S]*?border-bottom:3px double/);
   assert.match(css, /\[data-theme="caligari"\]\s*\{[^}]*color-scheme:dark/s);
   for (const theme of ['office','scandal-sheet','dating-sim','gumball']) {
     assert.ok(css.includes('[data-theme="' + theme + '"]'), theme + ' theme CSS is missing');
