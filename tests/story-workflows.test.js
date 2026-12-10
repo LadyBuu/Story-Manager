@@ -555,7 +555,7 @@ test('shared pure helpers have one implementation loaded by both entry points', 
   assert.ok(main.indexOf('shared-utils.js') < main.indexOf('<script>'));
   assert.ok(calendar.indexOf('shared-utils.js') < calendar.indexOf('<script>'));
   assert.match(serviceWorker, /'shared-utils\.js'/);
-  assert.match(serviceWorker, /var C='so-shell-22'/);
+  assert.match(serviceWorker, /var C='so-shell-24'/);
   for (const name of ['getPath','slugOf','ordinal','dayWord','kY','kO','kD','inYrs']) {
     assert.ok(shared.includes(name + ': function'));
     assert.doesNotMatch(main, new RegExp('function\\s+' + name + '\\s*\\('));
