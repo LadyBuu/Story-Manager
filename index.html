@@ -4627,16 +4627,16 @@ unlink:function(el){
   var owner=el.dataset.owner,obj,arr;
   if(owner==='chapter'){var p=el.dataset.id.split('|');obj=byId('documents',p[0]);var hd=obj&&(obj.headings||[]).find(function(x){return x.id===p[1]});arr=hd&&hd.notes}
   else{obj=byId(owner==='projects'?'projects':'arcs',el.dataset.id);arr=obj&&obj.notes}
-  var n=(arr||[]).find(function(x){return x.id===el.dataset.nid});if(!n||!obj)return;n.state=NOTE_STATES[(NOTE_STATES.indexOf(n.state||'open')+1)%3];save(owner==='chapter'?'documents':'arcs',obj);render();
+  var n=(arr||[]).find(function(x){return x.id===el.dataset.nid});if(!n||!obj)return;n.state=NOTE_STATES[(NOTE_STATES.indexOf(n.state||'open')+1)%3];save(owner==='chapter'?'documents':owner==='projects'?'projects':'arcs',obj);render();
 },
 'entity-note-del':function(el){
   var owner=el.dataset.owner,obj,arr;
   if(owner==='chapter'){var p=el.dataset.id.split('|');obj=byId('documents',p[0]);var hd=obj&&(obj.headings||[]).find(function(x){return x.id===p[1]});arr=hd&&hd.notes}
-  else{obj=byId('arcs',el.dataset.id);arr=obj&&obj.notes}
+  else{obj=byId(owner==='projects'?'projects':'arcs',el.dataset.id);arr=obj&&obj.notes}
   if(!obj||!arr)return;
   if(owner==='chapter'){hd.notes=arr.filter(function(x){return x.id!==el.dataset.nid})}
   else obj.notes=arr.filter(function(x){return x.id!==el.dataset.nid});
-  save(owner==='chapter'?'documents':'arcs',obj);render();
+  save(owner==='chapter'?'documents':owner==='projects'?'projects':'arcs',obj);render();
 },
 refresh:function(el){S.refreshId=el.dataset.id;$('#fileRefresh').click()},
 'copy-link':function(el){
