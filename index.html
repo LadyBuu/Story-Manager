@@ -5632,7 +5632,7 @@ function revModal(){
     '<div class="lab" style="margin-top:8px">'+esc(n.kind||'Revision')+' · '+esc(NOTE_LABEL[st])+'</div>'+
     '<textarea class="in" id="revText" data-change="rev-text" aria-label="Comment text">'+esc(n.text)+'</textarea></div>'+
     '<div class="actions" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" data-act="rev-back"'+(m.i?'':' disabled')+'>'+ic('chevron-left',16)+'Previous</button><button class="btn" data-act="rev-next">Next'+ic('chevron-right',16)+'</button><button class="btn primary" data-act="rev-done">'+ic('check',16)+'Done</button><button class="btn" data-act="rev-doing">In progress</button>'+
-    +(it.d?'<button class="btn" data-act="read-open" data-id="'+it.d.id+'" data-hid="'+it.hid+'">Read it</button><button class="btn" data-act="chap-go" data-id="'+it.d.id+'" data-hid="'+it.hid+'">Open</button>':'')+'</div>';
+    (it.d?'<button class="btn" data-act="read-open" data-id="'+it.d.id+'" data-hid="'+it.hid+'">Read it</button><button class="btn" data-act="chap-go" data-id="'+it.d.id+'" data-hid="'+it.hid+'">Open</button>':'')+'</div>';
 }
 function revCount(){var n=0;['documents','arcs','projects'].forEach(function(c){P(c).forEach(function(o){if(c!=='documents'||!isTrashed(o))(o.notes||[]).forEach(function(x){if((x.state||'open')!=='done')n++})})});return n}
 function revCur(){var m=S.modal;if(!m||m.type!=='revpass')return null;var l=revList(m);return l[m.i]||null}
