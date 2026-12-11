@@ -3022,6 +3022,7 @@ function settingsModal(){
       '<label class="lab" for="sp-cl" style="margin-top:12px">Chapter heading level</label><select class="in" id="sp-cl" data-bind="projects:'+p.id+':chapterLevel">'+[1,2,3,4].map(function(l){return '<option value="'+l+'"'+((parseInt(p.chapterLevel,10)||2)===l?' selected':'')+'>Heading '+l+(label(l)?' ('+esc(label(l))+')':'')+'</option>'}).join('')+'</select><p class="hint" style="margin-top:4px">Headings at this level are the chapters inside each file. They carry the date, POV, characters and locations.</p>'+
       '<label class="lab" style="margin-top:12px">Word heading levels</label><p class="hint" style="margin-bottom:8px">Names shown beside each heading level in a document structure.</p><div class="fgrid" style="margin-top:0">'+
       [1,2,3,4].map(function(l){return '<div><label class="lab" for="sp-l'+l+'">Heading '+l+'</label><input class="in" id="sp-l'+l+'" data-bind="projects:'+p.id+':labels.'+l+'" value="'+esc(label(l))+'"></div>'}).join('')+'</div></div>';
+    h+=entityNotesHtml('projects',p.id,p.notes||[]);
   }
   if(p){h+='<div class="sec"><h3>Versions</h3><p class="hint">Canon, Alternate and Trashed are built in. Add your own, such as Draft 1 or Cut. They show up everywhere you pick a version, and as export filters. Only Canon counts as canon for Canon only reading.</p>'+
     (p.versions||[]).map(function(v){return '<div class="addrow"><input class="in" data-change="ver-name" data-id="'+v.id+'" value="'+esc(v.name)+'" aria-label="Version name"><button class="btn" data-act="ver-del" data-id="'+v.id+'" aria-label="Remove '+esc(v.name)+'">'+ic('x',14)+'</button></div>'}).join('')+
@@ -4457,8 +4458,8 @@ clear:function(el){
 },
 'chk-ign':function(el){var pr=proj();if(!pr)return;var a=pr.ignore||[],k=el.dataset.k,i=a.indexOf(k);if(i>-1)a.splice(i,1);else a.push(k);pr.ignore=a;save('projects',pr);holKeep()},
 'rev-open':function(){S.modal={type:'revpass',i:0,doing:true,kinds:{Revision:true,Continuity:true,Ideas:true},seen:false};renderModal()},
-'rev-done':function(){var c=revCur();if(!c)return;c.n.state='done';save('documents',c.d);S.modal.seen=true;var l=revList(S.modal);if(S.modal.i>=l.length&&l.length)S.modal.i=l.length;renderModal();render()},
-'rev-doing':function(){var c=revCur();if(!c)return;c.n.state='doing';save('documents',c.d);S.modal.i++;renderModal();render()},
+'rev-done':function(){var c=revCur();if(!c)return;c.n.state='done';save(c.coll,c.obj);S.modal.seen=true;var l=revList(S.modal);if(S.modal.i>=l.length&&l.length)S.modal.i=l.length;renderModal();render()},
+'rev-doing':function(){var c=revCur();if(!c)return;c.n.state='doing';save(c.coll,c.obj);S.modal.i++;renderModal();render()},
 'rev-next':function(){var l=revList(S.modal);S.modal.i=Math.min(l.length,S.modal.i+1);renderModal()},
 'rev-back':function(){var l=revList(S.modal);S.modal.i=Math.max(0,Math.min(l.length-1,S.modal.i===l.length?l.length-1:S.modal.i-1));renderModal()},
 'rev-again':function(){S.modal.i=0;renderModal()},
@@ -4619,13 +4620,13 @@ unlink:function(el){
   var owner=el.dataset.owner,id=el.dataset.id,kind=el.dataset.kind,inp=document.getElementById('entityNote-'+owner+'-'+id+'-'+kind),t=(inp&&inp.value||'').trim();if(!t)return;
   var obj,arr;
   if(owner==='chapter'){var p=id.split('|');obj=byId('documents',p[0]);var hd=obj&&(obj.headings||[]).find(function(x){return x.id===p[1]});if(!hd)return;arr=hd.notes||(hd.notes=[])}
-  else{obj=byId('arcs',id);if(!obj)return;arr=obj.notes||(obj.notes=[])}
-  arr.push({id:uid(),kind:kind,text:t,state:'open'});save(owner==='chapter'?'documents':'arcs',obj);render();
+  else{obj=byId(owner==='projects'?'projects':'arcs',id);if(!obj)return;arr=obj.notes||(obj.notes=[])}
+  arr.push({id:uid(),kind:kind,text:t,state:'open'});save(owner==='chapter'?'documents':owner==='projects'?'projects':'arcs',obj);render();
 },
 'entity-note-cycle':function(el){
   var owner=el.dataset.owner,obj,arr;
   if(owner==='chapter'){var p=el.dataset.id.split('|');obj=byId('documents',p[0]);var hd=obj&&(obj.headings||[]).find(function(x){return x.id===p[1]});arr=hd&&hd.notes}
-  else{obj=byId('arcs',el.dataset.id);arr=obj&&obj.notes}
+  else{obj=byId(owner==='projects'?'projects':'arcs',el.dataset.id);arr=obj&&obj.notes}
   var n=(arr||[]).find(function(x){return x.id===el.dataset.nid});if(!n||!obj)return;n.state=NOTE_STATES[(NOTE_STATES.indexOf(n.state||'open')+1)%3];save(owner==='chapter'?'documents':'arcs',obj);render();
 },
 'entity-note-del':function(el){
@@ -4795,7 +4796,7 @@ var CH={
 'x-f':function(t){var m=S.modal;if(!m||m.type!=='xport')return;var nm=$('#xName');if(nm)m.name=nm.value;m.sel[t.dataset.f][t.dataset.v]=t.checked;m.err='';holKeep()},
 'x-mark':function(t){var m=S.modal;if(m&&m.type==='xport'){var nm=$('#xName');if(nm)m.name=nm.value;m.mark=t.checked}},
 'cgap':function(t){S.cgap=parseInt(t.value,10)||30;render()},
-'rev-text':function(t){var c=revCur();if(!c)return;c.n.text=t.value;save('documents',c.d)},
+'rev-text':function(t){var c=revCur();if(!c)return;c.n.text=t.value;save(c.coll,c.obj)},
 'rev-kind':function(t){S.modal.kinds[t.dataset.k]=t.checked;S.modal.i=0;renderModal()},
 'rev-doing':function(t){S.modal.doing=t.checked;S.modal.i=0;renderModal()},
 'ver-name':function(t){var pr=proj(),v=pr&&(pr.versions||[]).find(function(x){return x.id===t.dataset.id});if(!v)return;var n=(t.value||'').trim();if(!n){t.value=v.name;return}v.name=n;save('projects',pr);render()},
@@ -4850,8 +4851,8 @@ document.addEventListener('input',function(e){
   if(d.entitynote){
     var ep=d.entitynote.split(':'),owner=ep[0],obj,arr;
     if(owner==='chapter'){var cp0=ep[1].split('|');obj=byId('documents',cp0[0]);var hd0=obj&&(obj.headings||[]).find(function(x){return x.id===cp0[1]});arr=hd0&&hd0.notes}
-    else{obj=byId('arcs',ep[1]);arr=obj&&obj.notes}
-    var en=(arr||[]).find(function(x){return x.id===ep[2]});if(!en||!obj)return;en[ep[3]]=t.value;save(owner==='chapter'?'documents':'arcs',obj);return;
+    else{obj=byId(owner==='projects'?'projects':'arcs',ep[1]);arr=obj&&obj.notes}
+    var en=(arr||[]).find(function(x){return x.id===ep[2]});if(!en||!obj)return;en[ep[3]]=t.value;save(owner==='chapter'?'documents':owner==='projects'?'projects':'arcs',obj);return;
   }
   if(d.note){
     var np=d.note.split(':'), nd=byId('documents',np[0]);if(!nd)return;
@@ -5602,18 +5603,21 @@ function revList(m){
   var items=rdItems(), first={}, idxOf={};
   items.forEach(function(it,i){if(first[it.d.id]==null)first[it.d.id]=i;(idxOf[it.d.id]=idxOf[it.d.id]||[]).push([i,it])});
   var out=[];
-  P('documents').filter(function(d){return !isTrashed(d)}).forEach(function(d){
-    (d.notes||[]).forEach(function(n,ni){
+  function addNotes(coll,obj,label,posBase){
+    (obj.notes||[]).forEach(function(n,ni){
       var st=n.state||'open';if(st==='done'||(st==='doing'&&!m.doing)||!m.kinds[n.kind||'Revision'])return;
-      var pos=first[d.id]!=null?first[d.id]-.5:1e6+(d.order||0)*100, hid='';
-      if(n.h){
-        var hh=(d.headings||[]).find(function(x){return x.title===n.h});if(hh)hid=hh.id;
-        (idxOf[d.id]||[]).forEach(function(pr){var it=pr[1];if(it.h&&hh&&kin(d,it.h).indexOf(hh)>-1&&pos<first[d.id]){pos=pr[0]}});
-        if(hh&&first[d.id]!=null){var hit=(idxOf[d.id]||[]).find(function(pr){return pr[1].h&&kin(d,pr[1].h).indexOf(hh)>-1});if(hit)pos=hit[0]}
+      var pos=posBase+ni/1000,hid='',d=null;
+      if(coll==='documents'){
+        d=obj;pos=first[d.id]!=null?first[d.id]-.5:1e6+(d.order||0)*100;
+        if(n.h){var hh=(d.headings||[]).find(function(x){return x.title===n.h});if(hh)hid=hh.id;
+          var hit=(idxOf[d.id]||[]).find(function(pr){return pr[1].h&&hh&&kin(d,pr[1].h).indexOf(hh)>-1});if(hit)pos=hit[0];}
       }
-      out.push({d:d,n:n,pos:pos+ni/1000,hid:hid});
+      out.push({coll:coll,obj:obj,d:d,n:n,pos:pos,hid:hid,label:label});
     });
-  });
+  }
+  P('documents').filter(function(d){return !isTrashed(d)}).forEach(function(d){addNotes('documents',d,d.title||'Untitled document',first[d.id]!=null?first[d.id]-.5:1e6+(d.order||0)*100)});
+  P('arcs').forEach(function(a){addNotes('arcs',a,'Arc: '+(a.name||'Untitled'),2e6+(a.order||0)*100)});
+  var pr=proj();if(pr)addNotes('projects',pr,'Project: '+(pr.name||'Untitled'),3e6);
   return out.sort(function(a,b){return a.pos-b.pos});
 }
 function revModal(){
@@ -5624,13 +5628,13 @@ function revModal(){
   if(m.i<0)m.i=0;
   var it=list[m.i], n=it.n, st=n.state||'open';
   return '<h2>Revision pass <span class="cnt">'+(m.i+1)+' of '+tot+'</span></h2>'+kinds+
-    '<div class="sec" style="margin:0 0 10px"><div class="hint" style="margin:0">'+esc(it.d.title||'Untitled')+(n.h?' · '+esc(n.h):' · whole file')+'</div>'+
+    '<div class="sec" style="margin:0 0 10px"><div class="hint" style="margin:0">'+esc(it.label)+(n.h?' · '+esc(n.h):it.d?' · whole file':'')+'</div>'+
     '<div class="lab" style="margin-top:8px">'+esc(n.kind||'Revision')+' · '+esc(NOTE_LABEL[st])+'</div>'+
     '<textarea class="in" id="revText" data-change="rev-text" aria-label="Comment text">'+esc(n.text)+'</textarea></div>'+
     '<div class="actions" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn" data-act="rev-back"'+(m.i?'':' disabled')+'>'+ic('chevron-left',16)+'Previous</button><button class="btn" data-act="rev-next">Next'+ic('chevron-right',16)+'</button><button class="btn primary" data-act="rev-done">'+ic('check',16)+'Done</button><button class="btn" data-act="rev-doing">In progress</button>'+
-    '<button class="btn" data-act="read-open" data-id="'+it.d.id+'" data-hid="'+it.hid+'">Read it</button><button class="btn" data-act="chap-go" data-id="'+it.d.id+'" data-hid="'+it.hid+'">Open</button></div>';
+    +(it.d?'<button class="btn" data-act="read-open" data-id="'+it.d.id+'" data-hid="'+it.hid+'">Read it</button><button class="btn" data-act="chap-go" data-id="'+it.d.id+'" data-hid="'+it.hid+'">Open</button>':'')+'</div>';
 }
-function revCount(){var n=0;P('documents').forEach(function(d){if(!isTrashed(d))(d.notes||[]).forEach(function(x){if((x.state||'open')!=='done')n++})});return n}
+function revCount(){var n=0;['documents','arcs','projects'].forEach(function(c){P(c).forEach(function(o){if(c!=='documents'||!isTrashed(o))(o.notes||[]).forEach(function(x){if((x.state||'open')!=='done')n++})})});return n}
 function revCur(){var m=S.modal;if(!m||m.type!=='revpass')return null;var l=revList(m);return l[m.i]||null}
 
 /* ---------- OneDrive (Microsoft sign-in + Graph) ---------- */
