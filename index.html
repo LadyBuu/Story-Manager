@@ -3014,11 +3014,7 @@ function settingsModal(){
   if(p){h+='<div class="sec"><h3>Versions</h3><p class="hint">Canon, Alternate and Trashed are built in. Add your own, such as Draft 1 or Cut. They show up everywhere you pick a version, and as export filters. Only Canon counts as canon for Canon only reading.</p>'+
     (p.versions||[]).map(function(v){return '<div class="addrow"><input class="in" data-change="ver-name" data-id="'+v.id+'" value="'+esc(v.name)+'" aria-label="Version name"><button class="btn" data-act="ver-del" data-id="'+v.id+'" aria-label="Remove '+esc(v.name)+'">'+ic('x',14)+'</button></div>'}).join('')+
     '<div class="addrow"><input class="in" id="verIn" data-enter="ver-add" placeholder="New version name" aria-label="New version name"><button class="btn" data-act="ver-add">Add</button></div></div>'}
-  var lc=null;try{lc=JSON.parse(localStorage.getItem('so-last-clear')||'null')}catch(e){}
-  h+='<div class="sec"><h3>Characters</h3><div class="actions" style="justify-content:flex-start"><button class="btn" data-act="pref-av" aria-pressed="'+showAv()+'">Portraits in lists: '+(showAv()?'On':'Off')+'</button>'+(P('characters').length?'<button class="btn" data-act="export-hollow">Export characters (Hollow format)</button>':'')+'</div>'+
-    (lc&&lc.pid===S.pid?'<p class="hint" style="margin-top:8px">Last clear: '+lc.n+' '+esc(lc.coll)+' on '+esc(fmtDate(lc.at))+'.</p><button class="btn" data-act="restore-clear">Restore what I last cleared</button>':'')+'</div>';
-  h+='<div class="sec"><h3>Backup</h3><p class="hint">Your structure and notes can be exported as a JSON file at any time. Restoring a backup replaces items that share an id and adds the rest.</p><div class="actions" style="justify-content:flex-start;margin-top:8px">'+
-    (p?'<button class="btn" data-act="export" data-all="0">Export this project</button>':'')+'<button class="btn" data-act="export" data-all="1">Export everything</button><button class="btn" data-act="import-backup">Restore a backup or import characters</button></div>'+(p?'<p class="hint" style="margin-top:12px">Reuse your world in another project: take only the calendar, World and sky and painted days, with locations if you like, and nothing else.</p><div class="actions" style="justify-content:flex-start;margin-top:6px"><button class="btn" data-act="kit-open">Export calendar and world</button><button class="btn" data-act="import-backup">Import calendar and world</button></div>':'')+'</div>';
+  h+='<div class="sec"><h3>Character display</h3><button class="btn" data-act="pref-av" aria-pressed="'+showAv()+'">Portraits in lists: '+(showAv()?'On':'Off')+'</button></div>';
   h+=odSettings();
   if(p)h+='<div class="sec"><button class="btn danger" data-act="del" data-coll="projects" data-id="'+p.id+'">'+ic('trash')+'Delete this project</button></div>';
   return h+'<div class="actions"><button class="btn primary" data-act="close">Done</button></div>';
@@ -5519,14 +5515,19 @@ var CTYPES=[['death','Appears after their death year'],['birth','Appears before 
 function cIgnored(){var pr=proj();return (pr&&pr.ignore)||[]}
 function toolsModal(){
   var n=P('documents').filter(function(d){return !isTrashed(d)}).length, rc=revCount(), fine=('webkitdirectory' in HTMLInputElement.prototype)&&window.matchMedia&&matchMedia('(pointer:fine)').matches;
+  var chars=P('characters').length, lc=null;
+  try{lc=JSON.parse(localStorage.getItem('so-last-clear')||'null')}catch(e){}
+  var hasClear=!!(lc&&lc.pid===S.pid), hasProject=!!proj();
   var t=function(act,name,sub,extra){return '<button class="tool" data-act="tool" data-do="'+act+'"'+(extra||'')+'><b>'+name+'</b><small>'+sub+'</small></button>'};
   var sec=function(title,btns){btns=btns.filter(Boolean);return btns.length?'<div class="lab" style="margin-top:12px">'+title+'</div><div class="tgrid">'+btns.join('')+'</div>':''};
   return '<h2>Tools</h2><div data-hl style="max-height:62vh;overflow:auto">'+
-    sec('Add',[t('new-doc','Blank document','A document with no Word file yet'),t('sched-all','Schedules','Timetables attached to dates'),(fine||S.mode==='od')?t('add-folder','Whole folder','Pick a folder of .docx files'):'']) +
-    sec('Order',[t('routes','Routes','Add or edit alternate routes')]) +
-    sec('Review',n?[t('revnotes-open','Revision (add notes)','Add and manage document revision notes'),t('dups-open','Find repeats','Find chapters with matching names or text'),t('auto-date','Order by date','Sort the chapter list by story date'),t('chk-open','Checks','Dates and POV that do not add up'),t('rev-open','Revision pass'+(rc?' · '+rc:''),'Every open comment, in reading order')]:[]) +
-    sec('Output',n?[t('x-open','Export','Headings only, filtered by route, version or tag')]:[]) +
-    sec('Housekeeping',n?[t('clear','Trash all documents','Undo is available straight after',' data-coll="documents"')]:[]) +
+    sec('Create',[t('new-doc','Blank document','Start a document without a Word file')]) +
+    sec('Import',[(fine||S.mode==='od')?t('add-folder','Whole folder','Bring in a folder of .docx files'):'',ghLinked()?t('gha-open','GitHub Markdown','Add Markdown files from the connected repository'):'',t('import-backup','Restore backup or import data','Restore a project, characters, calendar or world')]) +
+    sec('Planning',[t('sched-all','Schedules','Manage character timetables and dates')]) +
+    sec('Order',[t('routes','Routes','Add or edit alternate routes'),n?t('auto-date','Order by date','Sort the chapter list by story date'):'']) +
+    sec('Review',[n?t('revnotes-open','Revision (add notes)','Add and manage document revision notes'):'',n?t('dups-open','Find repeats','Find chapters with matching names or text'):'',n?t('chk-open','Checks','Dates and POV that do not add up'):'',n?t('rev-open','Revision pass'+(rc?' · '+rc:''),'Work through outstanding notes in reading order'):'']) +
+    sec('Export',[n?t('x-open','Document export','Headings only, filtered by route, version or tag'):'',chars?t('export-hollow','Character export','Export characters in Hollow format'):'',hasProject?t('export','Export this project','Download this project’s structure and notes',' data-all="0"'):'',t('export','Export everything','Download all projects and data',' data-all="1"'),hasProject?t('kit-open','Calendar and world','Export calendar, world and painted days'):'']) +
+    sec('Housekeeping',[n?t('clear','Trash all documents','Undo is available straight after',' data-coll="documents"'):'',hasClear?t('restore-clear','Restore last clear','Undo the most recent bulk clear'):'']) +
     '</div><div class="actions"><button class="btn" data-act="tools-back">‹ Back to Documents</button><button class="btn primary" data-act="close">Done</button></div>';
 }
 function checksModal(){
