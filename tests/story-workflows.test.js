@@ -41,9 +41,10 @@ function test(name, fn) {
 }
 
 test('project and arc revision notes are included in the revision pass', () => {
-  assert.match(source,/entityNotesHtml\\('projects',p\\.id,p\\.notes\\|\\|\\[\\]\\)/);
-  assert.match(source,/addNotes\\('arcs',a,'Arc: '/);\n  assert.match(source,/addNotes\\('projects',pr,'Project: '/);
-  assert.match(source,/save\\(c\\.coll,c\\.obj\\)/);
+  assert.ok(source.includes("entityNotesHtml('projects',p.id,p.notes||[])"));
+  assert.ok(source.includes("addNotes('arcs',a,'Arc: '"));
+  assert.ok(source.includes("addNotes('projects',pr,'Project: '"));
+  assert.ok(source.includes("save(c.coll,c.obj)"));
 });
 test('OneDrive discovery skips the sefeito working folder but keeps normal subfolder scanning and Deleted handling', () => {
   assert.match(source,/toLowerCase\(\)==='sefeito'\)continue/);
