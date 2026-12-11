@@ -40,7 +40,12 @@ function test(name, fn) {
   catch (error) { console.error('✗ ' + name + '\n' + error.stack); process.exitCode = 1; }
 }
 
-test('project and arc revision notes are included in the revision pass', () => {\n  assert.match(source,/entityNotesHtml\\('projects',p\\.id,p\\.notes\\|\\|\\[\\]\\)/);\n  assert.match(source,/addNotes\\('arcs',a,'Arc: '/);\n  assert.match(source,/addNotes\\('projects',pr,'Project: '/);\n  assert.match(source,/save\\(c\\.coll,c\\.obj\\)/);\n});\ntest('OneDrive discovery skips the sefeito working folder but keeps normal subfolder scanning and Deleted handling', () => {
+test('project and arc revision notes are included in the revision pass', () => {
+  assert.match(source,/entityNotesHtml\\('projects',p\\.id,p\\.notes\\|\\|\\[\\]\\)/);
+  assert.match(source,/addNotes\\('arcs',a,'Arc: '/);\n  assert.match(source,/addNotes\\('projects',pr,'Project: '/);
+  assert.match(source,/save\\(c\\.coll,c\\.obj\\)/);
+});
+test('OneDrive discovery skips the sefeito working folder but keeps normal subfolder scanning and Deleted handling', () => {
   assert.match(source,/toLowerCase\(\)==='sefeito'\)continue/);
   assert.match(source,/del\|\|\/delet\|trash\|recycle\|removed\/i\.test\(it\.name\)/);
   assert.match(source,/walk\(dr,nid,rel\.concat\(it\.name\),depth\+1/);
