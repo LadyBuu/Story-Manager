@@ -2934,6 +2934,7 @@ function renderModal(){
   else if(m.type==='char-sched-import')inner=charScheduleImportModal();
   else if(m.type==='char-sched-view')inner=charScheduleViewModal();
   else if(m.type==='revpass')inner=revModal();
+  else if(m.type==='revnotes')inner=revNotesModal();
   else if(m.type==='missmove'){
     var md=byId('documents',m.id), mh=md&&(md.headings||[]).find(function(x){return x.id===m.hid});
     inner='<h2>Move the info for “'+esc(mh?mh.title:'')+'”</h2><p class="hint">Pick the heading it belongs to now. Dates, POV, characters, locations, tags, summary and comments are carried over.</p><div data-hl style="max-height:48vh;overflow:auto;border-top:1px solid var(--line)">'+((md&&md.headings)||[]).filter(function(x){return !x.missing&&!x.moved&&x.id!==m.hid}).map(function(x){return '<button class="pickrow" data-act="miss-do" data-to="'+x.id+'"><span style="padding-left:'+(Math.max(0,x.level-1)*12)+'px">'+esc(x.title)+'</span></button>'}).join('')+'</div><div class="actions"><button class="btn" data-act="close">Cancel</button></div>';
@@ -4458,6 +4459,12 @@ clear:function(el){
 },
 'chk-ign':function(el){var pr=proj();if(!pr)return;var a=pr.ignore||[],k=el.dataset.k,i=a.indexOf(k);if(i>-1)a.splice(i,1);else a.push(k);pr.ignore=a;save('projects',pr);holKeep()},
 'rev-open':function(){S.modal={type:'revpass',i:0,doing:true,kinds:{Revision:true,Continuity:true,Ideas:true},seen:false};renderModal()},
+'revnotes-open':function(){S.modal={type:'revnotes',id:(P('documents').filter(function(x){return !isTrashed(x)})[0]||{}).id||'',kind:'Revision',fromTools:true};renderModal()},
+'revnote-add':function(){var m=S.modal,d=byId('documents',m&&m.id),inp=$('#revNoteText');if(!d||!inp)return;var t=(inp.value||'').trim();if(!t)return;d.notes=d.notes||[];d.notes.push({id:uid(),kind:m.kind||'Revision',text:t,state:'open',h:''});save('documents',d);renderModal();render()},
+'revnote-cycle':function(el){var m=S.modal,d=byId('documents',m&&m.id),n=d&&(d.notes||[]).find(function(x){return x.id===el.dataset.nid});if(!n)return;n.state=NOTE_STATES[(NOTE_STATES.indexOf(n.state||'open')+1)%3];save('documents',d);renderModal();render()},
+'revnote-del':function(el){var m=S.modal,d=byId('documents',m&&m.id);if(!d)return;d.notes=(d.notes||[]).filter(function(x){return x.id!==el.dataset.nid});save('documents',d);renderModal();render()},
+'revnotes-doc':function(el){if(S.modal){S.modal.id=el.value;renderModal()}},
+'revnotes-kind':function(el){if(S.modal){S.modal.kind=el.value;renderModal()}},
 'rev-done':function(){var c=revCur();if(!c)return;c.n.state='done';save(c.coll,c.obj);S.modal.seen=true;var l=revList(S.modal);if(S.modal.i>=l.length&&l.length)S.modal.i=l.length;renderModal();render()},
 'rev-doing':function(){var c=revCur();if(!c)return;c.n.state='doing';save(c.coll,c.obj);S.modal.i++;renderModal();render()},
 'rev-next':function(){var l=revList(S.modal);S.modal.i=Math.min(l.length,S.modal.i+1);renderModal()},
@@ -5535,7 +5542,7 @@ function toolsModal(){
   return '<h2>Tools</h2><div data-hl style="max-height:62vh;overflow:auto">'+
     sec('Add',[t('new-doc','Blank document','A document with no Word file yet'),t('sched-all','Schedules','Timetables attached to dates'),(fine||S.mode==='od')?t('add-folder','Whole folder','Pick a folder of .docx files'):'']) +
     sec('Order',[t('routes','Routes','Add or edit alternate routes')]) +
-    sec('Review',n?[t('dups-open','Find repeats','Find chapters with matching names or text'),t('auto-date','Order by date','Sort the chapter list by story date'),t('chk-open','Checks','Dates and POV that do not add up'),t('rev-open','Revision pass'+(rc?' · '+rc:''),'Every open comment, in reading order')]:[]) +
+    sec('Review',n?[t('revnotes-open','Revision (add notes)','Add and manage document revision notes'),t('dups-open','Find repeats','Find chapters with matching names or text'),t('auto-date','Order by date','Sort the chapter list by story date'),t('chk-open','Checks','Dates and POV that do not add up'),t('rev-open','Revision pass'+(rc?' · '+rc:''),'Every open comment, in reading order')]:[]) +
     sec('Output',n?[t('x-open','Export','Headings only, filtered by route, version or tag')]:[]) +
     sec('Housekeeping',n?[t('clear','Trash all documents','Undo is available straight after',' data-coll="documents"')]:[]) +
     '</div><div class="actions"><button class="btn" data-act="tools-back">‹ Back to Documents</button><button class="btn primary" data-act="close">Done</button></div>';
@@ -5619,6 +5626,13 @@ function revList(m){
   P('arcs').forEach(function(a){addNotes('arcs',a,'Arc: '+(a.name||'Untitled'),2e6+(a.order||0)*100)});
   var pr=proj();if(pr)addNotes('projects',pr,'Project: '+(pr.name||'Untitled'),3e6);
   return out.sort(function(a,b){return a.pos-b.pos});
+}
+function revNotesModal(){
+  var m=S.modal,docs=P('documents').filter(function(d){return !isTrashed(d)}),d=byId('documents',m.id);
+  if(!d&&docs.length){d=docs[0];m.id=d.id}
+  var opts=docs.map(function(x){return '<option value="'+x.id+'"'+(d&&x.id===d.id?' selected':'')+'>'+esc(x.title||'Untitled document')+'</option>'}).join('');
+  var notes=(d&&d.notes||[]).map(function(n){var st=n.state||'open';return '<div class="note '+st+'"><button class="ns" data-act="revnote-cycle" data-nid="'+n.id+'" aria-label="'+NOTE_LABEL[st]+'. Change status" title="'+NOTE_LABEL[st]+'">'+ic(st==='done'?'boxcheck':st==='doing'?'boxdash':'box',20)+'</button><div><small>'+esc(n.kind||'Revision')+' · '+esc(NOTE_LABEL[st])+'</small><div>'+esc(n.text||'')+'</div></div><button class="nx" data-act="revnote-del" data-nid="'+n.id+'" aria-label="Delete note">'+ic('x',14)+'</button></div>'}).join('');
+  return '<h2>Revision notes</h2><p class="hint">Add and manage notes against a document. They will also appear in the Revision pass.</p>'+ '<label class="lab" for="revnotesDoc">Document</label><select class="in" id="revnotesDoc" data-change="revnotes-doc">'+opts+'</select>'+ '<label class="lab" for="revnotesKind" style="margin-top:10px">Note type</label><select class="in" id="revnotesKind" data-change="revnotes-kind">'+NOTE_KINDS.map(function(k){return '<option'+(m.kind===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select>'+ '<label class="lab" for="revNoteText" style="margin-top:10px">New note</label><textarea class="in" id="revNoteText" placeholder="Write a revision note…"></textarea><div class="actions" style="justify-content:flex-start"><button class="btn primary" data-act="revnote-add"'+(!d?' disabled':'')+'>Add note</button></div>'+ '<div class="lab" style="margin-top:16px">Existing notes <span class="cnt">'+(d?(d.notes||[]).length:0)+'</span></div><div data-hl style="max-height:34vh;overflow:auto">'+(notes||'<p class="hint">No notes for this document yet.</p>')+'</div>'+(!docs.length?'<p class="hint">There are no active documents to attach notes to.</p>':'')+'<div class="actions"><button class="btn" data-act="tools-back">‹ Back to Tools</button><button class="btn primary" data-act="close">Done</button></div>';
 }
 function revModal(){
   var m=S.modal, list=revList(m), tot=list.length;
