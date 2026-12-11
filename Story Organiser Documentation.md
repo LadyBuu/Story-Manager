@@ -32,7 +32,7 @@ Only when you ask. Tools that change an existing Word file include **Write ancho
 | Calendar | Dated chapters, calendar items, relationships, colours, world and sky |
 | Characters, Locations | Cards linked to the chapters they appear in |
 
-Tools (a menu in Documents) holds Routes, Find repeats, date ordering, Checks, Revision pass, Export, Schedules and whole-folder import. The Documents list itself is draggable for file order; the reader's **Order** control handles chapter and arc-page order. Search is `Ctrl/Cmd + K` or `/`.
+Tools (a menu in Documents) holds Routes, Find repeats, date ordering, Checks, Revision pass, Export, Schedules and whole-folder import. Revision notes can also be attached to an arc or the whole project: arc notes are on the arc card, and project notes are in Settings under This project. The Revision pass includes notes from documents, arcs and the project. The Documents list itself is draggable for file order; the reader's **Order** control handles chapter and arc-page order. Search is `Ctrl/Cmd + K` or `/`.
 
 ## Getting started
 
