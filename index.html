@@ -5177,15 +5177,9 @@ function rdNotes(it){
   return ts?ns.filter(function(n){return ts.indexOf(n.h)>-1}):ns;
 }
 function rdAside(it){
-  var d=it.d, ns=rdNotes(it), tgt=RD.target||(it.h?it.h.title:''), ts=rdSpanTitles(it);
-  var list=ns.length?ns.map(function(n){var st=n.state||'open';
-    return '<div class="rd-nt '+st+'"><button class="ns" data-act="read-note-cycle" data-nid="'+n.id+'" aria-label="'+NOTE_LABEL[st]+'. Change status" title="'+NOTE_LABEL[st]+'">'+ic(st==='done'?'boxcheck':st==='doing'?'boxdash':'box',18)+'</button><div class="tx">'+esc(n.text)+'<small>'+esc(n.kind||'Revision')+(n.h&&ts&&n.h!==ts[0]?' · on '+esc(n.h):'')+'</small></div><button class="nx" data-act="read-note-del" data-nid="'+n.id+'" aria-label="Delete comment">'+ic('x',14)+'</button></div>';
-  }).join(''):'<p class="hint" style="margin:0">No comments on this section yet.</p>';
-  return '<div class="lab">Comments</div>'+list+
-    '<div class="rd-add"><div class="hint" style="margin:0">'+(tgt?'On: '+esc(tgt):'On: the whole file')+'</div>'+
-    '<select class="in" id="rdKind" data-change="read-kind" aria-label="Kind of comment">'+NOTE_KINDS.map(function(k){return '<option'+(RD.kind===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select>'+
-    '<input class="in" id="rdNote" data-enter="read-note-add" placeholder="Add a comment in your own words" aria-label="New comment"><button class="btn" data-act="read-note-add">Add comment</button></div>'+
-    '<div class="lab" style="margin-top:6px">Details</div>'+rdMeta(it);
+  var ns=rdNotes(it), ts=rdSpanTitles(it);
+  var list=ns.length?ns.map(function(n){var st=n.state||'open';return '<div class="rd-nt '+st+'"><span class="ns" aria-hidden="true">'+ic(st==='done'?'boxcheck':st==='doing'?'boxdash':'box',18)+'</span><div class="tx">'+esc(n.text)+'<small>'+esc(n.kind||'Revision')+(n.h&&ts&&n.h!==ts[0]?' · on '+esc(n.h):'')+'</small></div></div>'}).join(''):'<p class="hint" style="margin:0">No comments on this section yet.</p>';
+  return '<div class="lab">Comments</div>'+list+'<p class="hint" style="margin:6px 0">Add and manage document revision notes in Tools → Review → Revision (add notes).</p><div class="lab" style="margin-top:6px">Details</div>'+rdMeta(it);
 }
 function rdOpenCount(it){return rdNotes(it).filter(function(n){return (n.state||'open')!=='done'}).length}
 function rdRefreshAside(){
