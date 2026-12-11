@@ -656,3 +656,19 @@ test('Settings keeps configuration while project actions are organised in Tools'
   }
   assert.ok(docs.includes('## Settings and Tools'));
 });
+
+
+test('arcs can open their original Word files and choose between multiple linked files', () => {
+  assert.match(source, /function arcWordFiles\(a\)/);
+  assert.match(source, /function arcWordModal\(\)/);
+  assert.match(source, /data-act="arc-word"/);
+  assert.match(source, /m\.type==='arcword'\)inner=arcWordModal\(\)/);
+  assert.match(source, /'arc-word':function\(el\)/);
+  assert.match(source, /wordFiles\.length===1/);
+  assert.match(source, /wordFiles\.length>1/);
+  assert.match(source, /Open in Word \(/);
+});
+
+test('reader exposes a clearly labelled Open in Word action for the current source file', () => {
+  assert.match(source, /aria-label="Open this file in Word">Open in Word/);
+});
