@@ -2674,21 +2674,7 @@ function docCard(d){
     relSec('Events referenced','documents',d.id,'refEventIds','events',d.refEventIds||[],'event')+'</details>';
   h+='<div class="sec"><h3>Tags</h3><div class="chips">'+(d.tags||[]).map(function(t){return '<span class="chip mut">#'+esc(t)+'<button class="x" data-act="tag-del" data-id="'+d.id+'" data-v="'+esc(t)+'" aria-label="Remove tag '+esc(t)+'">'+ic('x',12)+'</button></span>'}).join('')+'</div>'+
     '<div class="addrow"><input class="in" id="tagIn" data-enter="tag-add" data-id="'+d.id+'" placeholder="Add a tag, like foreshadowing" aria-label="New tag"><button class="btn" data-act="tag-add" data-id="'+d.id+'">Add</button></div></div>';
-  h+='<div class="sec"><h3>Notes</h3>';
-  NOTE_KINDS.forEach(function(kind){
-    var items=notes.filter(function(x){return (x.kind||'Revision')===kind});
-    h+='<div class="nkind">'+kind+(items.length?' <span class="cnt">'+items.length+'</span>':'')+'</div>';
-    h+=items.map(function(x){
-      var st=x.state||'open';
-      return '<div class="note '+st+'"><button class="ns" data-act="note-cycle" data-id="'+d.id+'" data-nid="'+x.id+'" aria-label="'+NOTE_LABEL[st]+'. Change status" title="'+NOTE_LABEL[st]+'">'+ic(st==='done'?'boxcheck':st==='doing'?'boxdash':'box',20)+'</button>'+
-        '<div><input class="nin" data-note="'+d.id+':'+x.id+':text" value="'+esc(x.text)+'" aria-label="Note">'+
-        (heads.length?'<select class="nsel" data-note="'+d.id+':'+x.id+':h" aria-label="Attach to heading"><option value="">Whole document</option>'+heads.map(function(hd){return '<option'+(x.h===hd.title?' selected':'')+' value="'+esc(hd.title)+'">'+esc(hd.title)+'</option>'}).join('')+(x.h&&!heads.some(function(hd){return hd.title===x.h})?'<option selected value="'+esc(x.h)+'">'+esc(x.h)+' (heading removed)</option>':'')+'</select>':'')+'</div>'+
-        '<button class="nx" data-act="note-del" data-id="'+d.id+'" data-nid="'+x.id+'" aria-label="Delete note">'+ic('x',14)+'</button></div>';
-    }).join('');
-    h+='<div class="addrow"><input class="in" id="noteIn-'+kind+'" data-enter="note-add" data-id="'+d.id+'" data-kind="'+kind+'" placeholder="Add a '+kind.toLowerCase()+' note" aria-label="New '+kind.toLowerCase()+' note"><button class="btn" data-act="note-add" data-id="'+d.id+'" data-kind="'+kind+'">Add</button></div>';
-  });
-  h+='</div>';
-  h+='<div class="sec"><h3>Chapters and structure</h3>'+(heads.length?'<p class="hint" style="margin:0 0 6px">Open any heading to give it a date, POV, characters, locations and tags. The timeline and chapter counts use the headings at level '+cl+'; change that in Settings.</p>'+''+''+chapSortBar(d,heads,cl)+'<div class="ht">'+(hv=chapView(d,heads)).map(function(hd){return dateHead(hd,hv,cl,d)+(function(hd){
+    h+='<div class="sec"><h3>Chapters and structure</h3>'+(heads.length?'<p class="hint" style="margin:0 0 6px">Open any heading to give it a date, POV, characters, locations and tags. The timeline and chapter counts use the headings at level '+cl+'; change that in Settings.</p>'+''+''+chapSortBar(d,heads,cl)+'<div class="ht">'+(hv=chapView(d,heads)).map(function(hd){return dateHead(hd,hv,cl,d)+(function(hd){
     var oc=openByHead[hd.title];
     if(hd.missing)return '<div class="hl moved" style="--lv:'+hd.level+'"><span class="hlab">'+esc(label(hd.level)||('H'+hd.level))+'</span><span class="t" style="text-decoration:none">'+esc(hd.title)+'</span><small>Not found in the file now. Its info is kept.</small><div class="actions" style="justify-content:flex-start;margin:4px 0"><button class="btn sm" data-act="miss-move" data-id="'+d.id+'" data-hid="'+hd.id+'">Move its info to a heading</button><button class="btn sm danger" data-act="miss-drop" data-id="'+d.id+'" data-hid="'+hd.id+'">Discard</button></div></div>';
     if(hd.moved)return '<div class="hl moved" style="--lv:'+hd.level+'"><span class="hlab">'+esc(label(hd.level)||('H'+hd.level))+'</span><span class="t">'+esc(hd.title)+'</span><small>Moved to '+esc(hd.moved.name||'a new file')+'</small><div class="actions" style="justify-content:flex-start;margin:4px 0"><button class="btn sm" data-act="unmark-extracted" data-id="'+d.id+'" data-hid="'+hd.id+'">Unmark as extracted</button></div></div>';
@@ -4759,6 +4745,8 @@ function selectLink(d){
 }
 
 var CH={
+'revnotes-doc':function(t){if(S.modal){S.modal.id=t.value;renderModal()}},
+'revnotes-kind':function(t){if(S.modal)S.modal.kind=t.value},
 'gha-tick':function(t){var m=S.modal;if(m&&m.type==='ghadd'&&m.files[+t.dataset.i]){m.files[+t.dataset.i].sel=t.checked;var b=document.querySelector('[data-act="gha-go"]');if(b){var n=m.files.filter(function(f){return f.sel}).length;b.textContent='Add '+n;b.disabled=!n}}},
 'kit-opt':function(t){if(S.modal&&S.modal.type==='kit')S.modal[t.dataset.k]=!!t.checked},
 'ut-edit':function(t){var pr=proj(),x=pr&&(pr.unusedTitles||[]).find(function(y){return y.id===t.dataset.id});if(!x)return;var n=(t.value||'').trim();if(!n){t.value=x.t;return}x.t=n;save('projects',pr)},
