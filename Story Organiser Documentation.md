@@ -425,3 +425,10 @@ The same actions are used as before; this is an organisational change, not a cha
 ## Document revision notes
 
 Document-level revision notes are managed from **Documents → Tools → Review → Revision (add notes)**. Choose a document, select Revision, Continuity or Ideas, and add notes there. Existing notes can be edited, marked in progress or done, and deleted from the same tool. These notes also appear in the **Revision pass**, which remains the place to work through outstanding notes in reading order. The Reader displays relevant notes alongside the chapter as read-only context; adding, editing and changing their status happens in the Tools manager. Document-level notes are no longer shown in the document details panel; project-wide and arc notes remain with their respective project and arc details.
+
+
+### Opening original Word files from arcs and Reader
+- Each arc shows **Open in Word** when at least one document assigned to that arc has a saved Word link.
+- If exactly one linked document is available, the button opens that original file directly. If several are available, it opens a picker listing the linked files in document order.
+- **Export whole arc to Word** remains separate: it creates a combined export rather than opening an original source file.
+- Reader has an **Open in Word** action in its toolbar for the source document currently being read. Arc title, passage and illustration pages do not show this action because they are not source Word files.
