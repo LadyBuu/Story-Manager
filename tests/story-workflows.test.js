@@ -617,5 +617,5 @@ test('theme picker exposes the expanded themes and their styles', () => {
   assert.match(css, /scandal-sheet.*h2\{[\s\S]*?font-style:italic/);
   assert.doesNotMatch(icon, /<rect[^>]*width="512"[^>]*height="512"[^>]*fill=/);
   assert.ok(manifest.icons.some(icon => icon.src === 'icon.svg' && icon.type === 'image/svg+xml'));
-  assert.match(sw, /so-shell-26/);
+  assert.match(sw, /so-shell-29/);
 });
