@@ -566,7 +566,7 @@ test('shared pure helpers have one implementation loaded by both entry points', 
   assert.ok(main.indexOf('shared-utils.js') < main.indexOf('<script>'));
   assert.ok(calendar.indexOf('shared-utils.js') < calendar.indexOf('<script>'));
   assert.match(serviceWorker, /'shared-utils\.js'/);
-  assert.match(serviceWorker, /var C='so-shell-30'/);
+  assert.match(serviceWorker, /var C='so-shell-31'/);
   for (const name of ['getPath','slugOf','ordinal','dayWord','kY','kO','kD','inYrs']) {
     assert.ok(shared.includes(name + ': function'));
     assert.doesNotMatch(main, new RegExp('function\\s+' + name + '\\s*\\('));
@@ -617,7 +617,7 @@ test('theme picker exposes the expanded themes and their styles', () => {
   assert.match(css, /scandal-sheet.*h2\{[\s\S]*?font-style:italic/);
   assert.doesNotMatch(icon, /<rect[^>]*width="512"[^>]*height="512"[^>]*fill=/);
   assert.ok(manifest.icons.some(icon => icon.src === 'icon.svg' && icon.type === 'image/svg+xml'));
-  assert.match(sw, /so-shell-30/);
+  assert.match(sw, /so-shell-31/);
 });
 
 
@@ -632,4 +632,27 @@ test('document revision notes are managed from Tools rather than document detail
   assert.doesNotMatch(source, /id="noteIn-/);
   const docs = fs.readFileSync('Story Organiser Documentation.md','utf8');
   assert.ok(docs.includes('Tools → Review → Revision (add notes)'));
+});
+
+
+test('Settings keeps configuration while project actions are organised in Tools', () => {
+  const main = fs.readFileSync('index.html','utf8');
+  const docs = fs.readFileSync('Story Organiser Documentation.md','utf8');
+  const settings = main.slice(main.indexOf('function settingsModal(){'), main.indexOf('function searchResults('));
+  const tools = main.slice(main.indexOf('function toolsModal(){'), main.indexOf('function checksModal(){'));
+  assert.match(settings, /<h3>Theme<\/h3>/);
+  assert.match(settings, /<h3>This project<\/h3>/);
+  assert.match(settings, /<h3>Versions<\/h3>/);
+  assert.match(settings, /<h3>Character display<\/h3>/);
+  assert.doesNotMatch(settings, /data-act="export-hollow"/);
+  assert.doesNotMatch(settings, /data-act="restore-clear"/);
+  assert.doesNotMatch(settings, /data-act="import-backup"/);
+  assert.doesNotMatch(settings, /data-act="kit-open"/);
+  for (const group of ['Create','Import','Planning','Order','Review','Export','Housekeeping']) {
+    assert.ok(tools.includes("sec('" + group + "'"), 'Missing Tools group: ' + group);
+  }
+  for (const action of ['new-doc','add-folder','gha-open','import-backup','sched-all','routes','auto-date','revnotes-open','dups-open','chk-open','rev-open','x-open','export-hollow','export','kit-open','clear','restore-clear']) {
+    assert.ok(tools.includes("t('" + action + "'"), 'Missing Tools action: ' + action);
+  }
+  assert.ok(docs.includes('## Settings and Tools'));
 });
