@@ -627,6 +627,7 @@ test('document revision notes are managed from Tools rather than document detail
   assert.match(source, /data-act=\"revnote-add\"/);
   assert.match(source, /data-act=\"revnote-cycle\"/);
   assert.match(source, /data-act=\"revnote-del\"/);
+  assert.doesNotMatch(source, /data-act=\"read-note-add\"/);
   assert.match(source, /else if\(m\.type==='revnotes'\)inner=revNotesModal\(\)/);
   assert.doesNotMatch(source, /h\+='<div class=\"sec\"><h3>Notes<\\/h3>'/);
   const docs = fs.readFileSync('Story Organiser Documentation.md','utf8');
