@@ -420,7 +420,7 @@ test('Tools avoids duplicate reading-path and GitHub-import entries but keeps us
   assert.doesNotMatch(source, /t\('path','Reading path'/);
   assert.doesNotMatch(source, /t\('gha-open','Add from GitHub'/);
   assert.match(source, /t\('dups-open','Find repeats'/);
-  assert.match(source, /t\('x-open','Export'/);
+  assert.match(source, /t\('x-open','Document export'/);
   assert.match(source, /t\('routes','Routes'/);
   assert.match(source, /data-act="tools-back"/);
   assert.doesNotMatch(source, /function pathModal\(/);
