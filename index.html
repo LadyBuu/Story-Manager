@@ -2817,6 +2817,15 @@ function arcCover(a){
   return '<div class="arccov" style="display:flex;gap:12px;align-items:flex-end;margin:0 0 12px">'+(arcPic(a)?'<img src="'+esc(arcSrc(a))+'" alt="Cover picture of '+esc(a.name||'this arc')+'" style="max-width:150px;max-height:200px;border-radius:6px;object-fit:cover">':'')+
     '<span style="display:flex;flex-wrap:wrap;gap:6px"><button class="btn sm" data-act="arc-cover" data-id="'+a.id+'">'+(a.cover?'Replace cover picture':'Add a cover picture')+'</button>'+(a.cover?'<a class="btn sm" download="'+esc(picName(a.name)||'cover')+'.jpg" href="'+a.cover+'">Download</a>'+(S.mode==='od'&&(proj()||{}).portraitFolder?'<button class="btn sm" data-act="arc-cover-od" data-id="'+a.id+'">Save to portraits folder</button>':'')+'<button class="btn sm" data-act="arc-cover-del" data-id="'+a.id+'">Remove</button>':'')+'</span></div>'+(S.mode==='od'&&(proj()||{}).portraitFolder?'<p class="hint" style="margin:-6px 0 10px">Or drop a picture named “'+esc(picName(a.name))+'” in your portraits folder and it is picked up automatically.</p>':'');
 }
+function arcWordFiles(a){
+  var docs=sortBy(P('documents').filter(function(d){return !isTrashed(d)&&docArcs(d).indexOf(a.id)>-1}),'order'),seen={},out=[];
+  docs.forEach(function(d){var u=safeUrl(d.file&&d.file.url);if(!u||seen[d.id])return;seen[d.id]=1;out.push({id:d.id,title:d.title||d.file.name||'Untitled document',url:u})});
+  return out;
+}
+function arcWordModal(){
+  var m=S.modal, a=m&&byId('arcs',m.id), files=a?arcWordFiles(a):[];
+  return '<h2>Open a file in Word</h2><p class="hint">This arc has more than one linked Word document. Choose the original file you want to open.</p><div class="links">'+files.map(function(f){return '<a class="pickrow" href="'+esc(f.url)+'" target="_blank" rel="noopener noreferrer"><span>'+esc(f.title)+'</span>'+ic('external-link',15)+'</a>'}).join('')+'</div><div class="actions"><button class="btn" data-act="close">Close</button></div>';
+}
 function arcCard(a){
   var docs=sortBy(P('documents').filter(function(d){return !isTrashed(d)}),'order'), rp=posMap('documents','order');
   var mine=docs.filter(function(d){return docArcs(d).indexOf(a.id)>-1}), aw=arcWords(a);
@@ -2825,7 +2834,8 @@ function arcCard(a){
   var h=dbar('Arc','arcs',a.id);
   h+='<input class="title-in" data-bind="arcs:'+a.id+':name" value="'+esc(a.name)+'" aria-label="Arc name" placeholder="Arc name">';
   h+=arcCover(a)+arcMeta(a);
-  h+='<div class="actions" style="margin:10px 0"><button class="btn primary" data-act="arc-export" data-id="'+a.id+'">Export whole arc to Word</button><button class="btn" data-act="arc-export-md" data-id="'+a.id+'">Export Markdown to GitHub</button></div>';
+  var wordFiles=arcWordFiles(a);
+  h+='<div class="actions" style="margin:10px 0">'+(wordFiles.length===1?'<a class="btn primary" href="'+esc(wordFiles[0].url)+'" target="_blank" rel="noopener noreferrer">'+ic('external-link')+'Open in Word</a>':wordFiles.length>1?'<button class="btn primary" data-act="arc-word" data-id="'+a.id+'">'+ic('external-link')+'Open in Word ('+wordFiles.length+' files)</button>':'')+'<button class="btn" data-act="arc-export" data-id="'+a.id+'">Export whole arc to Word</button><button class="btn" data-act="arc-export-md" data-id="'+a.id+'">Export Markdown to GitHub</button></div>';
   if(!a.parentId)h+='<p style="margin:0 0 10px"><button class="btn sm" data-act="new-subarc" data-id="'+a.id+'">'+ic('plus',14)+'Add a sub arc inside this one</button></p>';
   if(aw)h+='<p class="hint">About '+fmtN(aw)+' words in this arc, counted by chapter.</p>';
   if(mine.length)h+='<div class="sbar" role="img" aria-label="Progress by status">'+STATUSES.filter(function(s){return cnt[s]}).map(function(s){return '<i style="flex:'+cnt[s]+';--st:var(--st-'+s.toLowerCase()+')"></i>'}).join('')+'</div><div class="legend">'+STATUSES.filter(function(s){return cnt[s]}).map(function(s){return '<span><i style="--st:var(--st-'+s.toLowerCase()+')"></i>'+cnt[s]+' '+s+'</span>'}).join('')+'</div>';
@@ -2883,6 +2893,7 @@ function renderModal(){
   else if(m.type==='odpick')inner=odPickModal();
   else if(m.type==='arcimages')inner=arcImagesModal();
   else if(m.type==='arcexp')inner=arcExpModal();
+  else if(m.type==='arcword')inner=arcWordModal();
   else if(m.type==='odfiles')inner=odFilesModal();
   else if(m.type==='odrep')inner=odReportModal();
   else if(m.type==='odbk')inner=odBkModal();
@@ -4725,6 +4736,7 @@ routes:function(){S.modal={type:'routes',edit:null};renderModal()},
 path:function(){S.modal={type:'path',aux:false};renderModal()},
 
 'arc-export':function(el){arcExportRun(el.dataset.id)},
+ 'arc-word':function(el){var a=byId('arcs',el.dataset.id),files=a&&arcWordFiles(a);if(!files||!files.length){toast('No linked Word files were found in this arc.');return}if(files.length===1){window.open(files[0].url,'_blank','noopener');return}S.modal={type:'arcword',id:el.dataset.id};renderModal()},
  'arc-export-go':function(){var m=S.modal,id=m.arcId;m.order=(document.getElementById('arcExpOrder')||{}).value||'doc';arcExportRunNow(id)},
  'arc-export-md':function(el){var a=byId('arcs',el.dataset.id);if(!a)return;var arcs=sortBy(P('arcs'),'order'),n=arcs.findIndex(function(x){return x.id===a.id})+1,ord=String(n||1).padStart(3,'0'),nm=cleanName(a.name||'Arc'),already=new RegExp('^(?:'+ord+'|'+(n||1)+')(?:[-_. ]|$)','i').test(nm);S.modal={type:'arcmd',arcId:a.id,filename:cleanName((already?'':ord+'-')+nm)};renderModal()},
  'arc-md-go':function(){var m=S.modal,id=m.arcId,name=(document.getElementById('arcMdName')||{}).value||m.filename;m.order=(document.getElementById('arcMdOrder')||{}).value||'doc';m.notes=!!((document.getElementById('arcMdNotes')||{}).checked);arcExportMarkdownRun(id,name,m.order)},
@@ -5233,7 +5245,7 @@ async function renderReader(keepScroll){
   var lastD=null, gk=function(x){return rdChron()?String(x.ek==null?'none':x.ek):x.d.id};items.forEach(function(x,j){if(gk(x)!==lastD){if(lastD!==null)sel+='</optgroup>';sel+='<optgroup label="'+esc(rdChron()?(x.ek!=null?keyLong(x.ek):'No date'):(x.d.title||'Untitled'))+'">';lastD=gk(x)}sel+='<option value="'+esc(rdKey(x))+'"'+(j===i?' selected':'')+'>'+esc(x.arcPage?(x.arcPage.title||x.arcPage.arcName||'Arc page'):(x.h?x.h.title:(x.d.title||'Whole file')))+'</option>'});sel+='</optgroup></select>';
   var head='<div class="rd-top"><button class="icb" data-act="read-close" aria-label="Close reader">'+ic('x')+'</button><div class="rd-t"><b>'+esc(it.arcPage?(it.arcPage.title||it.arcPage.arcName||'Arc page'):(it.h?it.h.title:d.title))+'</b><small>'+(rdChron()&&it.ek!=null?esc(keyLong(it.ek))+' · ':'')+esc(it.arcPage?(it.arcPage.arcName||'Arc page'):(d.title||''))+' · '+(i+1)+' of '+items.length+'</small></div>'+
     '<button class="btn sm" data-act="read-size" data-v="-1" aria-label="Smaller text">A−</button><button class="btn sm" data-act="read-size" data-v="1" aria-label="Larger text">A+</button>'+
-    '<button class="btn sm" data-act="read-canon" aria-pressed="'+rdCanonOnly()+'">Canon only</button><button class="btn sm" data-act="read-order" aria-pressed="'+!!RD.order+'">Order</button><button class="btn sm" data-act="read-reload" aria-label="Read the file again">'+ic('refresh',14)+'</button><button class="btn sm" data-act="read-copy" aria-label="Copy the whole page text">'+(it.arcPage?'Copy title page':'Copy chapter')+'</button>'+(safeUrl(d.file&&d.file.url)?'<a class="btn sm" href="'+esc(safeUrl(d.file.url))+'" target="_blank" rel="noopener noreferrer" aria-label="Open this file in Word">Open file</a>':'')+'<button class="btn sm" data-act="read-meta" aria-pressed="'+RD.meta+'">Comments'+(rdOpenCount(it)?' · '+rdOpenCount(it):'')+'</button></div>';
+    '<button class="btn sm" data-act="read-canon" aria-pressed="'+rdCanonOnly()+'">Canon only</button><button class="btn sm" data-act="read-order" aria-pressed="'+!!RD.order+'">Order</button><button class="btn sm" data-act="read-reload" aria-label="Read the file again">'+ic('refresh',14)+'</button><button class="btn sm" data-act="read-copy" aria-label="Copy the whole page text">'+(it.arcPage?'Copy title page':'Copy chapter')+'</button>'+(safeUrl(d.file&&d.file.url)?'<a class="btn sm" href="'+esc(safeUrl(d.file.url))+'" target="_blank" rel="noopener noreferrer" aria-label="Open this file in Word">Open in Word</a>':'')+'<button class="btn sm" data-act="read-meta" aria-pressed="'+RD.meta+'">Comments'+(rdOpenCount(it)?' · '+rdOpenCount(it):'')+'</button></div>';
   var foot='<div class="rd-foot"><button class="btn" data-act="read-go" data-v="-1"'+(i?'':' disabled')+' aria-label="Previous item">←</button>'+sel+'<button class="btn" data-act="read-go" data-v="1"'+(i<items.length-1?'':' disabled')+' aria-label="Next item">→</button></div>';
   var prev=$('#reader .rd-art'), top=keepScroll&&prev?prev.scrollTop:0;
   el.hidden=false;
