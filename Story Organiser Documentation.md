@@ -402,3 +402,8 @@ Word files are read when you refresh headings. The app only writes to an existin
 ### Repairing missing POV characters
 
 Continuity Checks now flags a POV reference whose character record no longer exists. Use **Create character** on that warning to enter the character's name. The organiser creates the character, replaces the stale POV reference in documents and chapter headings, and adds the new character to the affected scene character lists. Existing POV warnings for characters who are already in the character list still offer **Add to scene**.
+
+
+## Document revision notes
+
+Document-level revision notes are managed from **Documents → Tools → Review → Revision (add notes)**. Choose a document, select Revision, Continuity or Ideas, and add notes there. Existing notes can be edited, marked in progress or done, and deleted from the same tool. These notes also appear in the **Revision pass**, which remains the place to work through outstanding notes in reading order. Document-level notes are no longer shown in the document details panel; project-wide and arc notes remain with their respective project and arc details.
