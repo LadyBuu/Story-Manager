@@ -404,6 +404,24 @@ Word files are read when you refresh headings. The app only writes to an existin
 Continuity Checks now flags a POV reference whose character record no longer exists. Use **Create character** on that warning to enter the character's name. The organiser creates the character, replaces the stale POV reference in documents and chapter headings, and adds the new character to the affected scene character lists. Existing POV warnings for characters who are already in the character list still offer **Add to scene**.
 
 
+## Settings and Tools
+
+**Settings** holds choices that configure how the project behaves or connects to other services. This includes the theme, project name and OneDrive folder link, date-sorting mode and calendar, Word heading structure, custom versions, portrait display, GitHub and OneDrive connections, sync preferences, and project-wide notes. Project deletion remains in Settings.
+
+**Tools** holds actions performed on the project's content:
+
+| Group | Actions |
+| --- | --- |
+| Create | Blank document |
+| Import | Whole folder of Word files, Markdown files from the connected GitHub repository, restore a backup or import characters/calendar/world |
+| Planning | Character schedules and timetables |
+| Order | Routes and order chapters by story date |
+| Review | Add and manage document revision notes, find repeats, continuity checks, revision pass |
+| Export | Document export, Hollow-format character export, project backup, full backup, calendar and world export |
+| Housekeeping | Trash all documents and restore the most recent bulk clear |
+
+The same actions are used as before; this is an organisational change, not a change to how imports, exports, backups or restores work. Project-wide notes stay in Settings with the project, and arc notes stay with their arcs. Document revision notes are managed in Tools → Review → Revision (add notes).
+
 ## Document revision notes
 
 Document-level revision notes are managed from **Documents → Tools → Review → Revision (add notes)**. Choose a document, select Revision, Continuity or Ideas, and add notes there. Existing notes can be edited, marked in progress or done, and deleted from the same tool. These notes also appear in the **Revision pass**, which remains the place to work through outstanding notes in reading order. The Reader displays relevant notes alongside the chapter as read-only context; adding, editing and changing their status happens in the Tools manager. Document-level notes are no longer shown in the document details panel; project-wide and arc notes remain with their respective project and arc details.
