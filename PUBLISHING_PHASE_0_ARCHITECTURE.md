@@ -82,10 +82,10 @@ The OneDrive item ID and drive ID are the source identity. Filename alone is ins
 ## 7. Reader implementation now committed
 - EPUB.js is loaded locally after JSZip and included in the service-worker shell cache.
 - The existing reader fetches the registered OneDrive source bytes on demand using the stored drive/item identity.
-- EPUB.js renders in the existing reader surface with scripted content disabled; EPUB table-of-contents entries and previous/next spine controls are exposed.
+- EPUB.js renders in the existing reader surface with scripted content disabled; EPUB table-of-contents entries, previous/next spine controls and the saved reader text size are exposed. The book/rendition is destroyed on close or source switch.
 - EPUB rendition/book resources are destroyed when the reader closes or switches to another source.
 - The document detail view now exposes Read for EPUB records while retaining the read-only source boundary.
-- Automated source-contract tests cover the reader integration and local cache entry. Real OneDrive/browser behaviour is not yet verified.
+- Automated source-contract tests cover the reader integration and local cache entry; the regression workflow passed on commit `782ae47`. Real OneDrive/browser behaviour is not yet verified.
 
 ## 8. Phase 0 and Phase 1 remaining work
 1. Verify the EPUB.js release bundle and local script loading.
