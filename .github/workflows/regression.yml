@@ -18,3 +18,5 @@ jobs:
         run: node tests/calendar-regression.test.js
       - name: Run story workflow regressions
         run: node tests/story-workflows.test.js
+      - name: Run publishing architecture regressions
+        run: node tests/publishing-core.test.js
