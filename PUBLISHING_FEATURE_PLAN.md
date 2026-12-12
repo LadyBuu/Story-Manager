@@ -119,3 +119,8 @@ Two selection stages are required:
 - Treating EPUB navigation entries as editable Word headings.
 - Uploading generated PDFs to OneDrive or GitHub as part of the PDF workflow.
 - Changing existing DOCX, Markdown, arc export or reading-order semantics as a side effect.
+
+
+### EPUB reader pagination correction
+
+The reader now uses EPUB.js continuous scrolling across spine sections (`flow: 'scrolled'`, `manager: 'continuous'`) with a dedicated scrollable viewport. This addresses books where the reader appeared to stop after the first visible page of each section. The navigation controls and table of contents remain available. Verify against multi-page EPUBs in the live OneDrive browser session because the automated checks validate integration contracts, not actual EPUB rendering in a browser.
