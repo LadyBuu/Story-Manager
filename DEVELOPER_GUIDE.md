@@ -115,3 +115,8 @@ See PUBLISHING_FEATURE_PLAN.md and PUBLISHING_PHASE_0_ARCHITECTURE.md.
 - Generated PDFs stay local. Use the File System Access API only when supported and authorised; otherwise use the normal browser download.
 - Do not store EPUB binaries or extracted manuscript prose in project state, IndexedDB, localStorage, backups, OneDrive project metadata or GitHub export.
 - Existing Word and Markdown export behaviour remains unchanged.
+
+
+### EPUB continuous reading flow
+
+The integrated EPUB reader uses EPUB.js continuous scrolling mode (`flow: 'scrolled'` with the continuous manager) rather than rendering a single spine section at a time. This allows the reader to load subsequent sections as the reader scrolls, instead of making each section appear to contain only its first screen/page. The reader remains read-only and continues to use the OneDrive source on demand.
