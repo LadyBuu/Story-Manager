@@ -243,3 +243,7 @@ The plan is deliberately conservative about architecture and deliberately strict
 ## Separate feature track: EPUB, PDF and local publishing
 
 A separate publishing feature track has been scoped in [PUBLISHING_FEATURE_PLAN.md](PUBLISHING_FEATURE_PLAN.md). It covers a device-local EPUB library and reader, PDF export with both content-level selection and post-render physical-page selection, and saving to a chosen local folder with a browser-download fallback. This work is deliberately separate from the calendar/UI audit phases above so it does not distort their completion status. No publishing functionality is implemented yet; begin with the architecture and dependency prototype in Phase 0 of that plan.
+
+### Publishing track progress: Phase 0
+
+Phase 0 architecture work has started and is documented in [PUBLISHING_PHASE_0_ARCHITECTURE.md](PUBLISHING_PHASE_0_ARCHITECTURE.md). The existing reader/arc sequence and Word/OneDrive data boundaries have been mapped. jsPDF 4.2.1 is pinned locally, and a browser proof-of-concept plus page-range regression tests have been added. EPUB.js v0.3.88 is the selected release candidate, with its local release bundle still outstanding. Browser checks for PDF preview, IndexedDB persistence and local directory permissions are also outstanding. **Do not mark Phase 0 complete or begin production EPUB/PDF UI integration until those checks pass.**
