@@ -77,7 +77,10 @@ test('OneDrive EPUB reader is loaded locally and reads the registered source wit
   const reader=html.slice(html.indexOf('async function rdEpubRender'),html.indexOf('function rdClose'));
   assert.doesNotMatch(reader,/method:\s*['"]PUT['"]/);
   const sw=fs.readFileSync('sw.js','utf8');
-  assert.match(sw,/so-shell-32/);
+  assert.match(sw,/so-shell-33/);
+  assert.ok(sw.includes('vendor/jspdf.umd.min.js'));
+  assert.ok(sw.includes('publishing-core.js'));
+  assert.ok(sw.includes('publishing-pdf.js'));
   assert.ok(sw.includes('vendor/epub.min.js'));
 });
 const pdf=require('../publishing-pdf.js');
