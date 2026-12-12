@@ -41,6 +41,7 @@
 <input type="file" id="fileArcImage" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,image/bmp" hidden>
 
 <script src="vendor/jszip.min.js"></script>
+<script src="vendor/epub.min.js"></script>
 <script src="vendor/msal-browser.min.js"></script>
 <script src="calendar-engine.js"></script>
 <script src="holiday-engine.js"></script>
@@ -5040,7 +5041,24 @@ $('#fileExtract').addEventListener('change',function(){
 
 
 /* ---------- live reader: text is read on demand and never stored ---------- */
-var RDP={}, RDF={}, RD={open:false,key:'',meta:false,tok:0,err:'',target:'',tkey:'',kind:'Revision'};
+var RDP={}, RDF={}, RD={open:false,key:'',meta:false,tok:0,err:'',target:'',tkey:'',kind:'Revision',epubKey:'',epubBook:null,epubRendition:null,epubToc:[]};
+function rdEpubDestroy(){try{if(RD.epubRendition&&RD.epubRendition.destroy)RD.epubRendition.destroy()}catch(e){}try{if(RD.epubBook&&RD.epubBook.destroy)RD.epubBook.destroy()}catch(e){}RD.epubBook=null;RD.epubRendition=null;RD.epubKey='';RD.epubToc=[]}
+function rdEpubTocRows(rows,depth,out){(rows||[]).forEach(function(x){out.push({label:Array(depth+1).join('　')+(x.label||x.title||x.href||'Section'),href:x.href});if(x.subitems)rdEpubTocRows(x.subitems,depth+1,out)})}
+async function rdEpubRender(d,pg,tok){
+  var od=d&&d.file&&d.file.od;if(!od||!od.id)throw new Error('This EPUB has no OneDrive file reference. Refresh it from the OneDrive folder.');
+  if(!window.ePub)throw new Error('The EPUB reader library did not load. Refresh the app and try again.');
+  var response=await gfetch(odPath(od)+'/content');if(!response.ok)throw new Error(response.status===404?'The EPUB is no longer available at its OneDrive location.':'OneDrive could not provide this EPUB (HTTP '+response.status+').');
+  var bytes=await response.arrayBuffer();if(!bytes||!bytes.byteLength)throw new Error('The EPUB file is empty.');
+  if(tok!==RD.tok||!RD.open)return;
+  rdEpubDestroy();RD.epubKey=d.id;
+  var book=window.ePub(bytes);RD.epubBook=book;
+  var rendition=book.renderTo(pg,{width:'100%',height:'100%',flow:'scrolled-doc',allowScriptedContent:false});RD.epubRendition=rendition;
+  await book.ready;await rendition.display();
+  var nav=await book.loaded.navigation,rows=[];rdEpubTocRows(nav&&nav.toc||[],0,rows);RD.epubToc=rows;
+  var select=$('#rdEpubToc');if(select){select.innerHTML='<option value="">Contents…</option>'+rows.map(function(x,i){return '<option value="'+i+'">'+esc(x.label)+'</option>'}).join('');select.hidden=!rows.length}
+  var status=$('#rdEpubStatus');if(status)status.textContent=rows.length?rows.length+' contents entries':'No table of contents is available.';
+  if(tok!==RD.tok||!RD.open)rdEpubDestroy();
+}
 function rdSize(){try{return Math.min(32,Math.max(13,parseInt(localStorage.getItem('so-rd-size'),10)||18))}catch(e){return 18}}
 function rdKey(it){return it.arcPage?'ap|'+it.arcPage.id:it.d.id+'|'+(it.h?it.h.id:'')}
 function rdCanonOnly(){var pr=proj();return !!(pr&&pr.readCanon)}
