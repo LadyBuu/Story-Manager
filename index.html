@@ -2880,6 +2880,96 @@ function holidaySettingsModal(){
     '<p class="hint" style="margin-top:8px">This first provider uses Gregorian dates and includes major solemnities, the Easter Triduum and related movable days. Epiphany, Ascension and Corpus Christi can be transferred locally. Civil public holidays and regional calendars are kept separate and are not included yet. Custom fictional calendars are not mapped automatically.</p>'+
     '<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="holiday-save">Save</button></div>';
 }
+var PDFX={doc:null,previewUrl:'',finalUrl:'',fontName:'',fontBase64:'',finalBlob:null};
+function pdfExportOpen(kind,id){
+  var items=rdItems().filter(function(it){return kind==='doc'?it.d.id===id&&!it.arcPage:((it.arcPage&&it.d.arcId===id)||(!it.arcPage&&chapArc(it.d,it.h||{})===id))});
+  if(!items.length){toast('There is no readable content in that selection.');return}
+  PDFX={doc:null,previewUrl:'',finalUrl:'',fontName:'',fontBase64:'',finalBlob:null};
+  S.modal={type:'pdfexp',kind:kind,id:id,items:items.map(function(it){return {key:rdKey(it),label:it.arcPage?(it.arcPage.title||it.arcPage.arcName||'Arc page'):(it.h?it.h.title:(it.d.title||'Whole document')),source:it.d.title||it.d.file&&it.d.file.name||'',selected:true}}),generated:false,applied:false};
+  renderModal();
+}
+function pdfExportModal(){
+  var m=S.modal;if(!m||m.type!=='pdfexp')return '';
+  var count=m.items.filter(function(x){return x.selected}).length;
+  var rows=m.items.map(function(x,i){return '<label class="chk"><input type="checkbox" data-change="pdf-row" data-i="'+i+'"'+(x.selected?' checked':'')+'><span><b>'+esc(x.label)+'</b><small>'+esc(x.source)+'</small></span></label>'}).join('');
+  var h='<h2>Export to PDF</h2><p class="hint">Choose chapters and arc pages. Their current reading order, including manually ordered same-date chapters and arc-page placement, is preserved. Source files are never changed.</p><div style="max-height:30vh;overflow:auto;border-top:1px solid var(--line);margin:8px 0">'+rows+'</div>';
+  if(!m.generated){
+    h+='<div class="sec"><h3>Unicode font</h3><p class="hint">Choose a .ttf font from your device. It is embedded in the PDF and stays local to this export. A font with broad Unicode coverage is recommended.</p><div class="actions"><button class="btn" data-act="pdf-font-pick">Choose .ttf font</button><span class="hint">'+esc(PDFX.fontName||'No font selected')+'</span></div></div><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="pdf-generate"'+(!count||!PDFX.fontBase64?' disabled':'')+'>Generate preview ('+count+' selected)</button></div>';
+  }else{
+    h+='<p class="hint">Complete preview: '+m.pageCount+' physical page'+(m.pageCount===1?'':'s')+'.</p><iframe title="PDF preview" src="'+esc(PDFX.finalUrl||PDFX.previewUrl)+'" style="width:100%;height:48vh;border:1px solid var(--line);border-radius:8px;background:#fff"></iframe>';
+    if(!m.applied)h+='<label class="lab" for="pdfPageRanges">Keep physical PDF pages</label><input class="in" id="pdfPageRanges" value="'+esc(m.pageRanges||'1-'+m.pageCount)+'" placeholder="1-8, 12-15" spellcheck="false"><p class="hint">Use page numbers and ranges. The final file keeps pages in their original order.</p><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="pdf-apply-pages">Apply page selection</button></div>';
+    else h+='<p class="hint">Final PDF: '+m.finalPageCount+' page'+(m.finalPageCount===1?'':'s')+'.</p><div class="actions"><button class="btn" data-act="close">Close</button><button class="btn primary" data-act="pdf-download">Download PDF</button></div>';
+  }
+  return h;
+}
+function pdfPickFont(){
+  var input=document.createElement('input');input.type='file';input.accept='.ttf,font/ttf,application/x-font-ttf';
+  input.addEventListener('change',function(){var f=input.files&&input.files[0];if(!f)return;if(!/\.ttf$/i.test(f.name)){toast('Choose a TrueType .ttf font file.');return}
+    var reader=new FileReader();reader.onload=function(){PDFX.fontBase64=String(reader.result||'').split(',').pop();PDFX.fontName=f.name;renderModal()};reader.onerror=function(){toast('Could not read that font file.')};reader.readAsDataURL(f);
+  });input.click();
+}
+function pdfBlobData(blob){return new Promise(function(resolve,reject){var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=function(){reject(new Error('Could not read illustration.'))};r.readAsDataURL(blob)})}
+async function pdfArcImage(page){
+  var ref=page&&page.image;if(!ref||!ref.id)return null;
+  var path=ref.drive?'/drives/'+ref.drive+'/items/'+ref.id:'/me/drive/items/'+ref.id;
+  var response=await gfetch(path+'/content');if(!response.ok)throw new Error('Could not load illustration '+(ref.name||'from OneDrive')+'.');
+  var data=await pdfBlobData(await response.blob()),img=new Image();img.src=data;
+  await new Promise(function(resolve,reject){img.onload=resolve;img.onerror=function(){reject(new Error('The illustration could not be decoded.'))}});
+  return {dataUrl:data,width:img.naturalWidth||img.width,height:img.naturalHeight||img.height,format:/\.png$/i.test(ref.name||'')?'PNG':'JPEG'};
+}
+async function pdfEpubBlocks(d){
+  var od=d&&d.file&&d.file.od;if(!od||!od.id)throw new Error('This EPUB has no OneDrive source reference.');
+  var response=await gfetch(odPath(od)+'/content');if(!response.ok)throw new Error('Could not fetch '+(d.file.name||'the EPUB')+' from OneDrive.');
+  var book=window.ePub(await response.arrayBuffer()),blocks=[];
+  try{await book.ready;var spine=book.spine&&book.spine.spineItems||[];
+    for(var i=0;i<spine.length;i++){var item=spine[i],doc=await item.load(book.load.bind(book)),nodes=doc&&doc.body?doc.body.querySelectorAll('h1,h2,h3,h4,h5,h6,p,blockquote,li'):[],last='';
+      for(var j=0;j<nodes.length;j++){var node=nodes[j],txt=String(node.textContent||'').replace(/\s+/g,' ').trim();if(!txt||txt===last)continue;last=txt;var tag=node.tagName.toLowerCase(),level=/^h[1-6]$/.test(tag)?+tag.slice(1):0;blocks.push({type:level?'heading':'paragraph',level:level,text:txt})}
+      if(item.unload)item.unload();
+    }
+  }finally{if(book.destroy)book.destroy()}
+  return blocks;
+}
+async function pdfBuildBlocks(m){
+  var items=rdItems(),byKey={};items.forEach(function(it){byKey[rdKey(it)]=it});
+  var selected=m.items.filter(function(x){return x.selected}),blocks=[],cache={};
+  for(var i=0;i<selected.length;i++){
+    var it=byKey[selected[i].key];if(!it)continue;if(blocks.length)blocks.push({type:'page-break'});
+    if(it.arcPage){var pg=it.arcPage;blocks.push({type:'title',text:pg.title||pg.arcName||'Arc'});if(pg.text)blocks.push({type:'paragraph',text:pg.text});if(pg.kind==='image'&&pg.image){var image=await pdfArcImage(pg);if(image)blocks.push({type:'image',dataUrl:image.dataUrl,width:image.width,height:image.height,format:image.format})}continue}
+    var d=it.d,paras;
+    if(d.file&&d.file.sourceType==='epub'){if(!cache[d.id])cache[d.id]=await pdfEpubBlocks(d);blocks=blocks.concat(cache[d.id]);continue}
+    if(!cache[d.id])cache[d.id]=await rdParas(d,true);paras=cache[d.id];if(!paras)throw new Error('Could not read '+(d.title||'a selected document')+'.');
+    var slice=it.h?rdSlice(d,it.h,paras):paras;if(!slice)throw new Error('Could not locate '+(it.h&&it.h.title||d.title)+' in its source file.');
+    slice.forEach(function(p){var txt=String(p.text||p.plain||'').trim();if(txt)blocks.push({type:p.lv>0?'heading':'paragraph',level:p.lv||0,text:txt})});
+  }
+  return blocks;
+}
+async function pdfGenerate(){
+  var m=S.modal;if(!m||m.type!=='pdfexp')return;if(!PDFX.fontBase64){toast('Choose a Unicode TrueType font first.');return}
+  if(!m.items.some(function(x){return x.selected})){toast('Select at least one item.');return}
+  S.modal={type:'busy',msg:'Preparing selected content and building the PDF preview.'};renderModal();
+  try{
+    var blocks=await pdfBuildBlocks(m);if(!blocks.length)throw new Error('The selected items did not contain readable text or illustrations.');
+    var JsPDF=window.jspdf&&window.jspdf.jsPDF;if(!JsPDF||!window.StoryPdfRenderer)throw new Error('The PDF libraries did not load. Refresh the app and try again.');
+    var doc=new JsPDF({unit:'pt',format:'a4',compress:true});
+    window.StoryPdfRenderer.registerFont(doc,PDFX.fontBase64,{fileName:PDFX.fontName||'StorySans.ttf',family:'StorySans'});
+    var info=window.StoryPdfRenderer.render(doc,blocks,{fontFamily:'StorySans',fontRegistered:true}),blob=doc.output('blob');
+    if(PDFX.previewUrl)URL.revokeObjectURL(PDFX.previewUrl);PDFX.doc=doc;PDFX.previewUrl=URL.createObjectURL(blob);PDFX.finalUrl='';PDFX.finalBlob=null;
+    S.modal=Object.assign({},m,{generated:true,pageCount:info.pageCount,applied:false,pageRanges:'1-'+info.pageCount});renderModal();
+  }catch(error){S.modal=m;renderModal();toast('PDF export failed: '+String(error&&error.message||error).slice(0,220))}
+}
+function pdfApplyPages(){
+  var m=S.modal;if(!m||!m.generated||!PDFX.doc)return;
+  try{var input=document.getElementById('pdfPageRanges'),keep=StoryPublishingCore.parsePageRanges(input&&input.value,PDFX.doc.getNumberOfPages()),wanted={};keep.forEach(function(n){wanted[n+1]=true});
+    for(var page=PDFX.doc.getNumberOfPages();page>=1;page--)if(!wanted[page])PDFX.doc.deletePage(page);
+    if(PDFX.doc.getNumberOfPages()!==keep.length)throw new Error('Final page count does not match the selection.');
+    PDFX.finalBlob=PDFX.doc.output('blob');PDFX.finalUrl=URL.createObjectURL(PDFX.finalBlob);m.applied=true;m.finalPageCount=keep.length;renderModal();
+  }catch(error){toast('Page selection failed: '+String(error&&error.message||error))}
+}
+async function pdfDownload(){
+  if(!PDFX.finalBlob)return;var m=S.modal,name=m&&m.kind==='arc'?(byId('arcs',m.id)||{}).name:(byId('documents',m.id)||{}).title;
+  name=String(name||'Story').replace(/[\\/:*?"<>|]+/g,' ').trim()||'Story';
+  try{await downloadBlob(name+'.pdf',PDFX.finalBlob);toast('PDF downloaded. It was not uploaded to OneDrive or GitHub.')}catch(e){toast('The PDF download was cancelled or failed.')}
+}
 function renderModal(){
   var m=S.modal, box=$('#modal');
   if(m&&!box.firstChild)lastFocus=document.activeElement;
@@ -2909,6 +2999,7 @@ function renderModal(){
   else if(m.type==='kit')inner=kitModal();
   else if(m.type==='ghsetup')inner=ghModal();
   else if(m.type==='mdexp')inner=mdModal();
+  else if(m.type==='pdfexp')inner=pdfExportModal();
   else if(m.type==='arcmd')inner=arcMarkdownModal();
   else if(m.type==='mddone')inner=mdDone();
   else if(m.type==='ghadd')inner=ghAddModal();
@@ -4161,6 +4252,12 @@ clear:function(el){
 'ix-day-move':function(el){ixMoveSameDay(el.dataset.id,+el.dataset.dir,el.dataset.scope||'',el.dataset.scopeId||'');},
 'doc-export-word':function(el){docExportWord(el.dataset.id)},
 'doc-export-md':function(el){docExportMarkdown(el.dataset.id)},
+'pdf-export-doc':function(el){pdfExportOpen('doc',el.dataset.id)},
+'pdf-export-arc':function(el){pdfExportOpen('arc',el.dataset.id)},
+'pdf-font-pick':function(){pdfPickFont()},
+'pdf-generate':function(){pdfGenerate()},
+'pdf-apply-pages':function(){pdfApplyPages()},
+'pdf-download':function(){pdfDownload()},
 'ix-export':function(){var s=ixSt(),nm='Chapters';if((s.from||'').trim()||(s.to||'').trim())nm+=' '+((s.from||'').trim()||'start')+' to '+((s.to||'').trim()||'end');else nm+=' in story order';S.modal={type:'ixexp',name:nm,date:true,pb:true,mark:false};renderModal()},
 'ix-export-go':function(){ixRun()},
  'ix-pick-files':function(){ixPickOneDrive()},
@@ -4758,6 +4855,7 @@ function selectLink(d){
 }
 
 var CH={
+'pdf-row':function(t){var m=S.modal;if(m&&m.type==='pdfexp'&&m.items[+t.dataset.i])m.items[+t.dataset.i].selected=!!t.checked},
 'revnotes-doc':function(t){if(S.modal){S.modal.id=t.value;renderModal()}},
 'revnotes-kind':function(t){if(S.modal)S.modal.kind=t.value},
 'gha-tick':function(t){var m=S.modal;if(m&&m.type==='ghadd'&&m.files[+t.dataset.i]){m.files[+t.dataset.i].sel=t.checked;var b=document.querySelector('[data-act="gha-go"]');if(b){var n=m.files.filter(function(f){return f.sel}).length;b.textContent='Add '+n;b.disabled=!n}}},
