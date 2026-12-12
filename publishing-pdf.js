@@ -9,7 +9,7 @@
     if(!doc||typeof doc.addFileToVFS!=='function'||typeof doc.addFont!=='function')throw new Error('A jsPDF document is required.');
     if(typeof base64!=='string'||!base64.trim())throw new Error('A Unicode TrueType font is required before PDF rendering.');
     var file=options.fileName||'StorySans.ttf',family=options.family||'StorySans';
-    doc.addFileToVFS(file,base64.replace(/^data:font\\/[^;]+;base64,/,''));
+    doc.addFileToVFS(file,base64);
     doc.addFont(file,family,'normal');
     if(options.boldFile&&options.boldBase64){
       doc.addFileToVFS(options.boldFile,options.boldBase64);
