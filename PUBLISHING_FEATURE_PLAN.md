@@ -1,6 +1,6 @@
 # EPUB reading and PDF export plan
 
-**Status:** Scope corrected; OneDrive document integration and PDF workflow are the active implementation track.
+**Status:** Corrected scope committed; first OneDrive EPUB discovery/registration slice implemented. Integrated reading and PDF production remain outstanding.
 **Product rule:** An EPUB is a read-only source document inside the existing Story Manager document system. It is not a separate imported library.
 
 ## Product decisions
@@ -53,6 +53,8 @@ Two selection stages are required:
 **Exit:** Documentation and tests agree on the OneDrive-backed model; no separate EPUB binary library or project-data binary storage remains in the design.
 
 ### Phase 1: OneDrive EPUB discovery and document registration
+
+**Progress:** The OneDrive folder browser and recursive scan now include .epub files. Selected OneDrive EPUBs pass through the existing document-registration modal, receive a sourceType marker and OneDrive item reference, and are saved as normal document records. Existing metadata fields remain editable. EPUBs are excluded from Word heading parsing/fuzzy heading matching and the DOCX-only export/heading controls are hidden. Filename rename-following now recognises .epub. Automated source-contract coverage has been added. This is the first slice only: live OneDrive registration, duplicate/rename scenarios and the integrated reader still need implementation and browser verification.
 - Include EPUB files in the OneDrive folder browser and recursive scan.
 - Register selected EPUBs as ordinary document records with OneDrive source identity and existing metadata fields.
 - Support refresh/relink and renamed/moved source handling without offering DOCX-only actions.
