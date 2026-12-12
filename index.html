@@ -5160,7 +5160,7 @@ async function rdEpubRender(d,pg,tok){
   if(tok!==RD.tok||!RD.open)return;
   rdEpubDestroy();RD.epubKey=d.id;
   var book=window.ePub(bytes);RD.epubBook=book;
-  var rendition=book.renderTo(pg,{width:'100%',height:'100%',flow:'scrolled-doc',allowScriptedContent:false});RD.epubRendition=rendition;
+  var rendition=book.renderTo(pg,{width:'100%',height:'100%',flow:'scrolled',manager:'continuous',allowScriptedContent:false});RD.epubRendition=rendition;
   await book.ready;await rendition.display();if(rendition.themes)rendition.themes.fontSize(rdSize()+'px');
   var nav=await book.loaded.navigation,rows=[];rdEpubTocRows(nav&&nav.toc||[],0,rows);RD.epubToc=rows;
   var select=$('#rdEpubToc');if(select){select.innerHTML='<option value="">Contents…</option>'+rows.map(function(x,i){return '<option value="'+i+'">'+esc(x.label)+'</option>'}).join('');select.hidden=!rows.length}
