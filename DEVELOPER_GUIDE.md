@@ -101,7 +101,7 @@ CI runs these commands on Node 20 for pushes and pull requests. The tests includ
 
 See PUBLISHING_FEATURE_PLAN.md and PUBLISHING_PHASE_0_ARCHITECTURE.md.
 
-- EPUB files are discovered through the existing OneDrive folder browser and recursive scan, then registered as ordinary records in the existing documents collection.
+- EPUB files are discovered through the existing OneDrive folder browser and recursive scan, then registered as ordinary records in the existing documents collection. The initial discovery/registration slice is committed; live OneDrive verification and reader integration remain outstanding.
 - EPUB source binaries remain in OneDrive and are fetched on demand through Microsoft Graph. They are read-only: metadata can be edited in Story Manager, but no EPUB write-back, Word anchors or chapter extraction actions are allowed.
 - EPUB.js v0.3.88 is the pinned reader candidate; reuse JSZip 3.10.2, bundle locally and keep scripted content disabled. The release bundle still needs to be vendored and browser-tested.
 - PDF is an additional export format. Reuse the existing reader sequence and arc-page placement. Select content before rendering, then select physical PDF pages after preview generation.
