@@ -42,6 +42,8 @@
 
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/epub.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="publishing-pdf.js"></script>
 <script src="vendor/msal-browser.min.js"></script>
 <script src="calendar-engine.js"></script>
 <script src="holiday-engine.js"></script>
@@ -2653,7 +2655,7 @@ function docCard(d){
   h+='<div class="seg" role="group" aria-label="Status">'+STATUSES.map(function(s){return '<button data-act="status" data-id="'+d.id+'" data-v="'+s+'" aria-pressed="'+((d.status||'Idea')===s)+'">'+s+'</button>'}).join('')+'</div>';
   h+=typeGrid(d);
   h+='<label class="ck"><input type="checkbox" data-change="in-order" data-id="'+d.id+'"'+(inOrder(d)?' checked':'')+'>Include in reading order and timeline'+(AUX_KINDS.indexOf(kindOf(d))>-1&&d.inOrder==null?' <small>(left out by default for '+esc(kindLabel(d.kind)).toLowerCase()+')</small>':'')+'</label>';
-  if(S.view!=='research'&&f.sourceType!=='epub')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="doc-export-word" data-id="'+d.id+'">Word export</button><button class="btn sm" data-act="doc-export-md" data-id="'+d.id+'">Markdown export</button></div>';
+  if(S.view!=='research'&&f.sourceType!=='epub')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="doc-export-word" data-id="'+d.id+'">Word export</button><button class="btn sm" data-act="doc-export-md" data-id="'+d.id+'">Markdown export</button><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">PDF export</button></div>';else if(S.view!=='research'&&f.sourceType==='epub')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">PDF export</button></div>';
   h+='<div class="openrow">'+(f.sourceType==='epub'?'<span class="hint">Read-only EPUB source in OneDrive</span>'+(inOrder(d)?'<button class="btn primary" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''):(url?'<a class="btn primary wide" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+ic('open')+'Open in Word</a><button class="btn" data-act="copy-link" data-id="'+d.id+'">Copy link</button>':'<button class="btn primary wide" disabled>'+ic('open')+'Open in Word</button>')+(inOrder(d)?'<button class="btn" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''))+'</div>';
   h+='<label class="lab" for="u-'+d.id+'">'+(f.sourceType==='epub'?'OneDrive source link':'Word link')+'</label><input class="in" id="u-'+d.id+'" data-bind="documents:'+d.id+':file.url" value="'+esc(f.url||'')+'" placeholder="Paste the OneDrive link to this file" inputmode="url">';
   h+='<div class="fgrid">'+
@@ -2836,7 +2838,7 @@ function arcCard(a){
   h+='<input class="title-in" data-bind="arcs:'+a.id+':name" value="'+esc(a.name)+'" aria-label="Arc name" placeholder="Arc name">';
   h+=arcCover(a)+arcMeta(a);
   var wordFiles=arcWordFiles(a);
-  h+='<div class="actions" style="margin:10px 0">'+(wordFiles.length===1?'<a class="btn primary" href="'+esc(wordFiles[0].url)+'" target="_blank" rel="noopener noreferrer">'+ic('external-link')+'Open in Word</a>':wordFiles.length>1?'<button class="btn primary" data-act="arc-word" data-id="'+a.id+'">'+ic('external-link')+'Open in Word ('+wordFiles.length+' files)</button>':'')+'<button class="btn" data-act="arc-export" data-id="'+a.id+'">Export whole arc to Word</button><button class="btn" data-act="arc-export-md" data-id="'+a.id+'">Export Markdown to GitHub</button></div>';
+  h+='<div class="actions" style="margin:10px 0">'+(wordFiles.length===1?'<a class="btn primary" href="'+esc(wordFiles[0].url)+'" target="_blank" rel="noopener noreferrer">'+ic('external-link')+'Open in Word</a>':wordFiles.length>1?'<button class="btn primary" data-act="arc-word" data-id="'+a.id+'">'+ic('external-link')+'Open in Word ('+wordFiles.length+' files)</button>':'')+'<button class="btn" data-act="arc-export" data-id="'+a.id+'">Export whole arc to Word</button><button class="btn" data-act="arc-export-md" data-id="'+a.id+'">Export Markdown to GitHub</button><button class="btn" data-act="pdf-export-arc" data-id="'+a.id+'">Export PDF</button></div>';
   if(!a.parentId)h+='<p style="margin:0 0 10px"><button class="btn sm" data-act="new-subarc" data-id="'+a.id+'">'+ic('plus',14)+'Add a sub arc inside this one</button></p>';
   if(aw)h+='<p class="hint">About '+fmtN(aw)+' words in this arc, counted by chapter.</p>';
   if(mine.length)h+='<div class="sbar" role="img" aria-label="Progress by status">'+STATUSES.filter(function(s){return cnt[s]}).map(function(s){return '<i style="flex:'+cnt[s]+';--st:var(--st-'+s.toLowerCase()+')"></i>'}).join('')+'</div><div class="legend">'+STATUSES.filter(function(s){return cnt[s]}).map(function(s){return '<span><i style="--st:var(--st-'+s.toLowerCase()+')"></i>'+cnt[s]+' '+s+'</span>'}).join('')+'</div>';
