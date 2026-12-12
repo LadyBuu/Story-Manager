@@ -13,7 +13,7 @@ This is a static browser application. There is no build step or package manager 
 | `holiday-engine.js` | Holiday and observance calculations |
 | `shared-utils.js` | Pure helpers shared by both HTML entry points |
 | `publishing-core.js` | Pure publishing helpers for source-file classification and physical PDF page ranges |
-| `publishing-pdf.js` | Reusable jsPDF layout engine; requires an explicitly registered embedded Unicode TrueType font |
+| `publishing-pdf.js` | Reusable jsPDF layout engine; requires an explicitly registered embedded Unicode TrueType font, falls back to its regular face when no bold face is supplied, and avoids blank pages for redundant explicit breaks |
 | `vendor/jspdf.umd.min.js` | Pinned jsPDF 4.2.1 bundle for PDF export integration (not yet loaded by the production app) |
 | `config.js` | Browser-safe Microsoft Entra client configuration |
 | `sw.js` | Main app service-worker shell cache and network fallback |
