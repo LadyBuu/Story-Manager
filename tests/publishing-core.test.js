@@ -2,6 +2,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
+const vm=require('node:vm');
 const core=require('../publishing-core.js');
 let passed=0;
 function test(name,fn){try{fn();passed++;console.log('✓ '+name)}catch(error){console.error('✗ '+name+'\n'+error.stack);process.exitCode=1}}
@@ -69,6 +70,9 @@ test('OneDrive EPUB reader is loaded locally and reads the registered source wit
   assert.ok(html.includes('data-change="read-epub-toc"'));
   assert.ok(html.includes('rdEpubDestroy()'));
   assert.ok(html.includes('Read-only EPUB source in OneDrive'));
+  const inline=(html.match(/<script>\\s*([\\s\\S]*?)<\\/script>/)||[])[1];
+  assert.ok(inline,'main application script is present');
+  assert.doesNotThrow(()=>new vm.Script(inline),'main application JavaScript parses');
   const reader=html.slice(html.indexOf('async function rdEpubRender'),html.indexOf('function rdClose'));
   assert.doesNotMatch(reader,/method:\s*['"]PUT['"]/);
   const sw=fs.readFileSync('sw.js','utf8');
