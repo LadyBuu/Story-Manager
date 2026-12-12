@@ -13,7 +13,7 @@ This is a static browser application. There is no build step or package manager 
 | `holiday-engine.js` | Holiday and observance calculations |
 | `shared-utils.js` | Pure helpers shared by both HTML entry points |
 | `publishing-core.js` | Pure publishing helpers for source-file classification and physical PDF page ranges |
-| `publishing-pdf.js` | Reusable jsPDF layout engine; requires an explicitly registered embedded Unicode TrueType font, falls back to its regular face when no bold face is supplied, and avoids blank pages for redundant explicit breaks |
+| `publishing-pdf.js` | jsPDF layout engine used by production PDF export; embeds a user-selected Unicode TTF and renders selectable text, images and page breaks |
 | `vendor/jspdf.umd.min.js` | Pinned jsPDF 4.2.1 bundle for PDF export integration (not yet loaded by the production app) |
 | `config.js` | Browser-safe Microsoft Entra client configuration |
 | `sw.js` | Main app service-worker shell cache and network fallback |
@@ -22,7 +22,7 @@ This is a static browser application. There is no build step or package manager 
 | `tests/publishing-core.test.js` | Publishing source-type, page-selection, reader-sequence and PDF-renderer tests |
 | `tests/publishing-pdf-prototype.html` | Isolated browser proof-of-concept for PDF preview and physical-page removal |
 
-Both HTML entry points load the shared engines and utilities before their inline application code. The application scripts are still large inline blocks. Do not move functions merely because their text is duplicated: first map their state, DOM, storage and integration dependencies.
+The Story Manager entry point loads jsPDF, `publishing-core.js` and `publishing-pdf.js` locally. PDF exports are generated in-browser from the reader sequence; generated PDFs are downloaded locally and are not uploaded to OneDrive or GitHub. Both HTML entry points load the shared engines and utilities before their inline application code. The application scripts are still large inline blocks. Do not move functions merely because their text is duplicated: first map their state, DOM, storage and integration dependencies.
 
 ## Run locally
 
