@@ -13,12 +13,13 @@ This is a static browser application. There is no build step or package manager 
 | `holiday-engine.js` | Holiday and observance calculations |
 | `shared-utils.js` | Pure helpers shared by both HTML entry points |
 | `publishing-core.js` | Pure publishing helpers for source-file classification and physical PDF page ranges |
+| `publishing-pdf.js` | Reusable jsPDF layout engine; requires an explicitly registered embedded Unicode TrueType font |
 | `vendor/jspdf.umd.min.js` | Pinned jsPDF 4.2.1 bundle for PDF export integration (not yet loaded by the production app) |
 | `config.js` | Browser-safe Microsoft Entra client configuration |
 | `sw.js` | Main app service-worker shell cache and network fallback |
 | `tests/calendar-regression.test.js` | Calendar and lifecycle regression suite |
 | `tests/story-workflows.test.js` | Story workflow and source-contract regression suite |
-| `tests/publishing-core.test.js` | Publishing source-type, page-selection and reader-sequence contract tests |
+| `tests/publishing-core.test.js` | Publishing source-type, page-selection, reader-sequence and PDF-renderer tests |
 | `tests/publishing-pdf-prototype.html` | Isolated browser proof-of-concept for PDF preview and physical-page removal |
 
 Both HTML entry points load the shared engines and utilities before their inline application code. The application scripts are still large inline blocks. Do not move functions merely because their text is duplicated: first map their state, DOM, storage and integration dependencies.
@@ -104,7 +105,7 @@ See PUBLISHING_FEATURE_PLAN.md and PUBLISHING_PHASE_0_ARCHITECTURE.md.
 - EPUB files are discovered through the existing OneDrive folder browser and recursive scan, then registered as ordinary records in the existing documents collection. The initial discovery/registration slice is committed; live OneDrive verification and reader integration remain outstanding.
 - EPUB source binaries remain in OneDrive and are fetched on demand through Microsoft Graph. They are read-only: metadata can be edited in Story Manager, but no EPUB write-back, Word anchors or chapter extraction actions are allowed.
 - EPUB.js v0.3.88 is the pinned reader candidate; reuse JSZip 3.10.2, bundle locally and keep scripted content disabled. The release bundle still needs to be vendored and browser-tested.
-- PDF is an additional export format. Reuse the existing reader sequence and arc-page placement. Select content before rendering, then select physical PDF pages after preview generation.
+- PDF is an additional export format. Reuse the existing reader sequence and arc-page placement. `publishing-pdf.js` now supplies the tested layout engine and embedded-font registration hook, but production selection, source extraction, font asset and preview UI are not yet integrated. Select content before rendering, then select physical PDF pages after preview generation.
 - Generated PDFs stay local. Use the File System Access API only when supported and authorised; otherwise use the normal browser download.
 - Do not store EPUB binaries or extracted manuscript prose in project state, IndexedDB, localStorage, backups, OneDrive project metadata or GitHub export.
 - Existing Word and Markdown export behaviour remains unchanged.
