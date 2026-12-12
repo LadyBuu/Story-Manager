@@ -58,4 +58,20 @@ test('existing reader exposes the sequence and arc-page attachment points needed
   assert.match(html,/if\(f\.sourceType!==\'epub\'\)h\+=/);
   assert.match(html,/Read-only EPUB source in OneDrive/);
 });
+test('OneDrive EPUB reader is loaded locally and reads the registered source without write-back',()=>{
+  const html=fs.readFileSync('index.html','utf8');
+  assert.match(html,/vendor\\/epub\\.min\\.js/);
+  assert.match(html,/gfetch\\(odPath\\(od\\)\\+'\\/content'\\)/);
+  assert.match(html,/renderTo\\(pg,\\{width:'100%',height:'100%',flow:'scrolled-doc',allowScriptedContent:false\\}\\)/);
+  assert.match(html,/book\\.loaded\\.navigation/);
+  assert.match(html,/data-act="read-epub-prev"/);
+  assert.match(html,/data-act="read-epub-next"/);
+  assert.match(html,/data-change="read-epub-toc"/);
+  assert.match(html,/rdEpubDestroy\\(\\)/);
+  assert.match(html,/sourceType==='epub'\\?'<span class="hint">Read-only EPUB source in OneDrive/);
+  assert.doesNotMatch(html,/odPath\\(od\\)\\+'\\/content'.*method:'PUT'/s);
+  const sw=fs.readFileSync('sw.js','utf8');
+  assert.match(sw,/so-shell-32/);
+  assert.match(sw,/vendor\\/epub\\.min\\.js/);
+});
 console.log('\n'+passed+' publishing architecture checks passed.');
