@@ -1,6 +1,6 @@
 # EPUB reading and PDF export plan
 
-**Status:** Corrected scope committed; first OneDrive EPUB discovery/registration slice implemented. Integrated reading and PDF production remain outstanding.
+**Status:** OneDrive EPUB discovery/registration and the first integrated reader implementation are committed. Live OneDrive/browser verification and PDF production remain outstanding.
 **Product rule:** An EPUB is a read-only source document inside the existing Story Manager document system. It is not a separate imported library.
 
 ## Product decisions
@@ -62,6 +62,7 @@ Two selection stages are required:
 **Exit:** EPUBs can be added from OneDrive and managed through the existing document UI; metadata survives reload and sync.
 
 ### Phase 2: Integrated read-only EPUB reader
+**Implementation progress:** EPUB.js is loaded locally after JSZip and cached by the service worker. The existing reader now fetches the registered OneDrive EPUB on demand, renders it in an isolated EPUB.js rendition with scripted content disabled, exposes EPUB table-of-contents and spine navigation, and destroys the rendition when leaving/closing the book. Browser verification against a real OneDrive EPUB remains outstanding.
 - Vendor and load EPUB.js locally after JSZip.
 - Fetch EPUB bytes from the registered OneDrive item through Graph.
 - Render in the existing reader surface or a dedicated reader pane consistent with its navigation and theme.
