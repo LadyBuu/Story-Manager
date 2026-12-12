@@ -65,6 +65,7 @@ test('OneDrive EPUB reader is loaded locally and reads the registered source wit
   assert.ok(html.includes("gfetch(odPath(od)+'/content')"));
   assert.ok(html.includes("allowScriptedContent:false"));
   assert.ok(html.includes('book.loaded.navigation'));
+  assert.ok(html.includes("flow:'scrolled',manager:'continuous'"),'EPUB reader should render continuous flow across spine sections');
   assert.ok(html.includes('data-act="read-epub-prev"'));
   assert.ok(html.includes('data-act="read-epub-next"'));
   assert.ok(html.includes('data-change="read-epub-toc"'));
@@ -77,7 +78,7 @@ test('OneDrive EPUB reader is loaded locally and reads the registered source wit
   const reader=html.slice(html.indexOf('async function rdEpubRender'),html.indexOf('function rdClose'));
   assert.doesNotMatch(reader,/method:\s*['"]PUT['"]/);
   const sw=fs.readFileSync('sw.js','utf8');
-  assert.match(sw,/so-shell-33/);
+  assert.match(sw,/so-shell-34/);
   assert.ok(sw.includes('vendor/jspdf.umd.min.js'));
   assert.ok(sw.includes('publishing-core.js'));
   assert.ok(sw.includes('publishing-pdf.js'));
