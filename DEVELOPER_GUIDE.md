@@ -14,7 +14,7 @@ This is a static browser application. There is no build step or package manager 
 | `shared-utils.js` | Pure helpers shared by both HTML entry points |
 | `publishing-core.js` | Pure publishing helpers for source-file classification and physical PDF page ranges |
 | `publishing-pdf.js` | jsPDF layout engine used by production PDF export; embeds a user-selected Unicode TTF and renders selectable text, images and page breaks |
-| `vendor/jspdf.umd.min.js` | Pinned jsPDF 4.2.1 bundle for PDF export integration (not yet loaded by the production app) |
+| `vendor/jspdf.umd.min.js` | Pinned jsPDF 4.2.1 bundle loaded by the production PDF export flow |
 | `config.js` | Browser-safe Microsoft Entra client configuration |
 | `sw.js` | Main app service-worker shell cache and network fallback |
 | `tests/calendar-regression.test.js` | Calendar and lifecycle regression suite |
