@@ -1,6 +1,6 @@
 # EPUB reading and PDF export plan
 
-**Status:** OneDrive EPUB discovery/registration and the integrated read-only reader implementation are committed. Phase 3 has a tested reusable PDF layout engine; production UI, source extraction, embedded font asset and browser preview remain outstanding. Live OneDrive/browser verification is still required.
+**Status:** OneDrive EPUB discovery/registration and the integrated read-only reader implementation are committed. Phase 3 now has a production PDF export flow connected to the reader sequence, OneDrive DOCX/EPUB sources and arc pages. It supports content selection, a user-supplied embedded Unicode TTF, an in-app PDF preview, physical page selection and local download. Live browser verification against real OneDrive manuscripts and images remains outstanding. Live OneDrive/browser verification is still required.
 **Product rule:** An EPUB is a read-only source document inside the existing Story Manager document system. It is not a separate imported library.
 
 ## Product decisions
