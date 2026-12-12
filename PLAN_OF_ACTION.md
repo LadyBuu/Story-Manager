@@ -238,3 +238,8 @@ Each implementation phase should be handled as a separate, reviewable set of com
 7. Commit the phase and record remaining risks here or in the relevant issue.
 
 The plan is deliberately conservative about architecture and deliberately strict about data safety. The application is a manuscript organiser; breaking a user's manuscript workflow to achieve tidier source files would be spectacularly missing the point.
+
+
+## Separate feature track: EPUB, PDF and local publishing
+
+A separate publishing feature track has been scoped in [PUBLISHING_FEATURE_PLAN.md](PUBLISHING_FEATURE_PLAN.md). It covers a device-local EPUB library and reader, PDF export with both content-level selection and post-render physical-page selection, and saving to a chosen local folder with a browser-download fallback. This work is deliberately separate from the calendar/UI audit phases above so it does not distort their completion status. No publishing functionality is implemented yet; begin with the architecture and dependency prototype in Phase 0 of that plan.
