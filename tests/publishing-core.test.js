@@ -51,8 +51,9 @@ test('existing reader exposes the sequence and arc-page attachment points needed
   assert.match(html,/function rdAttachPages\s*\(/);
   assert.match(html,/arcNormalizePages\(a\)/);
   assert.match(html,/function rdSlice\s*\(/);
-  assert.match(html,/function odScan\s*\([\s\S]*?\.epub/);
-  assert.match(html,/function odFilesList\s*\([\s\S]*?\.epub/);
+  assert.ok(html.includes('else if(/\\\\.(docx|epub)$/i.test(it.name))'));
+  assert.ok(html.includes('else if(/\\\\.(docx|epub)$/i.test(x.name)'));
+
   assert.match(html,/function handleFiles\s*\([\s\S]*?sourceType:epub\?'epub':'word'/);
   assert.match(html,/if\(f\.sourceType!==\'epub\'\)h\+=/);
   assert.match(html,/Read-only EPUB source in OneDrive/);
