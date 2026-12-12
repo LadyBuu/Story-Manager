@@ -43,6 +43,7 @@
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/epub.min.js"></script>
 <script src="vendor/jspdf.umd.min.js"></script>
+<script src="publishing-core.js"></script>
 <script src="publishing-pdf.js"></script>
 <script src="vendor/msal-browser.min.js"></script>
 <script src="calendar-engine.js"></script>
@@ -2915,7 +2916,7 @@ async function pdfArcImage(page){
   var response=await gfetch(path+'/content');if(!response.ok)throw new Error('Could not load illustration '+(ref.name||'from OneDrive')+'.');
   var data=await pdfBlobData(await response.blob()),img=new Image();img.src=data;
   await new Promise(function(resolve,reject){img.onload=resolve;img.onerror=function(){reject(new Error('The illustration could not be decoded.'))}});
-  return {dataUrl:data,width:img.naturalWidth||img.width,height:img.naturalHeight||img.height,format:/\.png$/i.test(ref.name||'')?'PNG':'JPEG'};
+  var canvas=document.createElement('canvas');canvas.width=img.naturalWidth||img.width;canvas.height=img.naturalHeight||img.height;var ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);return {dataUrl:canvas.toDataURL('image/jpeg',.9),width:canvas.width,height:canvas.height,format:'JPEG'};
 }
 async function pdfEpubBlocks(d){
   var od=d&&d.file&&d.file.od;if(!od||!od.id)throw new Error('This EPUB has no OneDrive source reference.');
