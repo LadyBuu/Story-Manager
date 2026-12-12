@@ -22,7 +22,7 @@ This is a static browser application. There is no build step or package manager 
 | `tests/publishing-core.test.js` | Publishing source-type, page-selection, reader-sequence and PDF-renderer tests |
 | `tests/publishing-pdf-prototype.html` | Isolated browser proof-of-concept for PDF preview and physical-page removal |
 
-The Story Manager entry point loads jsPDF, `publishing-core.js` and `publishing-pdf.js` locally. PDF exports are generated in-browser from the reader sequence; generated PDFs are downloaded locally and are not uploaded to OneDrive or GitHub. Both HTML entry points load the shared engines and utilities before their inline application code. The application scripts are still large inline blocks. Do not move functions merely because their text is duplicated: first map their state, DOM, storage and integration dependencies.
+The Story Manager entry point loads jsPDF, `publishing-core.js` and `publishing-pdf.js` locally. PDF exports are generated in-browser from the reader sequence and can be launched for a document, whole arc or whole story. The user supplies a local Unicode TTF; it is embedded for the export only. The generated preview supports physical page selection. Final PDFs are downloaded locally and are not uploaded to OneDrive or GitHub. Both HTML entry points load the shared engines and utilities before their inline application code. The application scripts are still large inline blocks. Do not move functions merely because their text is duplicated: first map their state, DOM, storage and integration dependencies.
 
 ## Run locally
 
