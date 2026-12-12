@@ -2227,3 +2227,6 @@ html[data-theme="gumball"] body{background-color:#160d2b;background-image:radial
   outline:3px double #a32636;
   outline-offset:3px;
 }
+
+/* Integrated EPUB reader */
+.rd-epub-status{font-size:.85rem;color:var(--muted);margin:0 0 8px}.rd-epub-viewport{height:68vh;min-height:360px;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}.rd-epub-viewport iframe{border:0;max-width:100%}#rdEpubToc{margin:0 0 10px;max-width:100%}
