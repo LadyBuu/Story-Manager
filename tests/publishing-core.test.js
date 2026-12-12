@@ -69,7 +69,8 @@ test('OneDrive EPUB reader is loaded locally and reads the registered source wit
   assert.match(html,/data-change="read-epub-toc"/);
   assert.match(html,/rdEpubDestroy\\(\\)/);
   assert.match(html,/sourceType==='epub'\\?'<span class="hint">Read-only EPUB source in OneDrive/);
-  assert.doesNotMatch(html,/odPath\\(od\\)\\+'\\/content'.*method:'PUT'/s);
+  const reader=html.slice(html.indexOf('async function rdEpubRender'),html.indexOf('function rdClose'));
+  assert.doesNotMatch(reader,/method:'PUT'/);
   const sw=fs.readFileSync('sw.js','utf8');
   assert.match(sw,/so-shell-32/);
   assert.match(sw,/vendor\\/epub\\.min\\.js/);
