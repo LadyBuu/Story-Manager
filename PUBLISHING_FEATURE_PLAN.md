@@ -1,6 +1,6 @@
 # EPUB, PDF and local-file publishing plan
 
-**Status:** Planned; implementation not yet started  
+**Status:** Phase 0 architecture/prototype work recorded; browser and EPUB verification remain open  
 **Scope:** Add EPUB import/reading, PDF export with two-stage selection, and local-folder saving without routing files through OneDrive or GitHub.
 
 ## Product decisions
@@ -56,12 +56,17 @@ The final output must be a new PDF containing only the selected physical pages, 
 
 - Map the current reader item model, arc-page image retrieval, document text retrieval and export helpers.
 - Select an EPUB reader library that can be bundled locally and configured to avoid active content.
-- Prototype PDF generation and physical-page extraction separately; verify that the generated preview can be split/reassembled without rasterising text unnecessarily.
-- Design the IndexedDB schema and upgrade/error handling.
-- Define browser capability detection and the local-download fallback.
-- Add the feature contract and test matrix before integrating UI.
+- Map the current Word reader, arc-page placement, document text retrieval and export helpers.
+- Select EPUB.js v0.3.88 (latest tagged release reviewed) with scripted content disabled; reuse the existing JSZip 3.10.2 bundle. The prebuilt EPUB.js release asset still needs to be added locally before the offline EPUB prototype can be verified.
+- Select and vendor jsPDF 4.2.1 (MIT). Its `deletePage()` API supports post-render physical-page selection, so a separate PDF page-copy library is not currently justified.
+- Add a browser proof-of-concept that generates a multi-page PDF, previews it, removes unselected pages without rasterising text and checks the resulting page count.
+- Define the separate IndexedDB database contract: `books`, `progress` and `settings` stores in `story-organiser-publishing` v1.
+- Define secure-context capability detection and the File System Access API / ordinary-download fallback.
+- Add pure range parsing and source-contract regression tests to CI.
 
-**Exit criteria:** Library/toolchain choices are justified by a working local prototype; storage boundaries and fallback behaviour are documented.
+**Deliverable:** [Phase 0 Architecture Review](PUBLISHING_PHASE_0_ARCHITECTURE.md), `publishing-core.js`, `tests/publishing-core.test.js`, `tests/publishing-pdf-prototype.html`, and the pinned jsPDF bundle/licence.
+
+**Exit criteria:** Source map, data boundaries and dependency decisions are documented; PDF prototype and CI checks pass; EPUB.js release artifact and live browser storage/folder-picker checks are verified. Phase 0 is not yet complete.
 
 ### Phase 1: Local EPUB library and reader
 
