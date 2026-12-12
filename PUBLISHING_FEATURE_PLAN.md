@@ -69,7 +69,7 @@ Two selection stages are required:
 - Provide EPUB TOC navigation, previous/next spine navigation, text-size controls and clear loading/error states.
 - Disable scripted content and keep the original file untouched.
 - Ensure DOCX-only controls are hidden for EPUB documents.
-**Exit:** OneDrive EPUBs open and navigate in-app; no binary upload/write path exists.
+**Exit:** Implementation and automated source-contract checks are in place. Final exit still requires a real OneDrive EPUB browser test covering load, TOC, spine navigation, text size, switching/closing and failure states; no binary upload/write path exists.
 
 ### Phase 3: PDF content selection and rendering
 - Add PDF alongside Word and Markdown export actions.
