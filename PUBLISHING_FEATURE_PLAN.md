@@ -72,7 +72,7 @@ Two selection stages are required:
 **Exit:** Implementation and automated source-contract checks are in place. Final exit still requires a real OneDrive EPUB browser test covering load, TOC, spine navigation, text size, switching/closing and failure states; no binary upload/write path exists.
 
 ### Phase 3: PDF content selection and rendering
-**Progress:** Added `publishing-pdf.js`, a reusable jsPDF layout engine for title pages, headings, paragraphs, explicit page breaks and illustrations. It registers a supplied TrueType font in jsPDF's virtual file system and refuses to render without an embedded font by default. Automated tests cover font registration, block order, pagination, regular-face fallback when no bold font is supplied, and avoiding blank pages around explicit page breaks. The renderer accepts a separate bold face when one is provided. This is an engine foundation only: it is not yet loaded by the production app or connected to document/arc selection. The production flow still needs a reliable way to obtain an embedded Unicode TTF/OTF. A user-selected font file is being considered so the app does not redistribute a font without a clear licence.
+**Progress:** The renderer is now loaded in production and connected to document, whole-arc and whole-story export actions. The content-selection modal uses `rdItems()` so reader order and arc-page placement remain authoritative. DOCX and Markdown source text are extracted in memory; EPUB spine text is read from the registered OneDrive source; arc illustrations are fetched from the existing OneDrive illustration references. The user selects a local Unicode `.ttf` file, which is embedded in the generated PDF without being uploaded or stored. The app previews the complete PDF, accepts physical page numbers/ranges, applies the selection and downloads the final PDF locally. Automated source-contract and renderer tests cover the integration; live browser verification against real OneDrive content remains outstanding.
 - Add PDF alongside Word and Markdown export actions.
 - Reuse existing reader/arc sequence semantics.
 - Add content selection for chapters/documents and arc page types.
@@ -81,8 +81,7 @@ Two selection stages are required:
 **Exit:** Mixed selected content renders in correct order and preview page count is visible.
 
 ### Phase 4: Physical page selection and local save
-- Add physical-page number/range selection against the generated preview.
-- Produce a final PDF containing exactly the selected pages.
+**Progress:** Physical page selection is now integrated after preview. It validates page numbers and ranges, removes unselected pages in descending order, checks the final page count and downloads the result locally. The current production flow uses the browser download path; explicit directory-picker saving remains outstanding.
 - Add explicit local-folder saving where supported and ordinary download fallback.
 - Keep output outside OneDrive and GitHub unless the user separately chooses an existing export workflow.
 **Exit:** Page selection is validated, final page count/order is correct and local destination behaviour is accurately labelled.
