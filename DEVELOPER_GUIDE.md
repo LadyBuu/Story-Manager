@@ -98,6 +98,12 @@ CI runs these commands on Node 20 for pushes and pull requests. The tests includ
 - The service worker currently caches the main organiser shell, not the standalone `calendar.html` entry point.
 - Responsive, focus, touch, theme contrast and offline behaviour still need real browser/device verification.
 
+## Research document reading
+
+- Documents marked Research or Notes can be opened directly from the Research section using the integrated reader, even when they are excluded from the main story reading order.
+- The reader creates a temporary, document-scoped sequence for that file (using its chapter headings when available). It does not add the document to story order, change its kind/status, or alter chronology. The temporary sequence is cleared when the reader closes.
+- Manuscript text is still read on demand and is not saved into project metadata.
+
 ## EPUB and PDF publishing feature track (in progress)
 
 See PUBLISHING_FEATURE_PLAN.md and PUBLISHING_PHASE_0_ARCHITECTURE.md.
