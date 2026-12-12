@@ -139,4 +139,20 @@ test('PDF renderer refuses empty selections and unregistered fonts',()=>{
   assert.throws(()=>pdf.render(doc,[],{fontRegistered:true}),/Select at least one/);
   assert.throws(()=>pdf.render(doc,[{text:'text'}],{}),/embedded Unicode font/);
 });
+test('production PDF export is wired to the existing reader sequence, EPUB source and arc illustrations',()=>{
+  const html=fs.readFileSync('index.html','utf8');
+  assert.ok(html.includes('vendor/jspdf.umd.min.js'));
+  assert.ok(html.includes('publishing-core.js'));
+  assert.ok(html.includes('publishing-pdf.js'));
+  assert.ok(html.includes("pdfExportOpen('doc',el.dataset.id)"));
+  assert.ok(html.includes("pdfExportOpen('arc',el.dataset.id)"));
+  assert.ok(html.includes('rdItems().filter(function(it)'));
+  assert.ok(html.includes('rdSlice(d,it.h,paras)'));
+  assert.ok(html.includes('pdfEpubBlocks(d)'));
+  assert.ok(html.includes('pdfArcImage(pg)'));
+  assert.ok(html.includes('StoryPublishingCore.parsePageRanges'));
+  assert.ok(html.includes('doc.deletePage(page)'));
+  assert.ok(html.includes('Choose a TrueType .ttf font file'));
+  assert.ok(html.includes('PDF downloaded. It was not uploaded to OneDrive or GitHub.'));
+});
 console.log('\n'+passed+' publishing architecture checks passed.');
