@@ -1,6 +1,6 @@
 # EPUB reading and PDF export plan
 
-**Status:** OneDrive EPUB discovery/registration and the first integrated reader implementation are committed. Live OneDrive/browser verification and PDF production remain outstanding.
+**Status:** OneDrive EPUB discovery/registration and the integrated read-only reader implementation are committed. Phase 3 has a tested reusable PDF layout engine; production UI, source extraction, embedded font asset and browser preview remain outstanding. Live OneDrive/browser verification is still required.
 **Product rule:** An EPUB is a read-only source document inside the existing Story Manager document system. It is not a separate imported library.
 
 ## Product decisions
@@ -72,6 +72,7 @@ Two selection stages are required:
 **Exit:** Implementation and automated source-contract checks are in place. Final exit still requires a real OneDrive EPUB browser test covering load, TOC, spine navigation, text size, switching/closing and failure states; no binary upload/write path exists.
 
 ### Phase 3: PDF content selection and rendering
+**Progress:** Added `publishing-pdf.js`, a reusable jsPDF layout engine for title pages, headings, paragraphs, explicit page breaks and illustrations. It registers a supplied TrueType font in jsPDF's virtual file system and refuses to render without an embedded font by default. Automated tests cover font registration, block order and pagination. This is an engine foundation only: it is not yet loaded by the production app or connected to document/arc selection. A redistributable Unicode TTF/OTF asset with a compatible licence is still needed before the production flow can be completed.
 - Add PDF alongside Word and Markdown export actions.
 - Reuse existing reader/arc sequence semantics.
 - Add content selection for chapters/documents and arc page types.
