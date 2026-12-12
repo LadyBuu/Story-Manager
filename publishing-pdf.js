@@ -42,7 +42,7 @@
     }
     blocks.forEach(function(block,index){
       block=block||{};
-      if(block.type==='page-break'){pageBreak();return}
+      if(block.type==='page-break'){if(index<blocks.length-1)pageBreak();return}
       if(block.type==='image'){
         if(!block.dataUrl) return;
         var iw=Number(block.width)||maxWidth,ih=Number(block.height)||240,scale=Math.min(1,maxWidth/iw, (bottom-margin)/ih);
