@@ -3523,8 +3523,8 @@ async function handleFiles(fileList){
 function renameFollow(d,name){
   if(!d||!d.file||!name)return false;
   var old=d.file.name||'';if(old===name)return false;
-  var ob=old.replace(/\.docx$/i,''), nb=name.replace(/\.docx$/i,'');
-  var norm=function(s){return String(s||'').replace(/\.docx$/i,'').trim().toLowerCase()};
+  var nb=name.replace(/\.(docx|epub)$/i,'');
+  var norm=function(s){return String(s||'').replace(/\.(docx|epub)$/i,'').trim().toLowerCase()};
   // Follow the filename when the visible title was originally derived from it,
   // allowing for case differences, surrounding whitespace and an optional extension.
   if(old&&(!d.title||norm(d.title)===norm(old)))d.title=nb;
@@ -6030,8 +6030,8 @@ function odReportModal(){
   var mis=(r.missing||[]).map(function(d){return line(d.file.name||d.title,'In the app, but no longer in the folder (renamed with Save As, moved or deleted?)')});
   var ok=r.files.filter(function(f){return byId2[f.id]&&r.changed.indexOf(f)<0}).map(function(f){return line(f.name,'Up to date · “'+(byId2[f.id].title||'')+'”')});
   var sec=function(t,l){return l.length?'<div class="lab" style="margin-top:10px">'+t+' <span class="cnt">'+l.length+'</span></div>'+l.join(''):''};
-  return '<h2>What the app sees in OneDrive</h2><p class="hint">'+r.files.length+' Word file'+(r.files.length===1?'':'s')+' in “'+esc(p.odFolder?p.odFolder.name:'')+'”'+(r.folders?', across '+(r.folders+1)+' folders':'')+'. Scanned '+new Date(OD.lastCheck).toLocaleTimeString()+'.</p>'+
-    '<div data-hl style="max-height:50vh;overflow:auto;border-top:1px solid var(--line)">'+sec('Not in the app yet',new1)+sec('Renamed',ren)+sec('Changed',chg)+sec('In the app but not found in the folder',mis)+sec('Skipped',(r.skipped||[]).map(function(x){return line(x,'Not a .docx, or not allowed to open')}))+sec('Up to date',ok)+'</div>'+
+  return '<h2>What the app sees in OneDrive</h2><p class="hint">'+r.files.length+' supported document file'+(r.files.length===1?'':'s')+' in “'+esc(p.odFolder?p.odFolder.name:'')+'”'+(r.folders?', across '+(r.folders+1)+' folders':'')+'. Scanned '+new Date(OD.lastCheck).toLocaleTimeString()+'.</p>'+
+    '<div data-hl style="max-height:50vh;overflow:auto;border-top:1px solid var(--line)">'+sec('Not in the app yet',new1)+sec('Renamed',ren)+sec('Changed',chg)+sec('In the app but not found in the folder',mis)+sec('Skipped',(r.skipped||[]).map(function(x){return line(x,'Unsupported file type, or not allowed to open')}))+sec('Up to date',ok)+'</div>'+
     '<div class="actions"><button class="btn" data-act="close">Close</button>'+((r.fresh.length||r.changed.length)?'<button class="btn primary" data-act="od-sync">Add and refresh '+(r.fresh.length+chg.length)+'</button>':'')+'</div>';
 }
 function odBusy(msg){S.modal={type:'busy',msg:msg};renderModal()}
@@ -6051,7 +6051,7 @@ async function odSyncNow(){
   try{
     var res=await odCheck(p);
     render();
-    var sk=res.skipped||[], note=(res.renamed?res.renamed+' renamed. ':'')+'Found '+res.files.length+' Word file'+(res.files.length===1?'':'s')+(res.folders?' in '+(res.folders+1)+' folders':'')+'.'+(sk.length?' Skipped '+sk.length+' not saved as .docx ('+sk.slice(0,3).join(', ')+(sk.length>3?', …':'')+').':'');
+    var sk=res.skipped||[], note=(res.renamed?res.renamed+' renamed. ':'')+'Found '+res.files.length+' supported document file'+(res.files.length===1?'':'s')+(res.folders?' in '+(res.folders+1)+' folders':'')+'.'+(sk.length?' Skipped '+sk.length+' unsupported files ('+sk.slice(0,3).join(', ')+(sk.length>3?', …':'')+').':'');
     if(res.fresh.length){S.modal={type:'odnew',fresh:res.fresh,changed:res.changed,sel:res.fresh.map(function(){return true}),note:note,sk:sk,res:res};renderModal();return}
     if(!res.changed.length){S.modal={type:'odrep'};renderModal();render();return}
     await odSyncGo(res.changed,note,res,sk);
