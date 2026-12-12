@@ -12,10 +12,14 @@ This is a static browser application. There is no build step or package manager 
 | `calendar-engine.js` | Calendar/date calculation helpers |
 | `holiday-engine.js` | Holiday and observance calculations |
 | `shared-utils.js` | Pure helpers shared by both HTML entry points |
+| `publishing-core.js` | Device-local publishing contracts and pure page-range/capability helpers (not yet loaded by the production app) |
+| `vendor/jspdf.umd.min.js` | Pinned jsPDF 4.2.1 bundle for the publishing PDF prototype (not yet loaded by the production app) |
 | `config.js` | Browser-safe Microsoft Entra client configuration |
 | `sw.js` | Main app service-worker shell cache and network fallback |
 | `tests/calendar-regression.test.js` | Calendar and lifecycle regression suite |
 | `tests/story-workflows.test.js` | Story workflow and source-contract regression suite |
+| `tests/publishing-core.test.js` | Publishing page-selection, capability and reader-sequence contract tests |
+| `tests/publishing-pdf-prototype.html` | Isolated browser proof-of-concept for PDF preview and physical-page removal |
 
 Both HTML entry points load the shared engines and utilities before their inline application code. The application scripts are still large inline blocks. Do not move functions merely because their text is duplicated: first map their state, DOM, storage and integration dependencies.
 
@@ -70,6 +74,7 @@ Run both suites from the repository root:
 ```sh
 node tests/calendar-regression.test.js
 node tests/story-workflows.test.js
+node tests/publishing-core.test.js
 ```
 
 CI runs these commands on Node 20 for pushes and pull requests. The tests include source-contract assertions and isolated VM tests. They are useful regression guards, but they are not browser automation and do not prove live Microsoft Graph, Word or GitHub behaviour.
@@ -91,3 +96,14 @@ CI runs these commands on Node 20 for pushes and pull requests. The tests includ
 - `shared-utils.js` contains only the first low-risk extraction of pure helpers.
 - The service worker currently caches the main organiser shell, not the standalone `calendar.html` entry point.
 - Responsive, focus, touch, theme contrast and offline behaviour still need real browser/device verification.
+
+## Publishing feature track (in progress)
+
+See [PUBLISHING_FEATURE_PLAN.md](PUBLISHING_FEATURE_PLAN.md) and [Phase 0 Architecture Review](PUBLISHING_PHASE_0_ARCHITECTURE.md).
+
+- EPUB binaries, reading progress and local destination handles belong in the separate `story-organiser-publishing` IndexedDB database. They must never be added to project state `S`, OneDrive sync, GitHub export or project backups.
+- Whole-story PDF output should reuse the reader's project sequence. Whole-arc output should preserve the arc export's document/story-date order choice and the arc-page before/after placement.
+- PDF content selection happens before rendering. Physical PDF page selection happens after the complete preview has been generated. jsPDF 4.2.1 provides `getNumberOfPages()` and `deletePage()`, so unselected pages can be removed in descending order while keeping text as PDF text.
+- The PDF prototype is isolated under `tests/`; it is not part of the production UI. Its script and vendor bundle are intentionally not in the service-worker shell until a production feature uses them.
+- EPUB.js v0.3.88 is the selected tagged release candidate. Keep scripted content disabled. The release asset still needs to be vendored and browser-tested before Phase 0 can close.
+- Direct local-folder saving is capability-gated. Use the File System Access API only in a secure context when the browser exposes it; otherwise use a normal browser download and label it accurately.
