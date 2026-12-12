@@ -1,6 +1,6 @@
 # EPUB and PDF publishing: Phase 0 architecture review
 
-**Status:** Scope corrected to OneDrive-backed EPUB documents and additive PDF export. Source mapping and pure page-range tests exist; production integration has not yet started.
+**Status:** Scope corrected. OneDrive EPUB discovery and document registration are partially implemented; the integrated reader and PDF export are not implemented.
 
 ## 1. Corrected product model
 The earlier Phase 0 draft incorrectly proposed a separate local EPUB library with imported binaries stored in IndexedDB. That design is superseded.
@@ -71,11 +71,19 @@ The OneDrive item ID and drive ID are the source identity. Filename alone is ins
 - The prototype is isolated and is not a production feature.
 - The previous IndexedDB books/progress/settings database contract is obsolete and must not be used for EPUB binaries.
 
-## 6. Phase 0 remaining work
-1. Replace local-library assumptions in code contracts and tests with OneDrive document-type contracts.
-2. Verify the EPUB.js release bundle and local script loading.
-3. Map every DOCX-only UI/action branch so EPUB records cannot invoke Word operations.
-4. Map all OneDrive discovery and sync paths, including duplicate matching, renamed/moved files and report wording.
+## 6. First integration slice now committed
+- OneDrive recursive folder scanning and the manual OneDrive file browser accept .epub alongside .docx.
+- Selected EPUBs are registered through the existing import flow as normal document records, with sourceType='epub' and the OneDrive item/drive identity.
+- EPUB records retain the existing document metadata and relationships. Word heading parsing and fuzzy heading matching are bypassed.
+- The document detail view hides Word export, Word open, Word anchor, chapter extraction and Word heading controls for EPUB sources, and labels the source as read-only.
+- Filename rename-following recognises both .docx and .epub.
+- Regression tests cover the source classification, OneDrive discovery filters and read-only UI contract. CI is being checked against the latest commit.
+
+## 7. Phase 0 and Phase 1 remaining work
+1. Verify the EPUB.js release bundle and local script loading.
+2. Complete the DOCX-only UI/action audit, including global reader/export paths and all event handlers.
+3. Complete OneDrive duplicate matching, renamed/moved file handling and report wording for EPUB records.
+4. Implement the OneDrive-backed integrated EPUB reader and TOC/spine navigation.
 5. Define a browser test fixture using a disposable OneDrive EPUB and test account.
 6. Keep the PDF prototype, but update it to represent the actual export flow and verify it in a real browser.
 
