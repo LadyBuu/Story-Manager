@@ -2682,7 +2682,7 @@ function docCard(d){
     return '<div class="hl" style="--lv:'+hd.level+'"><span class="hlab">'+esc(label(hd.level)||('H'+hd.level))+'</span><span class="t">'+esc(hd.title)+'</span>'+(oc?'<span class="nb">'+oc+' open</span>':'')+'</div>';
   })(hd)}).join('')+'</div>':'<p class="hint">No headings read yet. Use Heading 1, 2 and 3 styles in Word, then read this file below.</p>')+'</div>';
   if(f.gh){h+=ghFileSec(d,f,chs);return h}
-  h+='<div class="sec"><h3>Word file</h3><dl class="meta"><dt>File</dt><dd>'+esc(f.name||'None attached')+'</dd><dt>Headings read</dt><dd>'+fmtDate(f.analysed)+'</dd><dt>Saved in Word</dt><dd>'+fmtDate(f.modified)+'</dd><dt>Length</dt><dd>'+(f.words!=null?fmtN(f.words)+' words':'not counted')+'</dd></dl>'+
+  h+='<div class="sec"><h3>'+(f.sourceType==='epub'?'EPUB source':'Word file')+'</h3><dl class="meta"><dt>File</dt><dd>'+esc(f.name||'None attached')+'</dd><dt>Headings read</dt><dd>'+fmtDate(f.analysed)+'</dd><dt>Saved in Word</dt><dd>'+fmtDate(f.modified)+'</dd><dt>Length</dt><dd>'+(f.words!=null?fmtN(f.words)+' words':'not counted')+'</dd></dl>'+
     '<button class="btn" data-act="'+(f.od&&OD.acct?'od-refresh':'refresh')+'" data-id="'+d.id+'">'+ic('refresh')+(f.od&&OD.acct?'Refresh from OneDrive':(f.analysed?'Refresh headings':'Read headings from a .docx'))+'</button>'+((chs.length||f.name)?'<div class="actions" style="margin-top:8px">'+(chs.length?'<button class="btn" data-act="sw-open" data-id="'+d.id+'">Write anchors and chapter names to Word</button><button class="btn sm" data-act="ext-open" data-id="'+d.id+'">Extract chapters</button>':'')+(f.name?'<button class="btn sm" data-act="swa-open" data-id="'+d.id+'">Remove Story Manager anchors</button>':'')+(f.name?'<button class="btn sm" data-act="ac-open" data-id="'+d.id+'">Add chapter</button>':'')+'</div>':'')+
     '<p class="hint" style="margin-top:8px">Pick the file again after you edit it. Only heading text and a word count are saved.</p></div>';
   return h;
@@ -3063,10 +3063,10 @@ function pickRows(q){
 }
 function importModal(){
   var m=S.modal, n=m.items.filter(function(i){return i.include&&!i.error}).length;
-  var h='<h2>Add documents</h2><p>Only heading text and a word count are saved. Your prose is read in this browser and then discarded.</p>';
+  var h='<h2>Add documents</h2><p>Word files are analysed for headings and word count. EPUB files remain in OneDrive and are registered as read-only sources; their contents are not copied into project data.</p>';
   h+='<div class="fgrid" style="margin-top:0"><div class="span2"><label class="lab" for="impRoute">Add to route</label><select class="in" id="impRoute" data-change="imp-route">'+routeOpts(m.route)+'</select></div></div>';
   h+=m.items.map(function(it,i){
-    var sub=it.error?it.error:((it.match?(it.guess?'Looks like a renamed copy of “'+esc(((byId('documents',it.match)||{}).title)||'')+'”. Headings will be refreshed':'Already here. Headings will be refreshed'):'New document')+' · '+it.info.headings.length+' heading'+(it.info.headings.length===1?'':'s')+' · '+fmtN(it.info.words)+' words'+(it.folder?' · folder '+it.folder:''));
+    var sub=it.error?it.error:(it.sourceType==='epub'?(it.match?'Already linked. OneDrive source details will be refreshed.':'Read-only EPUB source · '+fmtN(it.size)+' bytes')+(it.folder?' · folder '+it.folder:''):((it.match?(it.guess?'Looks like a renamed copy of “'+esc(((byId('documents',it.match)||{}).title)||'')+'”. Headings will be refreshed':'Already here. Headings will be refreshed'):'New document')+' · '+it.info.headings.length+' heading'+(it.info.headings.length===1?'':'s')+' · '+fmtN(it.info.words)+' words'+(it.folder?' · folder '+it.folder:'')));
     return '<div class="imp"><label class="chk"><input type="checkbox" data-change="imp-inc" data-i="'+i+'"'+(it.include&&!it.error?' checked':'')+(it.error?' disabled':'')+'><span><b>'+esc(it.file)+'</b><small>'+esc(sub)+'</small></span></label>'+
       ((it.error||it.match)?'':'<div class="impsel"><select class="in" data-change="imp-kind" data-i="'+i+'" aria-label="Kind of '+esc(it.file)+'">'+selOpts(KINDS,it.kind)+'</select><select class="in" data-change="imp-var" data-i="'+i+'" aria-label="Variant of '+esc(it.file)+'">'+selOpts(VARIANTS,it.variant)+'</select></div>')+
       (it.error?'':'<div class="impsel"><select class="in" data-change="imp-match" data-i="'+i+'" aria-label="Which document is '+esc(it.file)+'">'+'<option value="">New document</option>'+P('documents').filter(function(d){return !isTrashed(d)}).map(function(d){return '<option value="'+d.id+'"'+(it.match===d.id?' selected':'')+'>Update: '+esc(d.title||d.file&&d.file.name||'Untitled')+'</option>'}).join('')+'</select></div>')+'</div>';
@@ -3487,14 +3487,14 @@ function extractWarn(d){
 }
 async function handleFiles(fileList){
   var igP=proj(),igM={};((igP&&igP.ignored)||[]).forEach(function(x){igM[x.id]=1});
-  var arr=Array.prototype.slice.call(fileList).filter(function(f){return /\.docx$/i.test(f.name)&&f.name.indexOf('~$')!==0&&!(f._od&&(f._od.del||igM[f._od.id]))});
+  var arr=Array.prototype.slice.call(fileList).filter(function(f){return (/\.docx$/i.test(f.name)||(/\.epub$/i.test(f.name)&&!!f._od))&&f.name.indexOf('~$')!==0&&!(f._od&&(f._od.del||igM[f._od.id]))});
   if(!arr.length){toast('No .docx files found in that selection.');return}
   S.modal={type:'busy',msg:'Reading '+arr.length+' file'+(arr.length>1?'s':'')+'.'};renderModal();
   var items=[];
   for(var i=0;i<arr.length;i++){
     var f=arr[i], rel=f.webkitRelativePath||'', parts=rel?rel.split('/'):[], folder=parts.length>2?parts[1]:'';
-    try{var info=await parseDocx(f);var inf=infer(f.name,parts);items.push({file:f.name,folder:folder,info:info,size:f.size,include:true,match:'',kind:inf.kind,variant:inf.variant,od:f._od||null})}
-    catch(e){items.push({file:f.name,folder:folder,error:'This file could not be read. Check that it is a valid .docx.',include:false,match:''})}
+    try{var epub=/\.epub$/i.test(f.name),info=epub?{headings:[],words:null,modified:f._od&&f._od.mtime||''}:await parseDocx(f),inf=infer(f.name,parts);items.push({file:f.name,folder:folder,info:info,size:f.size,include:true,match:'',kind:inf.kind,variant:inf.variant,od:f._od||null,sourceType:epub?'epub':'word'})}
+    catch(e){items.push({file:f.name,folder:folder,error:'This file could not be read. Check that it is a valid Word document.',include:false,match:''})}
   }
   items.sort(natural);
   var ex=P('documents');
@@ -3503,7 +3503,7 @@ async function handleFiles(fileList){
   items.forEach(function(it){if(it.match)taken[it.match]=1;inBatch[it.file.toLowerCase()]=1;if(it.od)odIn[it.od.id]=1});
   var nset=function(hs){var o={},n=0;(hs||[]).forEach(function(x){if(x.missing||x.moved)return;var k=(x.title||'').toLowerCase().replace(/\s+/g,' ').trim();if(k&&!o[k]){o[k]=1;n++}});o.__n=n;return o};
   items.forEach(function(it){
-    if(it.match||it.error)return;
+    if(it.match||it.error||it.sourceType==='epub')return;
     var mine=nset(it.info.headings), best=null, bs=0;
     ex.forEach(function(d){
       if(taken[d.id])return;
@@ -3539,10 +3539,10 @@ function confirmImport(){
   var o=maxOf(P('documents'),'order'), c=maxOf(P('documents'),'chron'), rid=m.route||(curRoute()||{}).id||rootId();
   withBulk(function(){m.items.forEach(function(it){
     if(!it.include||it.error)return;
-    var meta={name:it.file,words:it.info.words,modified:it.info.modified,analysed:new Date().toISOString(),size:it.size};
+    var meta={name:it.file,words:it.info.words,modified:it.info.modified|| (it.od&&it.od.mtime)||'',analysed:it.sourceType==='epub'?'':new Date().toISOString(),size:it.size,sourceType:it.sourceType||'word'};
     if(it.od){meta.od={id:it.od.id,drive:it.od.drive||'',etag:it.od.etag,mtime:it.od.mtime};meta.url=it.od.url;meta.stale=false}
     if(it.match){
-      var d=byId('documents',it.match);renameFollow(d,it.file);d.file=Object.assign({url:''},d.file,meta);d.headings=mergeHeads(d.headings,it.info.headings,d);save('documents',d,true);updated++;
+      var d=byId('documents',it.match);renameFollow(d,it.file);d.file=Object.assign({url:''},d.file,meta);if(it.sourceType!=='epub')d.headings=mergeHeads(d.headings,it.info.headings,d);save('documents',d,true);updated++;
     }else{
       var arcId='';
       if(m.arcs&&it.folder){
@@ -3550,7 +3550,7 @@ function confirmImport(){
         if(!arcMap[k]){var a=mk('arcs',{name:it.folder,notes:'',order:maxOf(P('arcs'),'order')+1,routeId:rid,variant:'canon'});arcMap[k]=a.id}
         arcId=arcMap[k];
       }
-      mk('documents',newDoc({title:it.file.replace(/\.docx$/i,''),file:Object.assign({url:''},meta),headings:it.info.headings,order:++o,chron:++c,arcId:arcId,kind:it.kind||'draft',variant:it.variant||'canon',routeId:rid}));added++;
+      mk('documents',newDoc({title:it.file.replace(/\.(docx|epub)$/i,''),file:Object.assign({url:''},meta),headings:it.info.headings,order:++o,chron:++c,arcId:arcId,kind:it.kind||'draft',variant:it.variant||'canon',routeId:rid}));added++;
     }
   })});
   pushUndo('Import',u);
@@ -5902,7 +5902,7 @@ async function odScan(folder){
           try{await walk(dr,nid,rel.concat(it.name),depth+1,del||/delet|trash|recycle|removed/i.test(it.name))}
           catch(e){if(ri)skipped.push(it.name+' (shared folder, not allowed to open it)');else throw e}
         }
-        else if(/\.docx$/i.test(it.name)){
+        else if(/\.(docx|epub)$/i.test(it.name)){
           if(it.name.indexOf('~$')===0)continue;
           var dr2=(ri&&ri.parentReference&&ri.parentReference.driveId)||drive||'';
           out.push({id:(ri&&ri.id)||it.id,drive:dr2,name:it.name,size:it.size||(ri&&ri.size),webUrl:it.webUrl,etag:it.eTag,mtime:it.lastModifiedDateTime,rel:rel,del:!!del,parent:it.parentReference&&it.parentReference.id});
@@ -6067,7 +6067,7 @@ async function odSyncGo(todo,note,res,sk){
   }catch(e){closeModal();toast('Could not read the folder. Check your connection and try again.')}
 }
 function odNewModal(){
-  var m=S.modal,h='<h2>New files in your folder</h2><p class="hint">These Word files are in your manuscript folder but not in the organiser. Untick any you do not want. Unticked files are remembered and left alone on later syncs. Settings → OneDrive lists them, with Allow again.</p><div style="max-height:50vh;overflow:auto;border-top:1px solid var(--line)">';
+  var m=S.modal,h='<h2>New files in your folder</h2><p class="hint">These Word and EPUB files are in your manuscript folder but not in the organiser. Untick any you do not want. Unticked files are remembered and left alone on later syncs. Settings → OneDrive lists them, with Allow again.</p><div style="max-height:50vh;overflow:auto;border-top:1px solid var(--line)">';
   h+=m.fresh.map(function(f,i){return '<label class="chk" style="display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><input type="checkbox" data-act="od-new-tick" data-i="'+i+'"'+(m.sel[i]?' checked':'')+'><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">'+esc((f.rel&&f.rel.length?f.rel.join(' / ')+' / ':'')+f.name)+'</span></label>'}).join('')+'</div>';
   return h+'<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="od-new-go">Continue</button></div>';
 }
@@ -6130,7 +6130,7 @@ async function odFilesList(){
       j.value.forEach(function(x){
         var ri=x.remoteItem;
         if(x.folder||(ri&&ri.folder))folders.push({id:(ri&&ri.id)||x.id,drive:(ri&&ri.parentReference&&ri.parentReference.driveId)||cur.drive||'',name:x.name,webUrl:x.webUrl});
-        else if(/\.docx$/i.test(x.name)&&x.name.indexOf('~$')!==0)files.push({id:(ri&&ri.id)||x.id,drive:(ri&&ri.parentReference&&ri.parentReference.driveId)||cur.drive||'',name:x.name,size:x.size,webUrl:x.webUrl,etag:x.eTag,mtime:x.lastModifiedDateTime,rel:[]});
+        else if(/\.(docx|epub)$/i.test(x.name)&&x.name.indexOf('~$')!==0)files.push({id:(ri&&ri.id)||x.id,drive:(ri&&ri.parentReference&&ri.parentReference.driveId)||cur.drive||'',name:x.name,size:x.size,webUrl:x.webUrl,etag:x.eTag,mtime:x.lastModifiedDateTime,rel:[]});
       });
       url=j['@odata.nextLink']||null;
     }
@@ -6149,7 +6149,7 @@ function odFilesModal(){
   if(m.loading)h+='<p class="hint">Loading.</p>';
   else{
     h+=m.folders.map(function(f,i){return '<button class="btn ghost" data-act="odf-open" data-i="'+i+'">'+ic('folder')+esc(f.name)+'</button>'}).join('');
-    if(!m.folders.length&&!m.files.length)h+='<p class="hint">No Word files or folders here.</p>';
+    if(!m.folders.length&&!m.files.length)h+='<p class="hint">No Word or EPUB files or folders here.</p>';
     h+=m.files.map(function(f,i){return '<label class="chk"><input type="checkbox" data-change="odf-sel" data-i="'+i+'"'+(m.sel[i]?' checked':'')+'><span><b>'+esc(f.name)+'</b></span></label>'}).join('');
   }
   h+='</div></div><div class="actions" style="flex-wrap:wrap">';
