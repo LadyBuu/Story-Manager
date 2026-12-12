@@ -672,3 +672,9 @@ test('arcs can open their original Word files and choose between multiple linked
 test('reader exposes a clearly labelled Open in Word action for the current source file', () => {
   assert.match(source, /aria-label="Open this file in Word">Open in Word/);
 });
+
+// Research documents can be opened in an isolated reader sequence without joining story order.
+assert.match(source, /RD\.extraItems\s*=\s*directChapters\.length\s*\?/);
+assert.match(source, /function rdItems\(\)\{if\(RD\.extraItems\)return RD\.extraItems;/);
+assert.match(source, /inOrder\(d\)\|\|S\.view==='research'/);
+assert.match(source, /RD\.extraItems=null;rdEpubDestroy\(\)/);
