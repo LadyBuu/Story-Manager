@@ -108,6 +108,32 @@ test('PDF renderer preserves selected block order and paginates overflowing cont
   assert.deepEqual(calls.filter(x=>x[0]==='text').map(x=>x[1]),['Arc One','Chapter One','First paragraph','Second section']);
   assert.ok(pages>=2);
 });
+test('PDF renderer falls back to the embedded regular face when no bold face is supplied',()=>{
+  const faces=[];
+  const doc={
+    addFileToVFS(){},addFont(file,family,style){faces.push(style)},
+    internal:{pageSize:{getWidth:()=>595,getHeight:()=>842}},
+    addPage(){},setFont(f,s){faces.push(s)},setFontSize(){},
+    splitTextToSize(t){return [t]},text(){},getNumberOfPages(){return 1}
+  };
+  pdf.registerFont(doc,'dGVzdA==');
+  pdf.render(doc,[{type:'heading',text:'Heading'}],{fontRegistered:true});
+  assert.deepEqual(faces,['normal','normal']);
+});
+test('PDF renderer does not create a blank page for a leading or trailing explicit page break',()=>{
+  let pages=1;
+  const doc={
+    internal:{pageSize:{getWidth:()=>595,getHeight:()=>842}},
+    addPage(){pages++},setFont(){},setFontSize(){},
+    splitTextToSize(t){return [t]},text(){},getNumberOfPages(){return pages}
+  };
+  const result=pdf.render(doc,[
+    {type:'page-break'},
+    {type:'paragraph',text:'Only content'},
+    {type:'page-break'}
+  ],{fontRegistered:true});
+  assert.equal(result.pageCount,1);
+});
 test('PDF renderer refuses empty selections and unregistered fonts',()=>{
   const doc={internal:{pageSize:{getWidth:()=>595,getHeight:()=>842}},addPage(){},text(){},getNumberOfPages(){return 1}};
   assert.throws(()=>pdf.render(doc,[],{fontRegistered:true}),/Select at least one/);
