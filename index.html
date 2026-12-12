@@ -2883,7 +2883,7 @@ function holidaySettingsModal(){
 }
 var PDFX={doc:null,previewUrl:'',finalUrl:'',fontName:'',fontBase64:'',finalBlob:null};
 function pdfExportOpen(kind,id){
-  var items=rdItems().filter(function(it){return kind==='doc'?it.d.id===id&&!it.arcPage:((it.arcPage&&it.d.arcId===id)||(!it.arcPage&&chapArc(it.d,it.h||{})===id))});
+  var items=rdItems().filter(function(it){return kind==='story'?true:kind==='doc'?it.d.id===id&&!it.arcPage:((it.arcPage&&it.d.arcId===id)||(!it.arcPage&&chapArc(it.d,it.h||{})===id))});
   if(!items.length){toast('There is no readable content in that selection.');return}
   PDFX={doc:null,previewUrl:'',finalUrl:'',fontName:'',fontBase64:'',finalBlob:null};
   S.modal={type:'pdfexp',kind:kind,id:id,items:items.map(function(it){return {key:rdKey(it),label:it.arcPage?(it.arcPage.title||it.arcPage.arcName||'Arc page'):(it.h?it.h.title:(it.d.title||'Whole document')),source:it.d.title||it.d.file&&it.d.file.name||'',selected:true}}),generated:false,applied:false};
@@ -2912,7 +2912,7 @@ function pdfPickFont(){
 function pdfBlobData(blob){return new Promise(function(resolve,reject){var r=new FileReader();r.onload=function(){resolve(r.result)};r.onerror=function(){reject(new Error('Could not read illustration.'))};r.readAsDataURL(blob)})}
 async function pdfArcImage(page){
   var ref=page&&page.image;if(!ref||!ref.id)return null;
-  var path=ref.drive?'/drives/'+ref.drive+'/items/'+ref.id:'/me/drive/items/'+ref.id;
+  var drive=ref.drive||((proj()||{}).illustrationFolder||{}).drive;var path=drive?'/drives/'+drive+'/items/'+ref.id:'/me/drive/items/'+ref.id;
   var response=await gfetch(path+'/content');if(!response.ok)throw new Error('Could not load illustration '+(ref.name||'from OneDrive')+'.');
   var data=await pdfBlobData(await response.blob()),img=new Image();img.src=data;
   await new Promise(function(resolve,reject){img.onload=resolve;img.onerror=function(){reject(new Error('The illustration could not be decoded.'))}});
@@ -3075,7 +3075,8 @@ function kitImport(o){
   });
 }
 function closeModal(){
-  var wasRoutes=S.modal&&S.modal.type==='routes';
+  var wasRoutes=S.modal&&S.modal.type==='routes',wasPdf=S.modal&&S.modal.type==='pdfexp';
+  if(wasPdf){if(PDFX.previewUrl)URL.revokeObjectURL(PDFX.previewUrl);if(PDFX.finalUrl)URL.revokeObjectURL(PDFX.finalUrl);PDFX={doc:null,previewUrl:'',finalUrl:'',fontName:'',fontBase64:'',finalBlob:null}}
   S.modal=null;pickerSpec=null;renderModal();
   if(lastFocus&&document.contains(lastFocus)&&lastFocus.focus)lastFocus.focus();
   lastFocus=null;
@@ -4254,6 +4255,7 @@ clear:function(el){
 'doc-export-word':function(el){docExportWord(el.dataset.id)},
 'doc-export-md':function(el){docExportMarkdown(el.dataset.id)},
 'pdf-export-doc':function(el){pdfExportOpen('doc',el.dataset.id)},
+'pdf-export-story':function(){pdfExportOpen('story','')},
 'pdf-export-arc':function(el){pdfExportOpen('arc',el.dataset.id)},
 'pdf-font-pick':function(){pdfPickFont()},
 'pdf-generate':function(){pdfGenerate()},
