@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story Organiser PDF publishing prototype</title>
+<style>
+  body{font:16px system-ui,sans-serif;max-width:980px;margin:2rem auto;padding:0 1rem;color:#242124;background:#faf8f7}
+  h1{font-size:1.6rem}p{line-height:1.5}.controls{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;margin:1rem 0}
+  label{display:grid;gap:.3rem;min-width:220px}input,button{font:inherit;padding:.6rem;border:1px solid #aaa;border-radius:6px}
+  button{cursor:pointer;background:#fff}.primary{background:#242124;color:#fff}
+  iframe{width:100%;height:65vh;border:1px solid #aaa;background:#eee}#status{min-height:1.5em}
+</style>
+</head>
+<body>
+<h1>PDF publishing dependency prototype</h1>
+<p>This isolated test creates a four-page text PDF, previews it, removes pages using jsPDF's own page API, then previews and downloads the result. It does not read or modify Story Manager project data.</p>
+<div class="controls">
+  <button class="primary" id="build">Generate four-page preview</button>
+  <label>Keep physical PDF pages
+    <input id="ranges" value="1, 3-4" spellcheck="false">
+  </label>
+  <button id="apply" disabled>Apply page selection</button>
+  <button id="reset" disabled>Reset preview</button>
+  <button id="download" disabled>Download final PDF</button>
+</div>
+<p id="status" role="status" aria-live="polite">Waiting for the PDF library.</p>
+<iframe id="preview" title="Generated PDF preview"></iframe>
+<script src="../publishing-core.js"></script>
+<script src="../vendor/jspdf.umd.min.js"></script>
+<script>
+(function(){
+  'use strict';
+  var doc=null,previewUrl='',finalBlob=null;
+  var $=function(id){return document.getElementById(id)};
+  function status(message){$('status').textContent=message}
+  function show(blob){
+    if(previewUrl)URL.revokeObjectURL(previewUrl);
+    previewUrl=URL.createObjectURL(blob);
+    $('preview').src=previewUrl;
+  }
+  $('build').addEventListener('click',function(){
+    try{
+      var JsPDF=window.jspdf&&window.jspdf.jsPDF;
+      if(!JsPDF)throw new Error('jsPDF UMD global was not found.');
+      doc=new JsPDF({unit:'pt',format:'a4'});
+      for(var i=1;i<=4;i++){
+        if(i>1)doc.addPage();
+        doc.setFont('helvetica','bold');doc.setFontSize(24);
+        doc.text('Publishing prototype · page '+i,54,90);
+        doc.setFont('helvetica','normal');doc.setFontSize(12);
+        doc.text('This is selectable PDF text. Physical page '+i+' is deliberately distinct.',54,125);
+        doc.text('Portuguese test: ação, coração, ficção, infância.',54,150);
+        doc.setFontSize(10);doc.text('Generated locally in the browser with jsPDF 4.2.1.',54,190);
+      }
+      finalBlob=null;
+      show(doc.output('blob'));
+      $('apply').disabled=false;$('reset').disabled=false;$('download').disabled=true;
+      status('Preview generated: '+doc.getNumberOfPages()+' physical pages. Try the default selection 1, 3-4.');
+    }catch(error){status('Generation failed: '+error.message)}
+  });
+  $('apply').addEventListener('click',function(){
+    if(!doc)return;
+    try{
+      var keep=StoryPublishingCore.parsePageRanges($('ranges').value,doc.getNumberOfPages());
+      var wanted=Object.create(null);keep.forEach(function(index){wanted[index+1]=true});
+      for(var page=doc.getNumberOfPages();page>=1;page--)if(!wanted[page])doc.deletePage(page);
+      if(doc.getNumberOfPages()!==keep.length)throw new Error('Final page count does not match the selected pages.');
+      finalBlob=doc.output('blob');show(finalBlob);
+      $('download').disabled=false;
+      status('Final preview contains '+doc.getNumberOfPages()+' page(s). Expected '+keep.length+'.');
+    }catch(error){status('Selection failed: '+error.message)}
+  });
+  $('reset').addEventListener('click',function(){
+    if(!doc)return;
+    $('build').click();
+  });
+  $('download').addEventListener('click',function(){
+    if(!finalBlob)return;
+    var url=URL.createObjectURL(finalBlob),a=document.createElement('a');
+    a.href=url;a.download='publishing-prototype.pdf';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url)},1000);
+  });
+  status(window.jspdf&&window.StoryPublishingCore?'Libraries loaded. Generate the preview.':'A required library did not load.');
+})();
+</script>
+</body>
+</html>
