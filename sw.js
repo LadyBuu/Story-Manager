@@ -1,5 +1,5 @@
 // Caches the app shell only. Microsoft sign-in, Graph and fonts are never touched.
-var C='so-shell-32';;
+var C='so-shell-33';
 var SHELL=[
   './',
   'index.html',
@@ -12,6 +12,9 @@ var SHELL=[
   'icon-512.png',
   'vendor/jszip.min.js',
   'vendor/epub.min.js',
+  'vendor/jspdf.umd.min.js',
+  'publishing-core.js',
+  'publishing-pdf.js',
   'vendor/msal-browser.min.js',
   'calendar-engine.js',
   'holiday-engine.js',
