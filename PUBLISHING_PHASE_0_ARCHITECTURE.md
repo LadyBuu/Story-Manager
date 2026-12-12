@@ -50,10 +50,10 @@ Evidence reviewed:
 Decision:
 - Use the tagged v0.3.88 release rather than the newer-looking v0.3.93 value in the moving master package metadata. The latter is not the latest tagged GitHub release, so it is not the reproducible baseline for this project.
 - Reuse the app's JSZip 3.10.2 bundle.
-- Vendor the exact prebuilt EPUB.js release asset locally and include its BSD-2-Clause licence when Phase 1 integrates it. Do not load it from a CDN at runtime.
+- Vendor the exact prebuilt EPUB.js release asset locally and retain the BSD-2-Clause licence, already added as `vendor/EPUBJS-LICENSE.txt`. Do not load it from a CDN at runtime.
 
 Open dependency task:
-- The GitHub source tree does not contain the generated `dist/epub.min.js`; it is attached to the v0.3.88 release. The current repository tooling can inspect the release metadata but cannot retrieve that binary asset into the repository. The exact release artifact still needs to be added from a trusted release/package download before the EPUB proof-of-concept can be run offline. This is a tooling limitation, not permission to substitute a CDN.
+- The GitHub source tree does not contain the generated `dist/epub.min.js`; it is attached to the v0.3.88 release. The current repository tooling can inspect the release metadata but cannot retrieve that binary asset into the repository. The licence text is already committed locally. The exact release artifact still needs to be added from a trusted release/package download before the EPUB proof-of-concept can be run offline. This is a tooling limitation, not permission to substitute a CDN.
 
 ### PDF generation and physical-page selection: jsPDF 4.2.1
 
