@@ -4,11 +4,15 @@
 })(typeof window!=='undefined'?window:this,function(){
   'use strict';
 
-  var DB={
-    name:'story-organiser-publishing',
-    version:1,
-    stores:{books:'books',progress:'progress',settings:'settings'}
-  };
+  var SUPPORTED_SOURCE_TYPES={docx:'word',epub:'epub'};
+
+  function sourceType(name){
+    var match=/\.([^.\\/]+)$/.exec(String(name||'').trim());
+    var ext=match?match[1].toLowerCase():'';
+    return SUPPORTED_SOURCE_TYPES[ext]||'';
+  }
+
+  function isReadOnlySource(name){return sourceType(name)==='epub'}
 
   function parsePageRanges(input,pageCount){
     var total=Number(pageCount);
@@ -58,7 +62,8 @@
   }
 
   return {
-    DB:DB,
+    sourceType:sourceType,
+    isReadOnlySource:isReadOnlySource,
     parsePageRanges:parsePageRanges,
     formatPageRanges:formatPageRanges,
     capabilities:capabilities
