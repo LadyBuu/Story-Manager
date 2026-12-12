@@ -1,6 +1,6 @@
 # EPUB and PDF publishing: Phase 0 architecture review
 
-**Status:** Scope corrected. OneDrive EPUB discovery and document registration are partially implemented; the integrated reader and PDF export are not implemented.
+**Status:** Scope corrected. OneDrive EPUB discovery/registration and the initial integrated reader implementation are committed. Live browser verification and PDF export remain outstanding.
 
 ## 1. Corrected product model
 The earlier Phase 0 draft incorrectly proposed a separate local EPUB library with imported binaries stored in IndexedDB. That design is superseded.
@@ -79,7 +79,15 @@ The OneDrive item ID and drive ID are the source identity. Filename alone is ins
 - Filename rename-following recognises both .docx and .epub.
 - Regression tests cover the source classification, OneDrive discovery filters and read-only UI contract. CI is being checked against the latest commit.
 
-## 7. Phase 0 and Phase 1 remaining work
+## 7. Reader implementation now committed
+- EPUB.js is loaded locally after JSZip and included in the service-worker shell cache.
+- The existing reader fetches the registered OneDrive source bytes on demand using the stored drive/item identity.
+- EPUB.js renders in the existing reader surface with scripted content disabled; EPUB table-of-contents entries and previous/next spine controls are exposed.
+- EPUB rendition/book resources are destroyed when the reader closes or switches to another source.
+- The document detail view now exposes Read for EPUB records while retaining the read-only source boundary.
+- Automated source-contract tests cover the reader integration and local cache entry. Real OneDrive/browser behaviour is not yet verified.
+
+## 8. Phase 0 and Phase 1 remaining work
 1. Verify the EPUB.js release bundle and local script loading.
 2. Complete the DOCX-only UI/action audit, including global reader/export paths and all event handlers.
 3. Complete OneDrive duplicate matching, renamed/moved file handling and report wording for EPUB records.
