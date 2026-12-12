@@ -80,4 +80,37 @@ test('OneDrive EPUB reader is loaded locally and reads the registered source wit
   assert.match(sw,/so-shell-32/);
   assert.ok(sw.includes('vendor/epub.min.js'));
 });
+const pdf=require('../publishing-pdf.js');
+test('PDF renderer registers an embedded Unicode TrueType font',()=>{
+  const doc={addFileToVFS(){},addFont(){}};
+  assert.throws(()=>pdf.registerFont(doc,''),/Unicode TrueType font/);
+  assert.equal(pdf.registerFont(doc,'dGVzdA=='),'StorySans');
+});
+test('PDF renderer preserves selected block order and paginates overflowing content',()=>{
+  const calls=[];let pages=1;
+  const doc={
+    internal:{pageSize:{getWidth:()=>595,getHeight:()=>180}},
+    addPage(){pages++;calls.push(['page'])},
+    setFont(f,s){calls.push(['font',f,s])},
+    setFontSize(n){this.size=n},
+    splitTextToSize(t){return [t]},
+    text(t,x,y){calls.push(['text',t,x,y])},
+    getNumberOfPages(){return pages}
+  };
+  const result=pdf.render(doc,[
+    {type:'title',text:'Arc One'},
+    {type:'heading',level:1,text:'Chapter One'},
+    {type:'paragraph',text:'First paragraph'},
+    {type:'page-break'},
+    {type:'paragraph',text:'Second section'}
+  ],{fontRegistered:true,margin:30});
+  assert.equal(result.pageCount,pages);
+  assert.deepEqual(calls.filter(x=>x[0]==='text').map(x=>x[1]),['Arc One','Chapter One','First paragraph','Second section']);
+  assert.ok(pages>=2);
+});
+test('PDF renderer refuses empty selections and unregistered fonts',()=>{
+  const doc={internal:{pageSize:{getWidth:()=>595,getHeight:()=>842}},addPage(){},text(){},getNumberOfPages(){return 1}};
+  assert.throws(()=>pdf.render(doc,[],{fontRegistered:true}),/Select at least one/);
+  assert.throws(()=>pdf.render(doc,[{text:'text'}],{}),/embedded Unicode font/);
+});
 console.log('\n'+passed+' publishing architecture checks passed.');
