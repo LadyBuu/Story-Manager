@@ -120,3 +120,8 @@ See PUBLISHING_FEATURE_PLAN.md and PUBLISHING_PHASE_0_ARCHITECTURE.md.
 ### EPUB continuous reading flow
 
 The integrated EPUB reader uses EPUB.js continuous scrolling mode (`flow: 'scrolled'` with the continuous manager) rather than rendering a single spine section at a time. This allows the reader to load subsequent sections as the reader scrolls, instead of making each section appear to contain only its first screen/page. The reader remains read-only and continues to use the OneDrive source on demand.
+
+
+## Project trackers
+
+Projects can contain a `trackers` array of standalone reference entries. Each entry has an ID, title, body text, and last-updated timestamp. Trackers are edited in place and are intentionally separate from document, chapter, arc, and project revision notes: they have no status, revision-pass participation, or chapter association. The Trackers navigation view provides title/body search and a dedicated editor. Because the array is stored on the project record, existing project persistence and JSON backup/restore include it without a separate migration or collection.
