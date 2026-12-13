@@ -40,6 +40,17 @@ function test(name, fn) {
   catch (error) { console.error('✗ ' + name + '\n' + error.stack); process.exitCode = 1; }
 }
 
+test('project trackers are standalone editable references, separate from revision notes', () => {
+  assert.match(source, /\['trackers','Trackers','bookmark'\]/);
+  assert.match(source, /trackers:function\(\)/);
+  assert.match(source, /function trackerCard\(\)/);
+  assert.match(source, /data-tracker=/);
+  assert.match(source, /'tracker-new':function\(\)/);
+  assert.match(source, /'tracker-del':function\(el\)/);
+  assert.match(source, /tr\[tp\[1\]\]=t\.value/);
+  assert.match(source, /trackers:\(proj\(\)&&proj\(\)\.trackers\|\|\[\]\)\.length/);
+  assert.match(source, /if\(S\.view==='trackers'\)/);
+});
 test('project and arc revision notes are included in the revision pass', () => {
   assert.ok(source.includes("entityNotesHtml('projects',p.id,p.notes||[])"));
   assert.ok(source.includes("addNotes('arcs',a,'Arc: '"));
