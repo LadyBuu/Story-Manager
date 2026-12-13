@@ -69,7 +69,7 @@ function migAU(){
 var AUX_KINDS=['outline','notes','research'];
 var ROUTE_COLORS=[['a','Rose'],['b','Blue'],['c','Green'],['d','Amber'],['e','Violet'],['f','Clay']];
 var DEFAULT_LABELS={1:'Section',2:'Chapter',3:'Subsection',4:'Sub-subsection'};
-var NAV=[['documents','Documents','doc'],['research','Research','book-open'],['arcs','Arcs','layers'],['index','Chapters','list'],['timeline','Timeline','clock'],['calendar','Calendar','cal'],['characters','Characters','users'],['locations','Locations','pin']];
+var NAV=[['documents','Documents','doc'],['research','Research','book-open'],['arcs','Arcs','layers'],['index','Chapters','list'],['timeline','Timeline','clock'],['calendar','Calendar','cal'],['characters','Characters','users'],['locations','Locations','pin'],['trackers','Trackers','bookmark']];
 
 var S={projects:[],documents:[],characters:[],locations:[],events:[],arcs:[],routes:[],
   pid:null,view:'documents',sel:null,seg:'chron',filter:{status:'',arc:'',tag:'',q:''},
@@ -2340,7 +2340,7 @@ function renderBanner(){
   $('#bannerbox').innerHTML=S.banner?'<div class="banner">'+esc(S.banner)+(S.bannerAct||[]).map(function(a){return ' <button class="btn sm" data-act="'+a.act+'">'+esc(a.label)+'</button>'}).join('')+'</div>':'';
 }
 function counts(){
-  return {documents:eff('documents').filter(function(d){return ['notes','research'].indexOf(kindOf(d))<0}).length,research:eff('documents').filter(function(d){return ['notes','research'].indexOf(kindOf(d))>-1}).length,characters:P('characters').length,locations:P('locations').length,timeline:eff('events').length,arcs:eff('arcs').length,index:rdItemsBase().length,calendar:(proj()&&proj().calItems||[]).length};
+  return {documents:eff('documents').filter(function(d){return ['notes','research'].indexOf(kindOf(d))<0}).length,research:eff('documents').filter(function(d){return ['notes','research'].indexOf(kindOf(d))>-1}).length,characters:P('characters').length,locations:P('locations').length,timeline:eff('events').length,arcs:eff('arcs').length,index:rdItemsBase().length,calendar:(proj()&&proj().calItems||[]).length,trackers:(proj()&&proj().trackers||[]).length};
 }
 function renderRail(){
   var has=!!proj(), c=counts();
@@ -2473,6 +2473,12 @@ documents:function(){
   return {head:head,rows:rows};
 },
 research:function(){return VIEWS.documents()},
+ trackers:function(){
+   var p=proj(),all=(p&&p.trackers)||[],q=(S.filter.q||'').trim().toLowerCase(),list=all.filter(function(x){return !q||((x.title||'')+' '+(x.text||'')).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return (a.title||'').localeCompare(b.title||'',undefined,{sensitivity:'base',numeric:true})});
+   var head='<div class="lhead"><div class="ltitle"><h1>Trackers</h1><span class="cnt">'+all.length+'</span></div><div class="lact"><button class="btn primary" data-act="tracker-new">'+ic('plus')+'New tracker</button></div></div><p class="hint" style="padding:0 12px 8px">Permanent project references. Edit the entry whenever the reference itself changes. These are not revision notes.</p><div class="filters"><input class="in" type="search" data-filter="q" placeholder="Search trackers" value="'+esc(S.filter.q||'')+'" aria-label="Search trackers"></div>';
+   var rows=list.length?list.map(function(x){return '<div class="row plain'+(S.sel===x.id?' sel':'')+'" role="listitem" tabindex="0" data-act="select" data-id="'+x.id+'"><div class="rb"><div class="rt">'+esc(x.title||'Untitled tracker')+'</div><div class="rm">'+esc((x.text||'').replace(/\\s+/g,' ').slice(0,120))+'</div></div></div>'}).join(''):'<div class="empty"><h1>No trackers yet</h1><p>Create a reference for an item, concept, relationship or recurring detail. It will stay here independently of your chapters.</p></div>';
+   return {head:head,rows:rows};
+ },
 characters:function(){
   var q=S.filter.q.trim().toLowerCase(), docs=P('documents');
   var list=P('characters').slice().sort(function(a,b){return hollowName(a).localeCompare(hollowName(b),undefined,{sensitivity:'base',numeric:true})||(a.name||'').localeCompare(b.name||'',undefined,{sensitivity:'base',numeric:true})}).filter(function(c){return !q||charHay(c).indexOf(q)>-1});
@@ -2549,11 +2555,16 @@ arcs:function(){
 /* ---------- detail pane ---------- */
 function renderDetail(){
   var el=$('#detail');
+  if(S.view==='trackers'){el.innerHTML='<div class="detail-in">'+(S.sel?trackerCard(): '<div class="empty-detail">Select a tracker to read or edit it.</div>')+'</div>';return}
   var o=selObj();
   if(!o){el.innerHTML=proj()?'<div class="empty-detail">Select an item to see its details.</div>':'';return}
   if(S.view==='index'){el.innerHTML='<div class="detail-in">'+idxCard()+'</div>';return}
   var c=selColl();
   el.innerHTML='<div class="detail-in">'+({documents:docCard,characters:charCard,locations:locCard,events:eventCard,arcs:arcCard})[c](o)+'</div>';
+}
+function trackerCard(){
+  var p=proj(),t=p&&(p.trackers||[]).find(function(x){return x.id===S.sel});if(!t)return '<div class="empty-detail">This tracker no longer exists.</div>';
+  return '<div class="dbar"><button class="back" data-act="back">'+ic('back')+'Back</button><span class="crumb">Project tracker</span><button class="icb" data-act="tracker-del" data-id="'+t.id+'" aria-label="Delete tracker">'+ic('trash')+'</button></div><input class="title-in" data-tracker="'+t.id+':title" value="'+esc(t.title||'')+'" placeholder="Tracker title" aria-label="Tracker title"><div class="sec"><h3>Reference</h3><p class="hint">Keep the current information here. This text is edited in place, not logged as a revision.</p><textarea class="in" rows="18" style="min-height:45vh;resize:vertical" data-tracker="'+t.id+':text" aria-label="Tracker reference" placeholder="Write everything you want to be able to look up quickly…">'+esc(t.text||'')+'</textarea></div><p class="hint">Updated '+(t.updatedAt?esc(fmtDate(t.updatedAt)):'not yet')+'</p>';
 }
 function dbar(lab,coll,id){
   var o=byId(coll,id), tr=coll==='documents'&&o&&isTrashed(o);
@@ -4064,6 +4075,8 @@ function go(view,sel,seg){
 var A={
 nav:function(el){go(el.dataset.view)},
 select:function(el){S.sel=el.dataset.id;render();$('#detail').scrollTop=0},
+ 'tracker-new':function(){var p=proj();if(!p)return;p.trackers=p.trackers||[];var t={id:uid(),title:'New tracker',text:'',updatedAt:new Date().toISOString()};p.trackers.push(t);save('projects',p,true);S.sel=t.id;render();var e=$('[data-tracker="'+t.id+':title"]');if(e){e.focus();e.select()}},
+ 'tracker-del':function(el){var p=proj();if(!p)return;var t=(p.trackers||[]).find(function(x){return x.id===el.dataset.id});if(!t)return;askConfirm('Delete tracker','Delete “'+(t.title||'Untitled tracker')+'”? This cannot be undone.','Delete',function(){p.trackers=(p.trackers||[]).filter(function(x){return x.id!==t.id});save('projects',p,true);S.sel=null;closeModal();render();toast('Tracker deleted.')},true)},
 back:function(){S.sel=null;render()},
 'chap-title-page':async function(el){await chapterToTitlePage(el);},
  'chap-go':function(el){
@@ -4959,6 +4972,7 @@ function setPath(o,path,val){
 }
 document.addEventListener('input',function(e){
   var t=e.target, d=t.dataset||{};
+  if(d.tracker){var tp=d.tracker.split(':'),pr=proj(),tr=pr&&(pr.trackers||[]).find(function(x){return x.id===tp[0]});if(!tr)return;tr[tp[1]]=t.value;tr.updatedAt=new Date().toISOString();save('projects',pr);if(tp[1]==='title'){renderRows();renderTop();renderRail()}return;}
   if(d.arcpage){var ap=d.arcpage.split(':'),aa=byId('arcs',ap[0]),pp=aa&&aa.pages&&aa.pages[+ap[1]];if(pp){pp[ap[2]]=t.value;save('arcs',aa);return}}
   if(d.entitynote){
     var ep=d.entitynote.split(':'),owner=ep[0],obj,arr;
