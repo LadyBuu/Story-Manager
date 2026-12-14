@@ -2566,7 +2566,7 @@ function renderDetail(){
 }
 function arcVizItems(){
   var base=rdItemsBase(),rank={};base.forEach(function(x,i){rank[rdKey(x)]=i});
-  var out=[];sortBy(eff('documents'),'order').filter(function(d){return !isTrashed(d)}).forEach(function(d){chapters(d).forEach(function(h,i){out.push({d:d,h:h,key:rdKey({d:d,h:h}),rank:rank[rdKey({d:d,h:h})],fallback:(d.order||0)*10000+i})})});
+  var out=[];sortBy(eff('documents'),'order').filter(function(d){return !isTrashed(d)&&AUX_KINDS.indexOf(kindOf(d))<0}).forEach(function(d){chapters(d).forEach(function(h,i){out.push({d:d,h:h,key:rdKey({d:d,h:h}),rank:rank[rdKey({d:d,h:h})],fallback:(d.order||0)*10000+i})})});
   out.sort(function(a,b){var ar=a.rank==null?1e12+a.fallback:a.rank,br=b.rank==null?1e12+b.fallback:b.rank;return ar-br});return out;
 }
 function arcVizView(){
