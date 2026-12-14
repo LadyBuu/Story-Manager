@@ -627,7 +627,7 @@ test('shared pure helpers have one implementation loaded by both entry points', 
   assert.ok(main.indexOf('shared-utils.js') < main.indexOf('<script>'));
   assert.ok(calendar.indexOf('shared-utils.js') < calendar.indexOf('<script>'));
   assert.match(serviceWorker, /'shared-utils\.js'/);
-  assert.match(serviceWorker, /var C='so-shell-35'/);
+  assert.match(serviceWorker, /var C='so-shell-36'/);
   for (const name of ['getPath','slugOf','ordinal','dayWord','kY','kO','kD','inYrs']) {
     assert.ok(shared.includes(name + ': function'));
     assert.doesNotMatch(main, new RegExp('function\\s+' + name + '\\s*\\('));
@@ -678,7 +678,7 @@ test('theme picker exposes the expanded themes and their styles', () => {
   assert.match(css, /scandal-sheet.*h2\{[\s\S]*?font-style:italic/);
   assert.doesNotMatch(icon, /<rect[^>]*width="512"[^>]*height="512"[^>]*fill=/);
   assert.ok(manifest.icons.some(icon => icon.src === 'icon.svg' && icon.type === 'image/svg+xml'));
-  assert.match(sw, /so-shell-35/);
+  assert.match(sw, /so-shell-36/);
 });
 
 
