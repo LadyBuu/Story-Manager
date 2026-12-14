@@ -81,7 +81,7 @@ test('arc visualizer drag moves a chapter into another arc and positions it befo
     chapArc:(doc,h)=>h.arcId||doc.arcId||'',
     rdMoveTo:(key,index)=>{moved={key,index}},
     S:{arcChapter:null},render:()=>{},save:()=>{},inOrder:()=>true,
-    $:()=>null,requestAnimationFrame:fn=>fn()
+    $:()=>null,document:{querySelectorAll:()=>[]},requestAnimationFrame:fn=>fn()
   });
   c.arcVizMove('doc1','ch1','arc2','doc2|ch2');
   assert.equal(d.headings[0].arcId,'arc2');
@@ -96,7 +96,7 @@ test('arc visualizer restores the board and per-arc scroll positions after a dra
     rdItemsBase:()=>[{d,h:d.headings[0]}],rdKey:x=>x.d.id+'|'+x.h.id,
     arcVizItems:()=>[],chapArc:()=>'',rdMoveTo:()=>{},
     $:()=>null,S:{arcChapter:null},render:()=>{},save:()=>{},inOrder:()=>true,
-    requestAnimationFrame:fn=>fn()
+    document:{querySelectorAll:()=>[]},requestAnimationFrame:fn=>fn()
   });
   c.arcVizMove('doc1','ch1','arc2','');
   assert.equal(c.S.arcChapter.h,'ch1');
