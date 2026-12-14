@@ -2572,7 +2572,7 @@ function arcVizItems(){
 function arcVizView(){
   var arcs=arcTree(sortBy(eff('arcs'),'order').filter(visOk)),items=arcVizItems(),cols=arcs.map(function(x){return x.a}).concat([{id:'',name:'Unassigned'}]);
   var head='<div class="lhead"><div class="ltitle"><h1>Arc visualizer</h1><span class="cnt">'+items.length+' chapters</span></div><div class="lact"><button class="btn" data-act="arc-viz-toggle">'+ic('list')+'List view</button><button class="btn primary" data-act="new-arc">'+ic('plus')+'New arc</button></div></div><p class="hint" style="padding:0 12px 8px">Drag chapters to reorder them or move them between arcs. Select a card to edit its name and story date.</p>';
-  var rows='<div class="arc-viz-board" data-arc-board>'+cols.map(function(a){var mine=items.filter(function(x){return chapArc(x.d,x.h)===a.id});return '<section class="arc-viz-col" data-arc-drop="'+a.id+'"><header><b>'+esc(a.name)+'</b><span>'+mine.length+'</span></header><div class="arc-viz-cards">'+(mine.length?mine.map(function(x){return '<article class="arc-viz-card'+(S.arcChapter&&S.arcChapter.d===x.d.id&&S.arcChapter.h===x.h.id?' selected':'')+'" draggable="true" data-arc-viz-card data-doc="'+x.d.id+'" data-hid="'+x.h.id+'"><span class="arc-viz-grip" aria-hidden="true">'+ic('grip',14)+'</span><button class="arc-viz-open" data-act="arc-viz-select" data-doc="'+x.d.id+'" data-hid="'+x.h.id+'"><b>'+esc(x.h.title||'Untitled chapter')+'</b><small>'+esc(x.h.storyDate||'No story date')+'</small>'+(x.h.summary?'<span>'+esc(x.h.summary)+'</span>':'')+'<em>'+esc(x.d.title||'Untitled document')+'</em></button></article>'}).join(''):'<p class="arc-viz-empty">Drop chapters here</p>')+'</div></section>'}).join('')+'</div>';
+  var rows='<div class="arc-viz-board" data-arc-board>'+cols.map(function(a){var mine=items.filter(function(x){return chapArc(x.d,x.h)===a.id});return '<section class="arc-viz-col" data-arc-drop="'+a.id+'"><header><b>'+esc(a.name)+'</b><span>'+mine.length+'</span></header><div class="arc-viz-cards">'+(mine.length?mine.map(function(x){return '<article class="arc-viz-card'+(S.arcChapter&&S.arcChapter.d===x.d.id&&S.arcChapter.h===x.h.id?' selected':'')+'" draggable="true" data-arc-viz-card data-doc="'+x.d.id+'" data-hid="'+x.h.id+'"><span class="arc-viz-grip" aria-hidden="true">'+ic('grip',14)+'</span><button class="arc-viz-open" data-act="arc-viz-select" data-doc="'+x.d.id+'" data-hid="'+x.h.id+'"><b>'+esc(x.h.title||'Untitled chapter')+'</b><small>'+esc(x.h.storyDate||'No story date')+'</small>'+'<em>'+esc(x.d.title||'Untitled document')+'</em></button>'+(x.h.summary?'<details class="arc-viz-summary"><summary>Summary</summary><p>'+esc(x.h.summary)+'</p></details>':'')+'</article>'}).join(''):'<p class="arc-viz-empty">Drop chapters here</p>')+'</div></section>'}).join('')+'</div>';
   return {head:head,rows:rows};
 }
 function arcVizChapterCard(){
@@ -2583,6 +2583,8 @@ function arcVizChapterCard(){
 function arcVizMove(docId,hid,targetArc,beforeKey){
   var d=byId('documents',docId),h=d&&(d.headings||[]).find(function(x){return x.id===hid});if(!d||!h)return;
   if(targetArc&&!byId('arcs',targetArc))return;
+  var list=$('#list'),board=$('[data-arc-board]'),scroll={list:list?list.scrollTop:0,board:board?board.scrollTop:0,left:board?board.scrollLeft:0,columns:{}};
+  $('.arc-viz-col').forEach(function(col){var key=col.dataset.arcDrop,inner=$('.arc-viz-cards',col);scroll.columns[key]=inner?inner.scrollTop:0});
   if(targetArc)h.arcId=targetArc;else if(d.arcId)h.arcId='__unassigned__';else delete h.arcId;
   if(!inOrder(d))d.inOrder=true;
   save('documents',d,true);
@@ -2590,6 +2592,12 @@ function arcVizMove(docId,hid,targetArc,beforeKey){
   if(beforeKey&&beforeKey!==key){var bi=keys.indexOf(beforeKey);if(bi>=0)at=bi-(from>=0&&from<bi?1:0)}
   else{var dest=arcVizItems().filter(function(x){return x.key!==key&&chapArc(x.d,x.h)===targetArc});if(dest.length){var last=dest[dest.length-1].key,li=keys.indexOf(last);if(li>=0)at=li+(from>=0&&from<li?0:1)}}
   rdMoveTo(key,at);S.arcChapter={d:d.id,h:h.id};render();
+  requestAnimationFrame(function(){
+    var nextList=$('#list'),nextBoard=$('[data-arc-board]');
+    if(nextList)nextList.scrollTop=scroll.list;
+    if(nextBoard){nextBoard.scrollTop=scroll.board;nextBoard.scrollLeft=scroll.left}
+    $('.arc-viz-col').forEach(function(col){var inner=$('.arc-viz-cards',col),saved=scroll.columns[col.dataset.arcDrop];if(inner&&saved!=null)inner.scrollTop=saved});
+  });
 }
 function trackerCard(){
   var p=proj(),t=p&&(p.trackers||[]).find(function(x){return x.id===S.sel});if(!t)return '<div class="empty-detail">This tracker no longer exists.</div>';
