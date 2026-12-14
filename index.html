@@ -2293,7 +2293,7 @@ function render(){
   syncVersions();migAU();syncCal();normDates();
   RDV++;
   if(S.sel&&!selObj())S.sel=null;
-  $('#app').classList.toggle('has-sel',!!S.sel);
+  $('#app').classList.toggle('has-sel',!!S.sel||(S.view==='arcs'&&S.arcVisual&&!!S.arcChapter));
   $('#app').classList.toggle('calview',S.view==='calendar');
   renderTop();renderBanner();renderRail();renderList();renderDetail();pvHydrate();
 }
@@ -4105,8 +4105,8 @@ var A={
 nav:function(el){go(el.dataset.view)},
 select:function(el){S.sel=el.dataset.id;render();$('#detail').scrollTop=0},
  'arc-viz-toggle':function(){S.arcVisual=!S.arcVisual;S.arcChapter=null;S.sel=null;render()},
- 'arc-viz-select':function(el){S.arcChapter={d:el.dataset.doc,h:el.dataset.hid};renderDetail();renderRows()},
- 'arc-viz-clear':function(){S.arcChapter=null;renderDetail();renderRows()},
+ 'arc-viz-select':function(el){S.arcChapter={d:el.dataset.doc,h:el.dataset.hid};render()},
+ 'arc-viz-clear':function(){S.arcChapter=null;render()},
  'tracker-new':function(){var p=proj();if(!p)return;p.trackers=p.trackers||[];var t={id:uid(),title:'New tracker',text:'',updatedAt:new Date().toISOString()};p.trackers.push(t);save('projects',p,true);S.sel=t.id;render();var e=$('[data-tracker="'+t.id+':title"]');if(e){e.focus();e.select()}},
  'tracker-del':function(el){var p=proj();if(!p)return;var t=(p.trackers||[]).find(function(x){return x.id===el.dataset.id});if(!t)return;askConfirm('Delete tracker','Delete “'+(t.title||'Untitled tracker')+'”? This cannot be undone.','Delete',function(){p.trackers=(p.trackers||[]).filter(function(x){return x.id!==t.id});save('projects',p,true);S.sel=null;closeModal();render();toast('Tracker deleted.')},true)},
 back:function(){S.sel=null;render()},
