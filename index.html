@@ -2045,7 +2045,7 @@ function itemKey(x){
   if(dateMode()==='manual'){var k=x.dateKey;return (k===''||k==null||isNaN(+k))?null:+k}
   return autoKey(x.storyDate);
 }
-function chapArc(d,x){return x.arcId||d.arcId||''}
+function chapArc(d,x){return x&&x.arcId==='__unassigned__'?'':(x&&x.arcId||d.arcId||'')}
 function docArcs(d){return uniq([d.arcId].concat(allHeads(d).map(function(x){return x.arcId})))}
 function chapWords(d,x){var hs=d.headings||[],i=hs.indexOf(x);if(i<0||x.words==null)return null;var t=x.words||0;for(var j=i+1;j<hs.length&&hs[j].level>x.level;j++)t+=hs[j].words||0;return t}
 function arcWords(a){
@@ -2583,7 +2583,7 @@ function arcVizChapterCard(){
 function arcVizMove(docId,hid,targetArc,beforeKey){
   var d=byId('documents',docId),h=d&&(d.headings||[]).find(function(x){return x.id===hid});if(!d||!h)return;
   if(targetArc&&!byId('arcs',targetArc))return;
-  if(targetArc)h.arcId=targetArc;else delete h.arcId;
+  if(targetArc)h.arcId=targetArc;else if(d.arcId)h.arcId='__unassigned__';else delete h.arcId;
   if(!inOrder(d))d.inOrder=true;
   save('documents',d,true);
   var keys=rdItemsBase().map(rdKey),key=d.id+'|'+h.id,from=keys.indexOf(key),at=keys.length;
@@ -2659,7 +2659,7 @@ function chapterRow(d,hd,oc,moveScope,moveScopeId){
     (unread?'<p class="hint span2" style="margin:0">That date is not one I can sort, so this chapter follows its file. Write it like 12 August 1248, or switch to sort numbers in Settings.</p>':'')+
     (hd.level===chapLvl(d)&&rdPosOf(d,hd)?'<div><label class="lab" for="chr-'+hd.id+'">Reading position</label><input class="in mono" id="chr-'+hd.id+'" type="number" min="1" max="'+RDM.n+'" value="'+rdPosOf(d,hd)+'" data-change="rd-pos" data-id="'+d.id+'" data-hid="'+hd.id+'"></div>':'')+
     '<div><label class="lab" for="chp-'+hd.id+'">POV</label><select class="in" id="chp-'+hd.id+'" data-chap="'+k+'pov">'+optList('characters',hd.pov,'None')+'</select></div>'+
-    '<div><label class="lab" for="cha-'+hd.id+'">Arc</label><select class="in" id="cha-'+hd.id+'" data-chap="'+k+'arcId">'+optList('arcs',hd.arcId,'Same as the file','order')+'</select></div>'+
+    '<div><label class="lab" for="cha-'+hd.id+'">Arc</label><select class="in" id="cha-'+hd.id+'" data-chap="'+k+'arcId">'+optList('arcs',hd.arcId,'Same as the file','order')+'<option value="__unassigned__"'+(hd.arcId==='__unassigned__'?' selected':'')+'>Unassigned (ignore file arc)</option></select></div>'+
     '<div><label class="lab" for="chv-'+hd.id+'">Version</label><select class="in" id="chv-'+hd.id+'" data-chap="'+k+'variant"><option value="">Same as the file</option>'+selOpts(VARIANTS.concat([['trashed','Trashed (leave out of reading and timeline)']]),hd.variant||'')+'</select></div>'+
     '<div class="span2"><label class="lab" for="chs-'+hd.id+'">What happens</label><textarea class="in" id="chs-'+hd.id+'" data-chap="'+k+'summary" placeholder="A line or two in your own words">'+esc(hd.summary||'')+'</textarea></div></div>'+
     entityNotesHtml('chapter',d.id+'|'+hd.id,hd.notes||[])+
