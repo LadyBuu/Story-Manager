@@ -2584,7 +2584,7 @@ function arcVizMove(docId,hid,targetArc,beforeKey){
   var d=byId('documents',docId),h=d&&(d.headings||[]).find(function(x){return x.id===hid});if(!d||!h)return;
   if(targetArc&&!byId('arcs',targetArc))return;
   var list=$('#list'),board=$('[data-arc-board]'),scroll={list:list?list.scrollTop:0,board:board?board.scrollTop:0,left:board?board.scrollLeft:0,columns:{}};
-  $('.arc-viz-col').forEach(function(col){var key=col.dataset.arcDrop,inner=$('.arc-viz-cards',col);scroll.columns[key]=inner?inner.scrollTop:0});
+  document.querySelectorAll('.arc-viz-col').forEach(function(col){var key=col.dataset.arcDrop,inner=$('.arc-viz-cards',col);scroll.columns[key]=inner?inner.scrollTop:0});
   if(targetArc)h.arcId=targetArc;else if(d.arcId)h.arcId='__unassigned__';else delete h.arcId;
   if(!inOrder(d))d.inOrder=true;
   save('documents',d,true);
@@ -2596,7 +2596,7 @@ function arcVizMove(docId,hid,targetArc,beforeKey){
     var nextList=$('#list'),nextBoard=$('[data-arc-board]');
     if(nextList)nextList.scrollTop=scroll.list;
     if(nextBoard){nextBoard.scrollTop=scroll.board;nextBoard.scrollLeft=scroll.left}
-    $('.arc-viz-col').forEach(function(col){var inner=$('.arc-viz-cards',col),saved=scroll.columns[col.dataset.arcDrop];if(inner&&saved!=null)inner.scrollTop=saved});
+    document.querySelectorAll('.arc-viz-col').forEach(function(col){var inner=$('.arc-viz-cards',col),saved=scroll.columns[col.dataset.arcDrop];if(inner&&saved!=null)inner.scrollTop=saved});
   });
 }
 function trackerCard(){
