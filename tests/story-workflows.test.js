@@ -62,6 +62,12 @@ test('arc visualizer exposes arc columns, chapter summaries, editable dates and 
   assert.match(source, /'arc-viz-select':function\(el\)/);
   assert.match(source, /document\.addEventListener\('drop'/);
   assert.match(source, /rdMoveTo\(key,at\)/);
+  assert.match(source, /<details class="arc-viz-summary"><summary>Summary<\/summary>/);
+  assert.match(source, /requestAnimationFrame\(function\(\)/);
+  const css = fs.readFileSync('styles.css','utf8');
+  assert.match(css, /\.arc-viz-board\s*\{[^}]*display:grid/s);
+  assert.match(css, /grid-template-columns:repeat\(auto-fit/);
+  assert.match(css, /\.arc-viz-summary summary\s*\{/);
 });
 test('arc visualizer drag moves a chapter into another arc and positions it before the target', () => {
   const d={id:'doc1',inOrder:true,headings:[{id:'ch1',title:'Chapter 1'}]};
@@ -74,12 +80,25 @@ test('arc visualizer drag moves a chapter into another arc and positions it befo
     arcVizItems:()=>[{d,h:d.headings[0],key:'doc1|ch1'},{d:other,h:other.headings[0],key:'doc2|ch2'}],
     chapArc:(doc,h)=>h.arcId||doc.arcId||'',
     rdMoveTo:(key,index)=>{moved={key,index}},
-    S:{arcChapter:null},render:()=>{},save:()=>{},inOrder:()=>true
+    S:{arcChapter:null},render:()=>{},save:()=>{},inOrder:()=>true,
+    $:()=>null,requestAnimationFrame:fn=>fn()
   });
   c.arcVizMove('doc1','ch1','arc2','doc2|ch2');
   assert.equal(d.headings[0].arcId,'arc2');
   assert.deepEqual(moved,{key:'doc1|ch1',index:0});
   assert.equal(c.S.arcChapter.d,'doc1');
+  assert.equal(c.S.arcChapter.h,'ch1');
+});
+test('arc visualizer restores the board and per-arc scroll positions after a drag render', () => {
+  const d={id:'doc1',inOrder:true,headings:[{id:'ch1',title:'Chapter 1'}]};
+  const c=sandbox(['arcVizMove'],{
+    byId:(coll,id)=>coll==='documents'?d:(coll==='arcs'&&id==='arc2'?{id:'arc2'}:null),
+    rdItemsBase:()=>[{d,h:d.headings[0]}],rdKey:x=>x.d.id+'|'+x.h.id,
+    arcVizItems:()=>[],chapArc:()=>'',rdMoveTo:()=>{},
+    $:()=>null,S:{arcChapter:null},render:()=>{},save:()=>{},inOrder:()=>true,
+    requestAnimationFrame:fn=>fn()
+  });
+  c.arcVizMove('doc1','ch1','arc2','');
   assert.equal(c.S.arcChapter.h,'ch1');
 });
 test('project and arc revision notes are included in the revision pass', () => {
