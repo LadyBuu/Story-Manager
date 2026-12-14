@@ -125,3 +125,8 @@ The integrated EPUB reader uses EPUB.js continuous scrolling mode (`flow: 'scrol
 ## Project trackers
 
 Projects can contain a `trackers` array of standalone reference entries. Each entry has an ID, title, body text, and last-updated timestamp. Trackers are edited in place and are intentionally separate from document, chapter, arc, and project revision notes: they have no status, revision-pass participation, or chapter association. The Trackers navigation view provides title/body search and a dedicated editor. Because the array is stored on the project record, existing project persistence and JSON backup/restore include it without a separate migration or collection.
+
+
+## Arc visualizer
+
+The Arcs view has a list/visualizer switch. The visualizer renders one column per visible arc plus an Unassigned column. It includes chapter-level headings from project documents, displays story dates and summaries, and supports HTML drag-and-drop between columns and within a column. A drop updates the chapter's `arcId`, brings an out-of-order document into the reading order if needed, and reorders the project's `readSeq` through the same `rdMoveTo` path used by the reader. The chapter detail pane edits the chapter title and story date in place. The Word action opens the existing anchor/date/name synchronisation flow, which backs up OneDrive files before writing or downloads a changed copy for local files. Summary text is displayed as reference and is not modified by the visualizer.
