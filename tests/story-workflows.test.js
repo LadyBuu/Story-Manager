@@ -51,6 +51,36 @@ test('project trackers are standalone editable references, separate from revisio
   assert.match(source, /trackers:\(proj\(\)&&proj\(\)\.trackers\|\|\[\]\)\.length/);
   assert.match(source, /if\(S\.view==='trackers'\)/);
 });
+test('arc visualizer exposes arc columns, chapter summaries, editable dates and Word write-back', () => {
+  assert.match(source, /function arcVizView\(\)/);
+  assert.match(source, /function arcVizItems\(\)/);
+  assert.match(source, /data-arc-drop=/);
+  assert.match(source, /draggable="true" data-arc-viz-card/);
+  assert.match(source, /data-aviz=/);
+  assert.match(source, /Write name and dates to Word/);
+  assert.match(source, /'arc-viz-toggle':function\(\)/);
+  assert.match(source, /'arc-viz-select':function\(el\)/);
+  assert.match(source, /document\.addEventListener\('drop'/);
+  assert.match(source, /rdMoveTo\(key,at\)/);
+});
+test('arc visualizer drag moves a chapter into another arc and positions it before the target', () => {
+  const d={id:'doc1',inOrder:true,headings:[{id:'ch1',title:'Chapter 1'}]};
+  const other={id:'doc2',inOrder:true,headings:[{id:'ch2',title:'Chapter 2'}]};
+  let moved=null;
+  const c=sandbox(['arcVizMove'],{
+    byId:(coll,id)=>coll==='documents'?(id==='doc1'?d:other):(coll==='arcs'&&id==='arc2'?{id:'arc2'}:null),
+    rdItemsBase:()=>[{d,h:d.headings[0]},{d:other,h:other.headings[0]}],
+    rdKey:x=>x.d.id+'|'+(x.h?x.h.id:''),
+    arcVizItems:()=>[{d,h:d.headings[0],key:'doc1|ch1'},{d:other,h:other.headings[0],key:'doc2|ch2'}],
+    chapArc:(doc,h)=>h.arcId||doc.arcId||'',
+    rdMoveTo:(key,index)=>{moved={key,index}},
+    S:{arcChapter:null},render:()=>{},save:()=>{},inOrder:()=>true
+  });
+  c.arcVizMove('doc1','ch1','arc2','doc2|ch2');
+  assert.equal(d.headings[0].arcId,'arc2');
+  assert.deepEqual(moved,{key:'doc1|ch1',index:0});
+  assert.deepEqual(c.S.arcChapter,{d:'doc1',h:'ch1'});
+});
 test('project and arc revision notes are included in the revision pass', () => {
   assert.ok(source.includes("entityNotesHtml('projects',p.id,p.notes||[])"));
   assert.ok(source.includes("addNotes('arcs',a,'Arc: '"));
