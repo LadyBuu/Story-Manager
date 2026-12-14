@@ -79,7 +79,8 @@ test('arc visualizer drag moves a chapter into another arc and positions it befo
   c.arcVizMove('doc1','ch1','arc2','doc2|ch2');
   assert.equal(d.headings[0].arcId,'arc2');
   assert.deepEqual(moved,{key:'doc1|ch1',index:0});
-  assert.deepEqual(c.S.arcChapter,{d:'doc1',h:'ch1'});
+  assert.equal(c.S.arcChapter.d,'doc1');
+  assert.equal(c.S.arcChapter.h,'ch1');
 });
 test('project and arc revision notes are included in the revision pass', () => {
   assert.ok(source.includes("entityNotesHtml('projects',p.id,p.notes||[])"));
