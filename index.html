@@ -2504,8 +2504,8 @@ function familyTreeHtml(chars,focusId){
  function spread(list,y,left,right){list.sort(function(a,b){return (ids[a].name||'').localeCompare(ids[b].name||'')});list.forEach(function(id,i){pos[id]={x:list.length===1?(left+right)/2:left+(right-left)*i/Math.max(1,list.length-1),y:y}})}
  spread(rows.a3,45,120,880);spread(rows.a2,135,120,880);spread(rows.a1,225,120,880);
  // Partners sit immediately to the right; inferred and explicit siblings sit to the left.
- rows.partners.forEach(function(id,i){pos[id]={x:690+i*185,y:cy}});
- rows.siblings.forEach(function(id,i){pos[id]={x:310-i*185,y:cy}});
+ rows.partners.forEach(function(id,i){pos[id]={x:640+(rows.partners.length===1?0:220*i/(rows.partners.length-1)),y:cy}});
+ rows.siblings.forEach(function(id,i){pos[id]={x:360-(rows.siblings.length===1?0:220*i/(rows.siblings.length-1)),y:cy}});
  spread(rows.d1,455,120,880);spread(rows.d2,545,120,880);spread(rows.d3,635,120,880);
  var edges=[],edgeKeys={};
  function addEdge(a,b,kind,label){var k=[kind,a,b].join('|');if(edgeKeys[k])return;edgeKeys[k]=1;edges.push({from:a,to:b,kind:kind,label:label||kind})}
