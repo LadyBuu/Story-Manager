@@ -2360,3 +2360,6 @@ html[data-theme="gumball"] body{background-color:#160d2b;background-image:radial
 
 /* Automatically inferred family links in character detail panels. */
 .rel-inferred{margin:10px 0 4px;padding:10px;border:1px dashed var(--line-strong);border-radius:8px;background:var(--surface-2)}.rel-inferred h4{margin:0 0 7px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-2)}.rel-inferred .relrow{border:0;padding:4px 0}.rel-inferred .hint{display:block;margin-top:7px;line-height:1.4}
+
+/* Character ages on list rows and family-tree nodes. */
+.character-age{color:var(--fg-2);font-size:11px}.family-focus-node .family-age{color:var(--accent);font-weight:600}
