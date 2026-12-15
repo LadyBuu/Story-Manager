@@ -2466,7 +2466,7 @@ function familyRelEdge(owner,target,label){
  return {from:from,to:to,kind:kind,label:label};
 }
 function familyTreeHtml(chars,focusId){
- var ids={},parents={},children={},partners={},explicitSiblings={},parentLabels={};
+ var ageYear=storyReferenceYear(),ids={},parents={},children={},partners={},explicitSiblings={},parentLabels={};
  chars.forEach(function(c){ids[c.id]=c;parents[c.id]=[];children[c.id]=[];partners[c.id]=[];explicitSiblings[c.id]=[]});
  var edgeSeen={};
  chars.forEach(function(c){
@@ -2496,7 +2496,7 @@ function familyTreeHtml(chars,focusId){
  });
  var out='<div class="family-tree-intro"><b>Family tree</b><span>Relationships are inferred from recorded parent-child links. Shared parents create sibling links; further generations are followed automatically.</span></div>';
  if(!focusId||!ids[focusId]){
-  out+='<div class="family-picker">'+chars.map(function(c){return '<button class="family-picker-node" data-act="family-focus" data-id="'+c.id+'">'+(showAv()?avatar(c,34):'')+'<span><b>'+esc(c.name||'Unnamed')+'</b>'+(c.role?'<small>'+esc(c.role)+'</small>':'')+(characterAgeLabel(c,storyReferenceYear())?'<small>'+esc(characterAgeLabel(c,storyReferenceYear()))+'</small>':'')+'</span></button>'}).join('')+'</div>';return out;
+  out+='<div class="family-picker">'+chars.map(function(c){return '<button class="family-picker-node" data-act="family-focus" data-id="'+c.id+'">'+(showAv()?avatar(c,34):'')+'<span><b>'+esc(c.name||'Unnamed')+'</b>'+(c.role?'<small>'+esc(c.role)+'</small>':'')+(characterAgeLabel(c,ageYear)?'<small>'+esc(characterAgeLabel(c,storyReferenceYear()))+'</small>':'')+'</span></button>'}).join('')+'</div>';return out;
  }
  var center=ids[focusId],levels={},labels={},visible={},queue=[],seen={};
  levels[focusId]=0;labels[focusId]='Selected character';visible[focusId]=1;
