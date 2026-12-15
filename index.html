@@ -2421,10 +2421,10 @@ function hay(d){return [d.title,d.file&&d.file.name,d.storyDate,kindLabel(d.kind
 
 function familyRelKind(label){
  var x=String(label||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ');
- if(/\b(mother|mom|mum|father|dad|parent|stepmother|stepfather|mother in law|father in law)\b/.test(x))return 'parent';
- if(/\b(child|son|daughter|stepchild|stepson|stepdaughter)\b/.test(x))return 'child';
+ if(/\b(mother|mom|mum|father|dad|parent|stepmother|stepfather|stepparent|adoptive parent|biological parent|foster parent)\b/.test(x))return 'parent';
+ if(/\b(child|son|daughter|stepchild|stepson|stepdaughter|adopted child|foster child)\b/.test(x))return 'child';
  if(/\b(sibling|brother|sister|half brother|half sister|stepbrother|stepsister)\b/.test(x))return 'sibling';
- if(/\b(spouse|husband|wife|partner|married)\b/.test(x))return 'partner';
+ if(/\b(spouse|husband|wife|partner|married|fiance|fiancee|fiancé|fiancée|significant other|life partner)\b/.test(x))return 'partner';
  return '';
 }
 function familyRelEdge(owner,target,label){
