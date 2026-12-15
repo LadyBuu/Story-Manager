@@ -5046,7 +5046,7 @@ refresh:function(el){S.refreshId=el.dataset.id;$('#fileRefresh').click()},
  if(!chars.length){toast('There are no characters to export.');return}
  var content='\uFEFF'+familyTreeText(chars,focus),blob=new Blob([content],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  var base=((proj()&&proj().name)||'family-tree').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()||'family-tree';
- var suffix=focus?'-'+((byId('characters',focus).name||'character').replace(/[^\\w\\- ]+/g,'').trim().replace(/\\s+/g,'-').toLowerCase()):'';
+ var suffix=focus?'-'+((byId('characters',focus).name||'character').replace(/[^\w -]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()):'';
  a.href=url;a.download='family-tree-'+base+'-'+new Date().toISOString().slice(0,10)+suffix+'.txt';document.body.appendChild(a);a.click();a.remove();
  setTimeout(function(){URL.revokeObjectURL(url)},1000);toast('Family tree exported as a text file.');
 },
