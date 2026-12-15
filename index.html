@@ -2502,7 +2502,7 @@ function familyTreeHtml(chars,focusId){
  });
  var maxRow=Math.max(rows.a3.length,rows.a2.length,rows.a1.length,rows.d1.length,rows.d2.length,rows.d3.length,rows.siblings.length+rows.partners.length,1);
  var sideMax=Math.max(rows.siblings.length,rows.partners.length);
- var w=Math.max(1000,(maxRow-1)*150+260,sideMax*260+530),h=680,cx=w/2,cy=340,pos={};pos[focusId]={x:cx,y:cy};
+ var w=Math.max(1000,(maxRow-1)*150+260,sideMax*260+530,rows.d1.length*130+700),h=680,cx=w/2,cy=340,pos={};pos[focusId]={x:cx,y:cy};
  function spread(list,y,left,right){list.sort(function(a,b){return (ids[a].name||'').localeCompare(ids[b].name||'')});list.forEach(function(id,i){pos[id]={x:list.length===1?(left+right)/2:left+(right-left)*i/Math.max(1,list.length-1),y:y}})}
  spread(rows.a3,55,110,w-110);spread(rows.a2,145,110,w-110);spread(rows.a1,235,110,w-110);
  // Partners sit immediately to the right; inferred and explicit siblings sit to the left.
@@ -2518,6 +2518,13 @@ function familyTreeHtml(chars,focusId){
   var group={partner:pid,partnerIndex:pi,children:shared,cx:(cx+pos[pid].x)/2};sharedChildGroups.push(group);
   shared.forEach(function(cid,i){sharedChildOwner[cid]=group;pos[cid]={x:group.cx+(i-(shared.length-1)/2)*130,y:445}});
  });
+ // Keep children from other relationships outside the couple-centred child clusters.
+ var ungroupedDirect=rows.d1.filter(function(id){return !sharedChildOwner[id]});
+ if(sharedChildGroups.length){
+  var minShared=Math.min.apply(Math,sharedChildGroups.map(function(g){return Math.min.apply(Math,g.children.map(function(id){return pos[id].x}))}));
+  var maxShared=Math.max.apply(Math,sharedChildGroups.map(function(g){return Math.max.apply(Math,g.children.map(function(id){return pos[id].x}))}));
+  ungroupedDirect.forEach(function(id,i){var step=Math.floor(i/2)+1,goLeft=i%2===0;pos[id]={x:goLeft?minShared-130*step:maxShared+130*step,y:445}});
+ }
  var edges=[],edgeKeys={};
  function addEdge(a,b,kind,label){var k=[kind,a,b].join('|');if(edgeKeys[k])return;edgeKeys[k]=1;edges.push({from:a,to:b,kind:kind,label:label||kind})}
  Object.keys(visible).forEach(function(id){
