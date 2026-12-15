@@ -2920,7 +2920,7 @@ function inferredFamilyRelationships(character,chars){
  var sibs={};parents[character.id].forEach(function(pid){
   (children[pid]||[]).forEach(function(id){if(id!==character.id)sibs[id]=1});
  });
- var found={},seen={};Object.keys(sibs).forEach(function(id){found[id]='Sibling'});
+ var found={};Object.keys(sibs).forEach(function(id){found[id]='Sibling'});
  explicit[character.id].forEach(function(id){found[id]='Sibling'});
  function walk(start,dir){
   var q=[{id:start,depth:0}],visited={};visited[start]=1;
@@ -2940,7 +2940,7 @@ function inferredFamilyRelationships(character,chars){
  chars.forEach(function(x){(x.rels||[]).forEach(function(rel){if(rel.other===character.id)explicitIds[x.id]=1})});
  return Object.keys(found).filter(function(id){return !explicitIds[id]&&ids[id]}).map(function(id){
   var item=found[id];return {id:id,label:typeof item==='string'?item:item.label};
- }).sort(function(a,b){return a.label.localeCompare(b.label)||ids[a.id].name.localeCompare(ids[b.id].name)});
+ }).sort(function(a,b){return a.label.localeCompare(b.label)||(ids[a.id].name||'').localeCompare(ids[b.id].name||'')});
 }
 
 function charCard(c){
