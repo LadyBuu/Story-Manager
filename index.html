@@ -2420,17 +2420,27 @@ function docRow(d,o){
 function hay(d){return [d.title,d.file&&d.file.name,d.storyDate,kindLabel(d.kind),variantLabel(d.variant),nameOf('routes',routeOf(d))].concat((d.headings||[]).map(function(h){return h.title})).join(' ').toLowerCase()}
 
 function familyRelKind(label){var x=String(label||'').trim().toLowerCase();if(/^(mother|mom|mum|father|dad|parent|stepmother|stepfather)$/.test(x))return 'parent';if(/^(child|son|daughter|stepchild|stepson|stepdaughter)$/.test(x))return 'child';if(/^(sibling|brother|sister|half brother|half sister)$/.test(x))return 'sibling';if(/^(spouse|husband|wife|partner|married)$/.test(x))return 'partner';return '';}
+function familyRelEdge(owner,target,label){
+ var kind=familyRelKind(label),from=owner,to=target;
+ // The label describes the target's relationship to the character whose card owns the record.
+ if(kind==='parent'){from=target;to=owner}
+ else if(kind==='child'){from=owner;to=target;kind='parent'}
+ return {from:from,to:to,kind:kind,label:label};
+}
 function familyTreeHtml(chars,focusId){
  var ids={};chars.forEach(function(c){ids[c.id]=c});
  var out='<div class="family-tree-intro"><b>Family tree</b><span>Select a character. Their connected family members will appear around them; their profile opens in the panel on the right.</span></div>';
  if(!focusId||!ids[focusId]){out+='<div class="family-picker">'+chars.map(function(c){return '<button class="family-picker-node" data-act="family-focus" data-id="'+c.id+'">'+(showAv()?avatar(c,34):'')+'<span><b>'+esc(c.name||'Unnamed')+'</b>'+(c.role?'<small>'+esc(c.role)+'</small>':'')+'</span></button>'}).join('')+'</div>';return out}
  var center=ids[focusId],links=[],seen={};
- chars.forEach(function(c){(c.rels||[]).forEach(function(r){if(!ids[r.other]||!familyRelKind(r.label))return;var kind=familyRelKind(r.label),from=c.id,to=r.other,label=r.label;if(kind==='child'){from=r.other;to=c.id;kind='parent'}var key=[kind,from,to].join('|');if(!seen[key]){seen[key]=1;links.push({from:from,to:to,kind:kind,label:label})}})});
- chars.forEach(function(c){(c.rels||[]).forEach(function(r){if(r.other!==focusId||!familyRelKind(r.label))return;var kind=familyRelKind(r.label),from=c.id,to=focusId,label=r.label;if(kind==='child'){from=focusId;to=c.id;kind='parent'}var key=[kind,from,to].join('|');if(!seen[key]){seen[key]=1;links.push({from:from,to:to,kind:kind,label:label})}})});
+ chars.forEach(function(c){(c.rels||[]).forEach(function(r){
+  if(!ids[r.other]||!familyRelKind(r.label))return;
+  var e=familyRelEdge(c.id,r.other,r.label),key=[e.kind,e.from,e.to].join('|');
+  if(!seen[key]){seen[key]=1;links.push(e)}
+ })});
  var connected={},focusLinks=links.filter(function(e){if(e.from!==focusId&&e.to!==focusId)return false;var id=e.from===focusId?e.to:e.from;connected[id]=1;return true}),others=Object.keys(connected).map(function(id){return ids[id]}).filter(Boolean),w=1000,h=620,cx=500,cy=310,rx=350,ry=205,pos={};pos[focusId]={x:cx,y:cy};
  others.forEach(function(c,i){var angle=(-Math.PI/2)+(Math.PI*2*i/Math.max(1,others.length));pos[c.id]={x:cx+Math.cos(angle)*rx,y:cy+Math.sin(angle)*ry}});
  var paths=focusLinks.map(function(e){var a=pos[e.from],b=pos[e.to];return '<path class="family-edge '+e.kind+'" d="M '+a.x+' '+a.y+' L '+b.x+' '+b.y+'"><title>'+esc(ids[e.from].name)+' · '+esc(e.label)+' · '+esc(ids[e.to].name)+'</title></path>'}).join('');
- function node(c,central){var p=pos[c.id],label=central?'Selected character':focusLinks.find(function(e){return e.from===c.id||e.to===c.id})?.label||'Family';return '<button class="family-focus-node'+(central?' is-centre':'')+'" style="left:'+(p.x/w*100)+'%;top:'+(p.y/h*100)+'%" data-act="family-focus" data-id="'+c.id+'">'+(showAv()?avatar(c,central?54:40):'')+'<b>'+esc(c.name||'Unnamed')+'</b>'+(central?'<small>'+esc(c.role||'')+'</small>':'<small>'+esc(label)+'</small>')+'</button>'}
+ function node(c,central){var p=pos[c.id],edge=focusLinks.find(function(e){return e.from===c.id||e.to===c.id}),label=central?'Selected character':(edge?edge.label:'Family');return '<button class="family-focus-node'+(central?' is-centre':'')+'" style="left:'+(p.x/w*100)+'%;top:'+(p.y/h*100)+'%" data-act="family-focus" data-id="'+c.id+'">'+(showAv()?avatar(c,central?54:40):'')+'<b>'+esc(c.name||'Unnamed')+'</b>'+(central?'<small>'+esc(c.role||'')+'</small>':'<small>'+esc(label)+'</small>')+'</button>'}
  out+='<div class="family-focus-wrap"><div class="family-focus-canvas"><svg class="family-tree-lines" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">'+paths+'</svg>'+others.map(function(c){return node(c,false)}).join('')+node(center,true)+'</div><div class="family-focus-footer"><span>'+(others.length?others.length+' connected character'+(others.length===1?'':'s'):'No recorded family relationships')+'</span><button class="btn sm" data-act="family-focus-clear">All characters</button></div></div>';
  return out;
 }
