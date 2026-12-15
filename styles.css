@@ -2363,3 +2363,6 @@ html[data-theme="gumball"] body{background-color:#160d2b;background-image:radial
 
 /* Character ages on list rows and family-tree nodes. */
 .character-age{color:var(--fg-2);font-size:11px}.family-focus-node .family-age{color:var(--accent);font-weight:600}
+
+/* Character list: keep ages in a consistent right-hand column. */
+.character-list-row{grid-template-columns:minmax(0,1fr) auto;gap:14px}.character-list-row .character-age{min-width:112px;text-align:right;white-space:nowrap;font-size:12px;color:var(--fg-2);font-variant-numeric:tabular-nums}.character-list-row .character-age-empty{visibility:hidden}.character-list-row.is-main-character .rt{font-weight:700}
