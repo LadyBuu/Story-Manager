@@ -2420,11 +2420,11 @@ function docRow(d,o){
 function hay(d){return [d.title,d.file&&d.file.name,d.storyDate,kindLabel(d.kind),variantLabel(d.variant),nameOf('routes',routeOf(d))].concat((d.headings||[]).map(function(h){return h.title})).join(' ').toLowerCase()}
 
 function familyRelKind(label){
- var x=String(label||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\\s+/g,' ');
- if(/\\b(mother|mom|mum|father|dad|parent|stepmother|stepfather|mother in law|father in law)\\b/.test(x))return 'parent';
- if(/\\b(child|son|daughter|stepchild|stepson|stepdaughter)\\b/.test(x))return 'child';
- if(/\\b(sibling|brother|sister|half brother|half sister|stepbrother|stepsister)\\b/.test(x))return 'sibling';
- if(/\\b(spouse|husband|wife|partner|married)\\b/.test(x))return 'partner';
+ var x=String(label||'').trim().toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ');
+ if(/\b(mother|mom|mum|father|dad|parent|stepmother|stepfather|mother in law|father in law)\b/.test(x))return 'parent';
+ if(/\b(child|son|daughter|stepchild|stepson|stepdaughter)\b/.test(x))return 'child';
+ if(/\b(sibling|brother|sister|half brother|half sister|stepbrother|stepsister)\b/.test(x))return 'sibling';
+ if(/\b(spouse|husband|wife|partner|married)\b/.test(x))return 'partner';
  return '';
 }
 function familyRelEdge(owner,target,label){
