@@ -2488,7 +2488,7 @@ function familyTreeText(chars,focusId){
   [['Parents',parents[c.id]],['Spouses / partners',partners[c.id]],['Siblings',siblings[c.id]],['Children',children[c.id]]].forEach(function(pair){var list=names(pair[1]);lines.push('  '+pair[0]+': '+(list.length?list.join(', '):'Not recorded'))});lines.push('');
  });
  if(focusId&&ids[focusId])lines.push('This export covers the selected character and their direct family connections. Use All characters before exporting to include the full character register.');
- return lines.join('\\n');
+ return lines.join('\n');
 }
 function familyTreeHtml(chars,focusId){
  var ageYear=storyReferenceYear(),ids={},parents={},children={},partners={},explicitSiblings={},parentLabels={};
@@ -5044,8 +5044,8 @@ refresh:function(el){S.refreshId=el.dataset.id;$('#fileRefresh').click()},
 'family-export':function(){
  var chars=P('characters'),focus=S.charTreeFocus&&chars.some(function(c){return c.id===S.charTreeFocus})?S.charTreeFocus:null;
  if(!chars.length){toast('There are no characters to export.');return}
- var content='\\uFEFF'+familyTreeText(chars,focus),blob=new Blob([content],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- var base=((proj()&&proj().name)||'family-tree').replace(/[^\\w\\- ]+/g,'').trim().replace(/\\s+/g,'-').toLowerCase()||'family-tree';
+ var content='\uFEFF'+familyTreeText(chars,focus),blob=new Blob([content],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ var base=((proj()&&proj().name)||'family-tree').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()||'family-tree';
  var suffix=focus?'-'+((byId('characters',focus).name||'character').replace(/[^\\w\\- ]+/g,'').trim().replace(/\\s+/g,'-').toLowerCase()):'';
  a.href=url;a.download='family-tree-'+base+'-'+new Date().toISOString().slice(0,10)+suffix+'.txt';document.body.appendChild(a);a.click();a.remove();
  setTimeout(function(){URL.revokeObjectURL(url)},1000);toast('Family tree exported as a text file.');
