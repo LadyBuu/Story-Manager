@@ -103,6 +103,37 @@ function avatar(c,sz){
   var u=safeUrl(portraitOf(c)), ini=(c.name||'?').split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w.charAt(0).toUpperCase()}).join('');
   return '<span class="av" data-portrait-char="'+c.id+'" style="--s:'+sz+'px" aria-label="Drag to reposition portrait">'+esc(ini)+(u?'<img src="'+esc(u)+'" alt="" referrerpolicy="no-referrer" loading="lazy" style="object-position:'+Math.max(0,Math.min(100,c.portraitX==null?50:c.portraitX))+'% '+Math.max(0,Math.min(100,c.portraitY==null?50:c.portraitY))+'%">':'')+'</span>';
 }
+function storyReferenceYear(){
+  // Use the last chapter with a real story date in the main reading order.
+  // Sort numbers are deliberately ignored: they are not calendar years.
+  var docs=sortBy(eff('documents'),'order').filter(function(d){return kindOf(d)==='draft'&&inOrder(d)&&chapVariant(d,null)==='canon'});
+  var year=null;
+  docs.forEach(function(d){
+    var chs=chapters(d), list=chs.length?chs.map(function(h){return h.storyDate||d.storyDate||''}):[d.storyDate||''];
+    list.forEach(function(t){var k=autoKey(t);if(k!=null){var y=Math.floor(k/10000);if(y>=1)year=y}});
+  });
+  return year;
+}
+function characterBirthYear(c){
+  var valid=function(v){var n=Number(String(v==null?'':v).trim());return String(v==null?'':v).trim()!==''&&isFinite(n)&&Math.floor(n)===n&&n>=1?n:null};
+  // Explicit profile field wins, followed by a full date in Birthday, then a linked calendar birthday.
+  var y=valid(c.birthYear);if(y!=null)return y;
+  var k=autoKey(c.birthday||'');if(k!=null){y=Math.floor(k/10000);if(y>=1)return y}
+  var it=calItems().filter(function(x){return x&&x.kind==='birthday'&&x.charId===c.id&&valid(x.y0)!=null})
+    .sort(function(a,b){return Number(a.y0)-Number(b.y0)})[0];
+  return it?valid(it.y0):null;
+}
+function characterAgeLabel(c,referenceYear){
+  var birth=characterBirthYear(c);if(birth==null)return '';
+  if(c.deceased){
+    var ended=Number(String(c.deathAge==null?'':c.deathAge).trim());
+    if(String(c.deathAge==null?'':c.deathAge).trim()!==''&&isFinite(ended)&&ended>=0)return 'Age '+ended+' at death';
+    var death=Number(String(c.deathYear==null?'':c.deathYear).trim());
+    return isFinite(death)&&death>=birth?'Age '+(death-birth)+' at death':'';
+  }
+  if(referenceYear==null||referenceYear<birth)return '';
+  return 'Age '+(referenceYear-birth);
+}
 function charHay(c){
   var p=c.personality||{};
   return [c.name,c.role,c.firstName,c.middleName,c.lastName,c.nickname,c.alias,c.specialty,c.gender,c.build].concat(Object.keys(p).map(function(k){return p[k]})).join(' ').toLowerCase();
@@ -2465,7 +2496,7 @@ function familyTreeHtml(chars,focusId){
  });
  var out='<div class="family-tree-intro"><b>Family tree</b><span>Relationships are inferred from recorded parent-child links. Shared parents create sibling links; further generations are followed automatically.</span></div>';
  if(!focusId||!ids[focusId]){
-  out+='<div class="family-picker">'+chars.map(function(c){return '<button class="family-picker-node" data-act="family-focus" data-id="'+c.id+'">'+(showAv()?avatar(c,34):'')+'<span><b>'+esc(c.name||'Unnamed')+'</b>'+(c.role?'<small>'+esc(c.role)+'</small>':'')+'</span></button>'}).join('')+'</div>';return out;
+  out+='<div class="family-picker">'+chars.map(function(c){return '<button class="family-picker-node" data-act="family-focus" data-id="'+c.id+'">'+(showAv()?avatar(c,34):'')+'<span><b>'+esc(c.name||'Unnamed')+'</b>'+(c.role?'<small>'+esc(c.role)+'</small>':'')+(characterAgeLabel(c,storyReferenceYear())?'<small>'+esc(characterAgeLabel(c,storyReferenceYear()))+'</small>':'')+'</span></button>'}).join('')+'</div>';return out;
  }
  var center=ids[focusId],levels={},labels={},visible={},queue=[],seen={};
  levels[focusId]=0;labels[focusId]='Selected character';visible[focusId]=1;
@@ -2548,7 +2579,7 @@ function familyTreeHtml(chars,focusId){
  var paths=edges.map(function(e){if(e.path)return '<path class="family-edge '+e.kind+'" d="'+e.path+'"><title>'+esc(e.label)+'</title></path>';var a=pos[e.from],b=pos[e.to];if(!a||!b)return '';return '<path class="family-edge '+e.kind+'" d="M '+a.x+' '+a.y+' L '+b.x+' '+b.y+'"><title>'+esc(ids[e.from].name)+' · '+esc(e.label)+' · '+esc(ids[e.to].name)+'</title></path>'}).join('');
  function node(id,central){
   var c=ids[id],p=pos[id],label=labels[id]||'Family';
-  return '<button class="family-focus-node'+(central?' is-centre':'')+'" style="left:'+(p.x/w*100)+'%;top:'+(p.y/h*100)+'%" data-act="family-focus" data-id="'+id+'">'+(showAv()?avatar(c,central?34:26):'')+'<b>'+esc(c.name||'Unnamed')+'</b>'+(central?'<small>'+esc(c.role||'Selected character')+'</small>':'<small>'+esc(label)+'</small>')+'</button>';
+  return '<button class="family-focus-node'+(central?' is-centre':'')+'" style="left:'+(p.x/w*100)+'%;top:'+(p.y/h*100)+'%" data-act="family-focus" data-id="'+id+'">'+(showAv()?avatar(c,central?34:26):'')+'<b>'+esc(c.name||'Unnamed')+'</b>'+(central?'<small>'+esc(c.role||'Selected character')+'</small>':'<small>'+esc(label)+'</small>')+(characterAgeLabel(c,storyReferenceYear())?'<small class="family-age">'+esc(characterAgeLabel(c,storyReferenceYear()))+'</small>':'')+'</button>';
  }
  var all=Object.keys(visible).filter(function(id){return id!==focusId}).map(function(id){return node(id,false)}).join('');
  out+='<div class="family-focus-wrap"><div class="family-focus-scroll"><div class="family-focus-canvas" style="width:'+w+'px;height:'+h+'px"><svg class="family-tree-lines" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">'+paths+'</svg>'+all+node(focusId,true)+'</div></div><div class="family-focus-footer"><span>'+(Object.keys(visible).length-1)+' inferred or recorded family connection'+(Object.keys(visible).length===2?'':'s')+' · generations followed up to three levels</span><button class="btn sm" data-act="family-focus-clear">All characters</button></div></div>';
@@ -2619,7 +2650,8 @@ characters:function(){
   var list=P('characters').slice().sort(function(a,b){return (!!a.secondary-!!b.secondary)||hollowName(a).localeCompare(hollowName(b),undefined,{sensitivity:'base',numeric:true})||(a.name||'').localeCompare(b.name||'',undefined,{sensitivity:'base',numeric:true})}).filter(function(c){return !q||charHay(c).indexOf(q)>-1});
   var primary=list.filter(function(c){return !c.secondary}),secondary=list.filter(function(c){return !!c.secondary});
   var head='<div class="lhead"><div class="ltitle"><h1>Characters</h1><span class="cnt">'+P('characters').length+'</span></div><div class="lact"><button class="btn'+(S.charTree?' primary':'')+'" data-act="char-tree-toggle">Family tree</button><button class="btn primary" data-act="new-char">'+ic('plus')+'New character</button><button class="btn" data-act="import-backup">'+ic('upload')+'Import characters</button>'+clearBtn('characters',P('characters').length)+'</div></div><div class="filters"><input class="in" type="search" data-filter="q" placeholder="Filter characters" value="'+esc(S.filter.q)+'" aria-label="Filter characters"></div>';
-  var row=function(c){return '<div class="row plain'+(c.secondary?' character-secondary':'')+(S.sel===c.id?' sel':'')+'" role="listitem" tabindex="0" data-act="select" data-id="'+c.id+'">'+(showAv()?avatar(c,c.secondary?25:32):'')+'<div class="rb"><div class="rt">'+(esc(c.name||'Unnamed'))+'</div>'+(c.role?'<div class="rm">'+esc(c.role)+'</div>':'')+'</div></div>';};
+  var ageYear=storyReferenceYear();
+  var row=function(c){var age=characterAgeLabel(c,ageYear);return '<div class="row plain'+(c.secondary?' character-secondary':'')+(S.sel===c.id?' sel':'')+'" role="listitem" tabindex="0" data-act="select" data-id="'+c.id+'">'+(showAv()?avatar(c,c.secondary?25:32):'')+'<div class="rb"><div class="rt">'+(esc(c.name||'Unnamed'))+'</div>'+(c.role?'<div class="rm">'+esc(c.role)+'</div>':'')+(age?'<div class="rm character-age">'+esc(age)+'</div>':'')+'</div></div>';};
   var rows=primary.map(row).join('')+(secondary.length?'<div class="character-group-label">Secondary characters · '+secondary.length+'</div>'+secondary.map(row).join(''):'');
   if(S.charTree)rows=familyTreeHtml(list,S.charTreeFocus);
   if(!list.length)rows='<div class="empty"><h1>No characters</h1><p>Add the people in your story.</p></div>';
