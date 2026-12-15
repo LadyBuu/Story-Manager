@@ -2419,6 +2419,18 @@ function docRow(d,o){
 }
 function hay(d){return [d.title,d.file&&d.file.name,d.storyDate,kindLabel(d.kind),variantLabel(d.variant),nameOf('routes',routeOf(d))].concat((d.headings||[]).map(function(h){return h.title})).join(' ').toLowerCase()}
 
+function familyRelKind(label){var x=String(label||'').trim().toLowerCase();if(/^(mother|mom|mum|father|dad|parent|stepmother|stepfather)$/.test(x))return 'parent';if(/^(child|son|daughter|stepchild|stepson|stepdaughter)$/.test(x))return 'child';if(/^(sibling|brother|sister|half brother|half sister)$/.test(x))return 'sibling';if(/^(spouse|husband|wife|partner|married)$/.test(x))return 'partner';return '';}
+function familyTreeHtml(chars){
+ var ids={},parents={},levels={},groups={},edges=[];chars.forEach(function(c){ids[c.id]=c;parents[c.id]=[]});
+ chars.forEach(function(c){(c.rels||[]).forEach(function(r){if(!ids[r.other])return;var k=familyRelKind(r.label);if(!k)return;edges.push({from:c,to:ids[r.other],label:r.label,kind:k});if(k==='parent'&&parents[c.id].indexOf(r.other)<0)parents[c.id].push(r.other);if(k==='child'&&parents[r.other].indexOf(c.id)<0)parents[r.other].push(c.id)})});
+ chars.forEach(function(c){chars.forEach(function(o){(o.rels||[]).forEach(function(r){if(r.other!==c.id)return;var k=familyRelKind(r.label);if(k==='parent'&&parents[o.id].indexOf(c.id)<0)parents[o.id].push(c.id);if(k==='child'&&parents[c.id].indexOf(o.id)<0)parents[c.id].push(o.id)})})});
+ var pending=chars.slice(),guard=0;while(pending.length&&guard++<chars.length+2){var next=[];pending.forEach(function(c){var ps=parents[c.id],known=ps.filter(function(id){return levels[id]!=null});if(!ps.length)levels[c.id]=0;else if(known.length)levels[c.id]=Math.max.apply(null,known.map(function(id){return levels[id]}))+1;else next.push(c)});if(next.length===pending.length){next.forEach(function(c){levels[c.id]=0});pending=[]}else pending=next}
+ chars.forEach(function(c){var n=levels[c.id]||0;(groups[n]=groups[n]||[]).push(c)});var max=Math.max.apply(null,[0].concat(Object.keys(groups).map(Number)));
+ var out='<div class="family-tree-intro"><b>Family tree</b><span>Use Relationships on a character profile. Labels such as mother, father, child, sibling and partner are recognised.</span></div><div class="family-tree">';
+ for(var i=0;i<=max;i++){var g=groups[i]||[];if(!g.length)continue;out+='<section class="family-generation"><h3>Generation '+(i+1)+'</h3><div class="family-nodes">'+g.map(function(c){var p=parents[c.id].map(function(id){return ids[id]&&ids[id].name}).filter(Boolean);return '<button class="family-node" data-act="goto" data-view="characters" data-id="'+c.id+'"><b>'+esc(c.name||'Unnamed')+'</b>'+(p.length?'<small>Child of '+esc(p.join(' & '))+'</small>':'')+'</button>'}).join('')+'</div></section>'}
+ var other=edges.filter(function(e){return e.kind==='sibling'||e.kind==='partner'});if(other.length)out+='<div class="family-links"><b>Sibling and partner links</b>'+other.map(function(e){return '<div>'+esc(e.from.name)+' · '+esc(e.label)+' · '+esc(e.to.name)+'</div>'}).join('')+'</div>';
+ if(!edges.length)out+='<p class="hint">No family links yet. Add them in a character’s Relationships section.</p>';return out+'</div>';
+}
 var VIEWS={
 documents:function(){
   var docs=sortBy(eff('documents').filter(function(d){return S.view==='research'?['notes','research'].indexOf(kindOf(d))>-1:['notes','research'].indexOf(kindOf(d))<0}),'order'), rp=posMap('documents','order'), cp=posMap('documents','chron');
@@ -2811,7 +2823,7 @@ function charCard(c){
   var others=P('characters').filter(function(o){return o.id!==c.id}).sort(function(a,b){return (a.name||'').localeCompare(b.name||'')});
   var h=dbar('Character','characters',c.id);
   h+='<div class="chead">'+avatar(c,64)+'<input class="title-in" data-bind="characters:'+c.id+':name" value="'+esc(c.name)+'" aria-label="Name" placeholder="Name"></div>';
-  h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="char-sched-import" data-id="'+c.id+'">Import timetable JSON</button></div>'+(c.schedules&&c.schedules.length?'<div class="sec"><h3>Schedules</h3>'+c.schedules.map(function(x){return '<div class="actions" style="justify-content:space-between"><b>'+esc(x.name)+'</b><span><button class="btn sm" data-act="char-sched-view" data-id="'+c.id+'" data-sid="'+x.id+'">Visualise</button> <button class="btn sm danger" data-act="char-sched-del" data-id="'+c.id+'" data-sid="'+x.id+'">Delete</button></span></div>'}).join('')+'</div>':'');
+  h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="char-tier-toggle" data-id="'+c.id+'">'+(c.secondary?'Mark as primary':'Mark as secondary')+'</button><button class="btn sm" data-act="char-sched-import" data-id="'+c.id+'">Import timetable JSON</button></div>'+(c.schedules&&c.schedules.length?'<div class="sec"><h3>Schedules</h3>'+c.schedules.map(function(x){return '<div class="actions" style="justify-content:space-between"><b>'+esc(x.name)+'</b><span><button class="btn sm" data-act="char-sched-view" data-id="'+c.id+'" data-sid="'+x.id+'">Visualise</button> <button class="btn sm danger" data-act="char-sched-del" data-id="'+c.id+'" data-sid="'+x.id+'">Delete</button></span></div>'}).join('')+'</div>':'');
   h+='<div class="stats"><div><b>'+charScenes(c).length+'</b>Chapters</div><div><b>'+pov.length+'</b>POV</div><div><b>'+men.length+'</b>Mentions</div><div><b>'+evs.length+'</b>Events</div></div>';
   h+='<div class="fgrid"><div class="span2"><label class="lab" for="bd-'+c.id+'">Birthday</label>'+dateField('b:'+c.id,c.birthday||'','bd-'+c.id)+'</div></div>';
   h+='<div class="fgrid"><div class="span2"><label class="lab" for="rl-'+c.id+'">Role</label><input class="in" id="rl-'+c.id+'" data-bind="characters:'+c.id+':role" value="'+esc(c.role||'')+'" placeholder="Protagonist, mentor, rival"></div>'+
@@ -4805,6 +4817,8 @@ refresh:function(el){S.refreshId=el.dataset.id;$('#fileRefresh').click()},
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){toast('Link copied')}).catch(function(){selectLink(d)});
   else selectLink(d);
 },
+'char-tree-toggle':function(){S.charTree=!S.charTree;render()},
+'char-tier-toggle':function(el){var c=byId('characters',el.dataset.id);if(!c)return;c.secondary=!c.secondary;save('characters',c);render()},
 'rel-add':function(el){
   var c=byId('characters',el.dataset.id), sel=$('#relOther'), lab=$('#relLabel');
   if(!sel||!sel.value)return;
