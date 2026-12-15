@@ -5103,6 +5103,29 @@ document.addEventListener('pointerdown',function(e){var av=e.target.closest&&e.t
 document.addEventListener('pointermove',function(e){if(!portraitDrag)return;var r=portraitDrag.el.getBoundingClientRect(),c=byId('characters',portraitDrag.id);if(!c)return;c.portraitX=Math.max(0,Math.min(100,portraitDrag.px-(e.clientX-portraitDrag.x)/Math.max(1,r.width)*100));c.portraitY=Math.max(0,Math.min(100,portraitDrag.py-(e.clientY-portraitDrag.y)/Math.max(1,r.height)*100));var im=portraitDrag.el.querySelector('img');if(im)im.style.objectPosition=c.portraitX+'% '+c.portraitY+'%'});
 function savePortraitDrag(){if(!portraitDrag)return;var c=byId('characters',portraitDrag.id);if(c)save('characters',c);portraitDrag=null}
 document.addEventListener('pointerup',savePortraitDrag);document.addEventListener('pointercancel',savePortraitDrag);
+// Family-tree canvas panning: drag empty space instead of wrestling the scrollbars.
+var familyPan=null;
+document.addEventListener('pointerdown',function(e){
+  var area=e.target.closest('.family-focus-scroll');
+  if(!area||e.button!==0||e.target.closest('.family-focus-node'))return;
+  familyPan={area:area,x:e.clientX,y:e.clientY,left:area.scrollLeft,top:area.scrollTop,moved:false};
+  area.classList.add('is-panning');
+  e.preventDefault();
+});
+document.addEventListener('pointermove',function(e){
+  if(!familyPan)return;
+  var dx=e.clientX-familyPan.x,dy=e.clientY-familyPan.y;
+  if(Math.abs(dx)+Math.abs(dy)>3)familyPan.moved=true;
+  familyPan.area.scrollLeft=familyPan.left-dx;
+  familyPan.area.scrollTop=familyPan.top-dy;
+});
+function endFamilyPan(){
+  if(!familyPan)return;
+  familyPan.area.classList.remove('is-panning');
+  familyPan=null;
+}
+document.addEventListener('pointerup',endFamilyPan);
+document.addEventListener('pointercancel',endFamilyPan);
 document.addEventListener('click',function(e){
   if(e.target.closest('[data-handle]')||e.target.closest('.ixck'))return;
   var el=e.target.closest('[data-act]');if(!el)return;
