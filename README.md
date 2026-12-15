@@ -30,6 +30,12 @@ The Chapters view can be sorted by story date or reading order. In Story date mo
 
 On narrow screens, the bottom navigation is intentionally icon-only. Each icon retains an accessible name and tooltip.
 
+## Characters and family relationships
+
+Characters are Primary by default. In a character profile, use the Primary/Secondary control to move a character between tiers. Secondary characters appear in a smaller, subdued group at the bottom of the Characters list; existing characters remain Primary unless explicitly changed.
+
+The Characters view includes a Family tree visualiser. Add family relationships in a character profile's Relationships section using labels such as `mother`, `father`, `parent`, `child`, `son`, `daughter`, `sibling`, `brother`, `sister`, `partner`, `spouse`, `husband`, or `wife`. Parent/child labels determine the generation grouping; sibling and partner links are shown separately. Other relationship labels remain ordinary character relationships and are not treated as family links. Select a character in the visualiser to open their profile.
+
 ## Tests
 
 Run the regression suites from the repository root:
