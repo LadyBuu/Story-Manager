@@ -139,11 +139,6 @@ function characterListName(c){
   if(nick)[['"','"'],['“','”'],["'","'"],['‘','’']].forEach(function(q){n=n.split(q[0]+nick+q[1]).join(nick)});
   return n;
 }
-function charHay(c){');
-    n=n.replace(new RegExp('([\\u0022\\u0027\\u201c\\u201d\\u2018\\u2019])'+escaped+'([\\u0022\\u0027\\u201c\\u201d\\u2018\\u2019])','gi'),nick);
-  }
-  return n;
-}
 function charHay(c){
   var p=c.personality||{};
   return [c.name,c.role,c.firstName,c.middleName,c.lastName,c.nickname,c.alias,c.specialty,c.gender,c.build].concat(Object.keys(p).map(function(k){return p[k]})).join(' ').toLowerCase();
