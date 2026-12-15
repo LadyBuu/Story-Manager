@@ -109,7 +109,7 @@ function storyReferenceYear(){
   var docs=sortBy(eff('documents'),'order').filter(function(d){return kindOf(d)==='draft'&&inOrder(d)&&chapVariant(d,null)==='canon'});
   var year=null;
   docs.forEach(function(d){
-    var chs=chapters(d), list=chs.length?chs.map(function(h){return h.storyDate||d.storyDate||''}):[d.storyDate||''];
+    var chs=chapters(d).filter(function(h){return chapVariant(d,h)==='canon'}), list=chs.length?chs.map(function(h){return h.storyDate||d.storyDate||''}):(!chapters(d).length?[d.storyDate||'']:[]);
     list.forEach(function(t){var k=autoKey(t);if(k!=null){var y=Math.floor(k/10000);if(y>=1)year=y}});
   });
   return year;
