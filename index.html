@@ -2901,6 +2901,48 @@ function charTimetable(s,dayOnly){
 function charScheduleOpen(id){var c=byId('characters',id);if(!c)return;var inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.addEventListener('change',function(){var f=inp.files&&inp.files[0];if(!f)return;readText(f).then(function(raw){try{var data=JSON.parse(raw);if(data.app!=='discipline-timetable'||!Array.isArray(data.disciplines)||!Array.isArray(data.slots))throw new Error('Unsupported timetable JSON');S.modal={type:'char-sched-import',charId:id,file:f.name,title:(f.name||'').replace(/\.json$/i,'').replace(/[-_]+/g,' '),data:data};renderModal()}catch(e){toast('That JSON is not a supported discipline timetable.')}})});inp.click()}
 function charScheduleImportModal(){var m=S.modal,d=m.data||{};return '<h2>Import character timetable</h2><p class="hint">'+(d.disciplines||[]).length+' disciplines and '+(d.slots||[]).length+' weekly class slots found in '+esc(m.file)+'.</p><label class="lab" for="cs-name">Schedule name</label><input class="in" id="cs-name" value="'+esc(m.title||'Weekly timetable')+'"><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="char-sched-save">Save schedule</button></div>'}
 function charScheduleViewModal(){var m=S.modal,c=byId('characters',m.charId),a=c&&(c.schedules||[]).find(function(x){return x.id===m.scheduleId});return '<h2>'+esc(a&&a.name||'Timetable')+'</h2>'+(a?charTimetable(a,m.day):'<p>Schedule not found.</p>')+'<div class="actions"><button class="btn" data-act="close">Close</button></div>'}
+function inferredFamilyRelationships(character,chars){
+ var ids={},parents={},children={},explicit={};
+ chars.forEach(function(x){ids[x.id]=x;parents[x.id]=[];children[x.id]=[];explicit[x.id]=[]});
+ chars.forEach(function(owner){
+  (owner.rels||[]).forEach(function(rel){
+   if(!ids[rel.other])return;
+   var edge=familyRelEdge(owner.id,rel.other,rel.label);
+   if(edge.kind==='parent'){
+    if(children[edge.from].indexOf(edge.to)<0)children[edge.from].push(edge.to);
+    if(parents[edge.to].indexOf(edge.from)<0)parents[edge.to].push(edge.from);
+   }else if(edge.kind==='sibling'){
+    if(explicit[edge.from].indexOf(edge.to)<0)explicit[edge.from].push(edge.to);
+    if(explicit[edge.to].indexOf(edge.from)<0)explicit[edge.to].push(edge.from);
+   }
+  });
+ });
+ var sibs={};parents[character.id].forEach(function(pid){
+  (children[pid]||[]).forEach(function(id){if(id!==character.id)sibs[id]=1});
+ });
+ var found={},seen={};Object.keys(sibs).forEach(function(id){found[id]='Sibling'});
+ explicit[character.id].forEach(function(id){found[id]='Sibling'});
+ function walk(start,dir){
+  var q=[{id:start,depth:0}],visited={};visited[start]=1;
+  while(q.length){
+   var cur=q.shift(),next=(dir==='up'?parents[cur.id]:children[cur.id])||[];
+   next.forEach(function(id){
+    if(visited[id])return;visited[id]=1;
+    var depth=cur.depth+1;if(depth>3)return;
+    var label=depth===1?(dir==='up'?'Parent':'Child'):depth===2?(dir==='up'?'Grandparent':'Grandchild'):(dir==='up'?'Great-grandparent':'Great-grandchild');
+    if(!found[id]||depth<(found[id].depth||99))found[id]={label:label,depth:depth};
+    q.push({id:id,depth:depth});
+   });
+  }
+ }
+ walk(character.id,'up');walk(character.id,'down');
+ var explicitIds={};(character.rels||[]).forEach(function(x){explicitIds[x.other]=1});
+ chars.forEach(function(x){(x.rels||[]).forEach(function(rel){if(rel.other===character.id)explicitIds[x.id]=1})});
+ return Object.keys(found).filter(function(id){return !explicitIds[id]&&ids[id]}).map(function(id){
+  var item=found[id];return {id:id,label:typeof item==='string'?item:item.label};
+ }).sort(function(a,b){return a.label.localeCompare(b.label)||ids[a.id].name.localeCompare(ids[b.id].name)});
+}
+
 function charCard(c){
   var docs=sortBy(P('documents').filter(function(d){return !isTrashed(d)}),'order'), rp=posMap('documents','order');
   var app=docs.filter(function(d){return docChars(d).indexOf(c.id)>-1});
@@ -2914,6 +2956,7 @@ function charCard(c){
   var outs=(c.rels||[]).filter(function(r){return byId('characters',r.other)});
   var ins=[];P('characters').forEach(function(o){(o.rels||[]).forEach(function(r){if(r.other===c.id)ins.push({from:o,label:r.label,id:r.id})})});
   var others=P('characters').filter(function(o){return o.id!==c.id}).sort(function(a,b){return (a.name||'').localeCompare(b.name||'')});
+  var inferredRels=inferredFamilyRelationships(c,P('characters'));
   var h=dbar('Character','characters',c.id);
   h+='<div class="chead">'+avatar(c,64)+'<input class="title-in" data-bind="characters:'+c.id+':name" value="'+esc(c.name)+'" aria-label="Name" placeholder="Name"></div>';
   h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="char-tier-toggle" data-id="'+c.id+'">'+(c.secondary?'Mark as primary':'Mark as secondary')+'</button><button class="btn sm" data-act="char-sched-import" data-id="'+c.id+'">Import timetable JSON</button></div>'+(c.schedules&&c.schedules.length?'<div class="sec"><h3>Schedules</h3>'+c.schedules.map(function(x){return '<div class="actions" style="justify-content:space-between"><b>'+esc(x.name)+'</b><span><button class="btn sm" data-act="char-sched-view" data-id="'+c.id+'" data-sid="'+x.id+'">Visualise</button> <button class="btn sm danger" data-act="char-sched-del" data-id="'+c.id+'" data-sid="'+x.id+'">Delete</button></span></div>'}).join('')+'</div>':'');
@@ -2926,7 +2969,8 @@ function charCard(c){
   h+='<div class="sec"><h3>Relationships</h3>'+
     outs.map(function(r){return '<div class="relrow"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.other+'">'+esc(nameOf('characters',r.other))+'</button><input class="in" style="min-width:90px;max-width:180px" aria-label="Relationship label for '+esc(nameOf('characters',r.other))+'" value="'+esc(r.label||'')+'" data-rel-label="'+c.id+'" data-rid="'+r.id+'"><button class="btn sm" data-act="rel-update" data-id="'+c.id+'" data-rid="'+r.id+'">Save label</button><button class="nx" data-act="rel-del" data-id="'+c.id+'" data-rid="'+r.id+'" aria-label="Remove relationship">'+ic('x',14)+'</button></div>'}).join('')+
     ins.map(function(r){return '<div class="relrow"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.from.id+'">'+esc(r.from.name)+'</button><input class="in" style="min-width:90px;max-width:180px" aria-label="Relationship label from '+esc(r.from.name)+'" value="'+esc(r.label||'')+'" data-rel-label="'+r.from.id+'" data-rid="'+r.id+'"><button class="btn sm" data-act="rel-update" data-id="'+r.from.id+'" data-rid="'+r.id+'">Save label</button></div>'}).join('')+
-    (!outs.length&&!ins.length?'<p class="hint">No relationships yet.</p>':'')+
+    (inferredRels.length?'<div class="rel-inferred"><h4>Automatically inferred</h4>'+inferredRels.map(function(r){return '<div class="relrow inferred"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.id+'">'+esc(nameOf('characters',r.id))+'</button><span class="chip">'+esc(r.label)+'</span></div>'}).join('')+'<small class="hint">Based on recorded parent-child links and shared parents. These are display-only and are not saved as separate relationship records.</small></div>':'')+
+    (!outs.length&&!ins.length&&!inferredRels.length?'<p class="hint">No relationships yet.</p>':'')+
     (others.length?'<div class="relform"><select class="in" id="relOther" aria-label="Other character">'+others.map(function(o){return '<option value="'+o.id+'">'+esc(o.name)+'</option>'}).join('')+'</select><input class="in" id="relLabel" data-enter="rel-add" data-id="'+c.id+'" placeholder="mother, father, child, sibling, partner, rival" aria-label="Other character’s relationship to '+esc(c.name||'this character')+'"><button class="btn" data-act="rel-add" data-id="'+c.id+'">Add</button><small class="hint" style="grid-column:1/-1">Enter how the selected character relates to '+esc(c.name||'this character')+'. For example, choose Eve and enter “mother” if Eve is Danielle’s mother.</small></div>':'')+'</div>';
   h+='<div class="sec"><h3>Chapters</h3><div class="links">'+(charScenes(c).length?charScenes(c).map(function(it,i){return sceneLinkRow(it,i+1,'')}).join(''):'<p class="hint">No chapters in the reading order list this character. Add them to a chapter’s Characters or POV fields.</p>')+'</div></div>';
   h+=charTimeline(c);h+=charSchedules(c);h+=calItemsSection(c);
