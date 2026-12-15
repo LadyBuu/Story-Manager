@@ -2519,7 +2519,7 @@ function familyTreeHtml(chars,focusId){
   parents[c.id].forEach(function(pid){(children[pid]||[]).forEach(function(cid){if(cid!==c.id)sibs[cid]=1})});
   Object.keys(sibs).forEach(function(id){if(siblings[c.id].indexOf(id)<0)siblings[c.id].push(id);if(siblings[id].indexOf(c.id)<0)siblings[id].push(c.id)});
  });
- var out='<div class="family-tree-intro"><b>Family tree</b><span>Relationships are inferred from recorded parent-child links. Shared parents create sibling links; further generations are followed automatically.</span></div>';
+ var out='<div class="family-tree-intro"><b>Family tree</b><span>Each horizontal row represents a generation, including collateral relatives such as aunts, uncles and cousins where their family links are recorded. ♥ marks a married or partnered character.</span></div>';
  if(!focusId||!ids[focusId]){
   out+='<div class="family-picker">'+chars.map(function(c){return '<button class="family-picker-node" data-act="family-focus" data-id="'+c.id+'">'+(showAv()?avatar(c,34):'')+'<span><b>'+esc(c.name||'Unnamed')+'</b>'+(c.role?'<small>'+esc(c.role)+'</small>':'')+(characterAgeLabel(c,ageYear)?'<small>'+esc(characterAgeLabel(c,storyReferenceYear()))+'</small>':'')+'</span></button>'}).join('')+'</div>';return out;
  }
