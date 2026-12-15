@@ -442,3 +442,9 @@ Document-level revision notes are managed from **Documents → Tools → Review 
 - Birth-year sources are checked in this order: the character's **Birth year** field, the year in the character's **Birthday** date, then the **Born in year** value (`y0`) on a linked birthday calendar item. A birthday containing only a day and month does not imply a birth year.
 - For deceased characters, the card shows the recorded **Age at death**, or calculates it from **Death year** and the known birth year. It does not keep ageing a dead character as the story progresses.
 - If either the reference year or a usable birth year is unavailable, no age is shown. No character data is rewritten to calculate ages.
+
+
+## Character list ordering and main characters
+- The regular character list sorts names alphabetically, case-insensitively, with numeric-aware ordering. Main characters are promoted above the other entries; secondary characters remain in their separate section unless marked as a main character.
+- The **Main character** checkbox is in the character Identity section. It is independent of the existing Primary/Secondary classification. Checking it promotes that character to the top group without changing their Primary/Secondary status. If several characters are marked, they appear together at the top in alphabetical order.
+- Ages in the regular list use a fixed right-aligned column. Names with a nickname enclosed in straight or curly quotation marks display the nickname without those surrounding quotation marks; the stored name is not rewritten.
