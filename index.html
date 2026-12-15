@@ -2867,7 +2867,7 @@ function arrRows(c,path,kind,addLabel){
 function charSections(c){
   normChar(c);
   var dp=['first','middle','last','nickname','alias'].map(function(k){return ccheck(c,'displayParts.'+k,k.charAt(0).toUpperCase()+k.slice(1))}).join('');
-  var ident='<div class="fgrid">'+cf(c,'firstName','First name')+cf(c,'middleName','Middle name')+cf(c,'lastName','Last name')+cf(c,'nickname','Nickname')+cf(c,'alias','Alias')+cf(c,'mode','Mode',{ph:'student, professional'})+
+  var ident='<div class="fgrid">'+cf(c,'firstName','First name')+cf(c,'middleName','Middle name')+cf(c,'lastName','Last name')+cf(c,'nickname','Nickname')+cf(c,'alias','Alias')+
     cf(c,'gender','Gender')+cf(c,'attraction','Attracted to')+cf(c,'sexuality','Sexuality')+cf(c,'birthYear','Birth year')+'</div>'+
     '<div class="lab" style="margin-top:10px">Show in the display name</div><div class="cks">'+dp+'</div>'+
     '<div class="cks" style="margin-top:10px">'+ccheck(c,'deceased','Deceased')+'</div>'+
@@ -2922,8 +2922,8 @@ function charCard(c){
   h+=charSections(c);
   if(bars.length){h+='<div class="sec"><h3>Appears in, by arc</h3>'+bars.map(function(b){return '<div class="barrow"><span>'+esc(b.a)+'</span><em><i style="--w:'+Math.round(b.n/mx*100)+'%"></i></em><b>'+b.n+'</b></div>'}).join('')+'</div>'}
   h+='<div class="sec"><h3>Relationships</h3>'+
-    outs.map(function(r){return '<div class="relrow"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.other+'">'+esc(nameOf('characters',r.other))+'</button><span class="l">'+esc(r.label||'related')+'</span><button class="nx" data-act="rel-del" data-id="'+c.id+'" data-rid="'+r.id+'" aria-label="Remove relationship">'+ic('x',14)+'</button></div>'}).join('')+
-    ins.map(function(r){return '<div class="relrow"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.from.id+'">'+esc(r.from.name)+'</button><span class="l">'+esc(r.label||'related')+' (set on their card)</span></div>'}).join('')+
+    outs.map(function(r){return '<div class="relrow"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.other+'">'+esc(nameOf('characters',r.other))+'</button><input class="in" style="min-width:90px;max-width:180px" aria-label="Relationship label for '+esc(nameOf('characters',r.other))+'" value="'+esc(r.label||'')+'" data-rel-label="'+c.id+'" data-rid="'+r.id+'"><button class="btn sm" data-act="rel-update" data-id="'+c.id+'" data-rid="'+r.id+'">Save label</button><button class="nx" data-act="rel-del" data-id="'+c.id+'" data-rid="'+r.id+'" aria-label="Remove relationship">'+ic('x',14)+'</button></div>'}).join('')+
+    ins.map(function(r){var source=byId('characters',r.from.id),rel=(source.rels||[]).find(function(x){return x.other===c.id&&x.label===r.label});return '<div class="relrow"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.from.id+'">'+esc(r.from.name)+'</button><input class="in" style="min-width:90px;max-width:180px" aria-label="Relationship label from '+esc(r.from.name)+'" value="'+esc(r.label||'')+'" data-rel-label="'+r.from.id+'" data-rid="'+(rel?rel.id:'')+'"><button class="btn sm" data-act="rel-update" data-id="'+r.from.id+'" data-rid="'+(rel?rel.id:'')+'">Save label</button></div>'}).join('')+
     (!outs.length&&!ins.length?'<p class="hint">No relationships yet.</p>':'')+
     (others.length?'<div class="relform"><select class="in" id="relOther" aria-label="Other character">'+others.map(function(o){return '<option value="'+o.id+'">'+esc(o.name)+'</option>'}).join('')+'</select><input class="in" id="relLabel" data-enter="rel-add" data-id="'+c.id+'" placeholder="mother, father, child, sibling, partner, rival" aria-label="Other character’s relationship to '+esc(c.name||'this character')+'"><button class="btn" data-act="rel-add" data-id="'+c.id+'">Add</button><small class="hint" style="grid-column:1/-1">Enter how the selected character relates to '+esc(c.name||'this character')+'. For example, choose Eve and enter “mother” if Eve is Danielle’s mother.</small></div>':'')+'</div>';
   h+='<div class="sec"><h3>Chapters</h3><div class="links">'+(charScenes(c).length?charScenes(c).map(function(it,i){return sceneLinkRow(it,i+1,'')}).join(''):'<p class="hint">No chapters in the reading order list this character. Add them to a chapter’s Characters or POV fields.</p>')+'</div></div>';
@@ -4918,6 +4918,7 @@ refresh:function(el){S.refreshId=el.dataset.id;$('#fileRefresh').click()},
   c.rels=c.rels||[];c.rels.push({id:uid(),other:sel.value,label:(lab.value||'').trim()});
   save('characters',c);render();
 },
+'rel-update':function(el){var c=byId('characters',el.dataset.id),r=c&&(c.rels||[]).find(function(x){return x.id===el.dataset.rid}),inp=document.querySelector('[data-rel-label="'+el.dataset.id+'"][data-rid="'+el.dataset.rid+'"]');if(!c||!r||!inp)return;r.label=inp.value.trim();save('characters',c);render();toast('Relationship label updated')},
 'rel-del':function(el){var c=byId('characters',el.dataset.id);c.rels=(c.rels||[]).filter(function(r){return r.id!==el.dataset.rid});save('characters',c);render()},
 del:function(el){
   var coll=el.dataset.coll, id=el.dataset.id, o=byId(coll,id);if(!o)return;
