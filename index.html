@@ -136,8 +136,10 @@ function characterAgeLabel(c,referenceYear){
 }
 function characterListName(c){
   var n=String(c.name||hollowName(c)||'Unnamed'),nick=String(c.nickname||'').trim();
-  if(nick){
-    var escaped=nick.replace(/[.*+?^${}()|[\]\\]/g,'\\function charHay(c){');
+  if(nick)[['"','"'],['“','”'],["'","'"],['‘','’']].forEach(function(q){n=n.split(q[0]+nick+q[1]).join(nick)});
+  return n;
+}
+function charHay(c){');
     n=n.replace(new RegExp('([\\u0022\\u0027\\u201c\\u201d\\u2018\\u2019])'+escaped+'([\\u0022\\u0027\\u201c\\u201d\\u2018\\u2019])','gi'),nick);
   }
   return n;
@@ -2656,7 +2658,7 @@ research:function(){return VIEWS.documents()},
 characters:function(){
   var q=S.filter.q.trim().toLowerCase();
   var list=P('characters').slice().sort(function(a,b){return (!!b.mainCharacter-!!a.mainCharacter)||((!!a.secondary-!!b.secondary))||characterListName(a).localeCompare(characterListName(b),undefined,{sensitivity:'base',numeric:true})||(a.name||'').localeCompare(b.name||'',undefined,{sensitivity:'base',numeric:true})}).filter(function(c){return !q||charHay(c).indexOf(q)>-1});
-  var primary=list.filter(function(c){return !c.secondary}),secondary=list.filter(function(c){return !!c.secondary});
+  var primary=list.filter(function(c){return !c.secondary||c.mainCharacter}),secondary=list.filter(function(c){return !!c.secondary&&!c.mainCharacter});
   var head='<div class="lhead"><div class="ltitle"><h1>Characters</h1><span class="cnt">'+P('characters').length+'</span></div><div class="lact"><button class="btn'+(S.charTree?' primary':'')+'" data-act="char-tree-toggle">Family tree</button><button class="btn primary" data-act="new-char">'+ic('plus')+'New character</button><button class="btn" data-act="import-backup">'+ic('upload')+'Import characters</button>'+clearBtn('characters',P('characters').length)+'</div></div><div class="filters"><input class="in" type="search" data-filter="q" placeholder="Filter characters" value="'+esc(S.filter.q)+'" aria-label="Filter characters"></div>';
   var ageYear=storyReferenceYear();
   var row=function(c){var age=characterAgeLabel(c,ageYear);return '<div class="row plain character-list-row'+(c.secondary?' character-secondary':'')+(c.mainCharacter?' is-main-character':'')+(S.sel===c.id?' sel':'')+'" role="listitem" tabindex="0" data-act="select" data-id="'+c.id+'">'+(showAv()?avatar(c,c.secondary?25:32):'')+'<div class="rb"><div class="rt">'+esc(characterListName(c))+'</div>'+(c.role?'<div class="rm">'+esc(c.role)+'</div>':'')+'</div>'+(age?'<div class="character-age">'+esc(age)+'</div>':'<div class="character-age character-age-empty"></div>')+'</div>';};
