@@ -2265,3 +2265,63 @@ html[data-theme="gumball"] body{background-color:#160d2b;background-image:radial
   .arc-viz-board{grid-template-columns:1fr;padding-left:8px;padding-right:8px;gap:9px}
   .arc-viz-col{max-height:52vh}
 }
+
+
+/* --- PHC: clean enterprise intranet --- */
+[data-theme="phc"] {
+    --bg:#edf1f5;
+    --surface:#ffffff;
+    --surface-2:#f4f6f8;
+    --line:#d6dde5;
+    --line-strong:#aebdcb;
+    --fg:#263746;
+    --fg-2:#536779;
+    --fg-3:#7b8b99;
+    --accent:#1769aa;
+    --accent-fg:#ffffff;
+    --accent-soft:rgba(23,105,170,.10);
+    --accent-hover:#12578f;
+    --info:#287eae;
+    --info-soft:rgba(40,126,174,.10);
+    --info-hover:rgba(40,126,174,.18);
+    --ok:#39845a;
+    --bad:#c44747;
+    --danger:#c44747;
+    --danger-soft:rgba(196,71,71,.10);
+    --danger-hover:rgba(196,71,71,.18);
+    --warning:#b77a22;
+    --warning-soft:rgba(183,122,34,.12);
+    --warning-hover:rgba(183,122,34,.2);
+    --st-idea:#7b8b99;
+    --st-outlined:#657fa6;
+    --st-draft:#b77a22;
+    --st-revised:#287eae;
+    --st-final:#39845a;
+    --scrim:rgba(25,42,58,.42);
+    --v-au:#287eae;
+    --v-alt:#657fa6;
+    --r-a:#1769aa; --r-b:#39845a; --r-c:#b77a22;
+    --r-d:#8a6ab0; --r-e:#287eae; --r-f:#c46c54;
+    --overlay:rgba(25,42,58,.42);
+    --overlay-light:rgba(25,42,58,.22);
+    --radius:5px;
+    --shadow:0 2px 8px rgba(32,55,76,.08);
+    --scrollbar-track:#edf1f5;
+    --scrollbar-thumb:#c4ced8;
+    --chip-bg-subtle:rgba(38,55,70,.05);
+    color-scheme:light;
+}
+[data-theme="phc"] body { background-color:var(--bg); }
+[data-theme="phc"] .topbar,
+[data-theme="phc"] .header,
+[data-theme="phc"] #topbar { background:#173b5b; color:#fff; }
+[data-theme="phc"] .btn { border-radius:4px; box-shadow:none; }
+[data-theme="phc"] .btn.primary,
+[data-theme="phc"] .btn.accent { background:#1769aa; border-color:#1769aa; color:#fff; }
+[data-theme="phc"] .list,
+[data-theme="phc"] .detail,
+[data-theme="phc"] .sheet,
+[data-theme="phc"] .panel { border-radius:5px; box-shadow:0 2px 8px rgba(32,55,76,.07); }
+[data-theme="phc"] input,
+[data-theme="phc"] select,
+[data-theme="phc"] textarea { border-radius:4px; }
