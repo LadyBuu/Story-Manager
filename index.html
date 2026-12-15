@@ -72,7 +72,7 @@ var DEFAULT_LABELS={1:'Section',2:'Chapter',3:'Subsection',4:'Sub-subsection'};
 var NAV=[['documents','Documents','doc'],['research','Research','book-open'],['arcs','Arcs','layers'],['index','Chapters','list'],['timeline','Timeline','clock'],['calendar','Calendar','cal'],['characters','Characters','users'],['locations','Locations','pin'],['trackers','Trackers','bookmark']];
 
 var S={projects:[],documents:[],characters:[],locations:[],events:[],arcs:[],routes:[],
-  pid:null,view:'documents',sel:null,arcVisual:false,arcChapter:null,seg:'chron',filter:{status:'',arc:'',tag:'',q:''},
+  pid:null,view:'documents',sel:null,arcVisual:false,arcChapter:null,charTree:false,seg:'chron',filter:{status:'',arc:'',tag:'',q:''},
   modal:null,mode:'loading',loaded:0,banner:'',refreshId:null,rid:null,vis:'canon'};
 var db=null, pickerSpec=null, textBox='', lastFocus=null, undoStack=[], arcUploadTarget=null;
 
@@ -2492,17 +2492,16 @@ research:function(){return VIEWS.documents()},
    return {head:head,rows:rows};
  },
 characters:function(){
-  var q=S.filter.q.trim().toLowerCase(), docs=P('documents');
-  var list=P('characters').slice().sort(function(a,b){return hollowName(a).localeCompare(hollowName(b),undefined,{sensitivity:'base',numeric:true})||(a.name||'').localeCompare(b.name||'',undefined,{sensitivity:'base',numeric:true})}).filter(function(c){return !q||charHay(c).indexOf(q)>-1});
-  var head='<div class="lhead"><div class="ltitle"><h1>Characters</h1><span class="cnt">'+P('characters').length+'</span></div><div class="lact"><button class="btn primary" data-act="new-char">'+ic('plus')+'New character</button><button class="btn" data-act="import-backup">'+ic('upload')+'Import characters</button>'+clearBtn('characters',P('characters').length)+'</div></div>'+
-    '<div class="filters"><input class="in" type="search" data-filter="q" placeholder="Filter characters" value="'+esc(S.filter.q)+'" aria-label="Filter characters"></div>';
-  var rows=list.length?list.map(function(c){
-    var a=docs.filter(function(d){return docChars(d).indexOf(c.id)>-1}).length;
-    return '<div class="row plain'+(S.sel===c.id?' sel':'')+'" role="listitem" tabindex="0" data-act="select" data-id="'+c.id+'">'+(showAv()?avatar(c,32):'')+'<div class="rb"><div class="rt">'+(esc(String(c.name||'').replace(/[\u0022\u0027\u201c\u201d\u2018\u2019]/g,''))||'Unnamed')+'</div>'+(c.role?'<div class="rm">'+esc(c.role)+'</div>':'')+'</div><span class="num">'+a+' doc'+(a===1?'':'s')+'</span></div>';
-  }).join(''):'<div class="empty"><h1>No characters</h1><p>Add the people in your story. Link them to documents to see where each one appears.</p></div>';
+  var q=S.filter.q.trim().toLowerCase(),docs=P('documents');
+  var list=P('characters').slice().sort(function(a,b){return (!!a.secondary-!!b.secondary)||hollowName(a).localeCompare(hollowName(b),undefined,{sensitivity:'base',numeric:true})||(a.name||'').localeCompare(b.name||'',undefined,{sensitivity:'base',numeric:true})}).filter(function(c){return !q||charHay(c).indexOf(q)>-1});
+  var primary=list.filter(function(c){return !c.secondary}),secondary=list.filter(function(c){return !!c.secondary});
+  var head='<div class="lhead"><div class="ltitle"><h1>Characters</h1><span class="cnt">'+P('characters').length+'</span></div><div class="lact"><button class="btn'+(S.charTree?' primary':'')+'" data-act="char-tree-toggle">Family tree</button><button class="btn primary" data-act="new-char">'+ic('plus')+'New character</button><button class="btn" data-act="import-backup">'+ic('upload')+'Import characters</button>'+clearBtn('characters',P('characters').length)+'</div></div><div class="filters"><input class="in" type="search" data-filter="q" placeholder="Filter characters" value="'+esc(S.filter.q)+'" aria-label="Filter characters"></div>';
+  var row=function(c){var n=docs.filter(function(d){return docChars(d).indexOf(c.id)>-1}).length;return '<div class="row plain'+(c.secondary?' character-secondary':'')+(S.sel===c.id?' sel':'')+'" role="listitem" tabindex="0" data-act="select" data-id="'+c.id+'">'+(showAv()?avatar(c,c.secondary?25:32):'')+'<div class="rb"><div class="rt">'+(esc(c.name||'Unnamed'))+'</div>'+(c.role?'<div class="rm">'+esc(c.role)+'</div>':'')+'</div><span class="num">'+n+' docs</span></div>';};
+  var rows=primary.map(row).join('')+(secondary.length?'<div class="character-group-label">Secondary characters · '+secondary.length+'</div>'+secondary.map(row).join(''):'');
+  if(S.charTree)rows=familyTreeHtml(list);
+  if(!list.length)rows='<div class="empty"><h1>No characters</h1><p>Add the people in your story.</p></div>';
   return {head:head,rows:rows};
-},
-locations:function(){
+},locations:function(){
   var q=S.filter.q.trim().toLowerCase(), docs=P('documents');
   var list=P('locations').slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'')}).filter(function(c){return !q||(c.name||'').toLowerCase().indexOf(q)>-1||(c.type||'').toLowerCase().indexOf(q)>-1});
   var head='<div class="lhead"><div class="ltitle"><h1>Locations</h1><span class="cnt">'+P('locations').length+'</span></div><div class="lact"><button class="btn primary" data-act="new-loc">'+ic('plus')+'New location</button>'+clearBtn('locations',P('locations').length)+'</div></div>'+
