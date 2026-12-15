@@ -2368,3 +2368,9 @@ html[data-theme="gumball"] body{background-color:#160d2b;background-image:radial
 .character-list-row{grid-template-columns:minmax(0,1fr) auto;gap:14px}.character-list-row .character-age{min-width:112px;text-align:right;white-space:nowrap;font-size:12px;color:var(--fg-2);font-variant-numeric:tabular-nums}.character-list-row .character-age-empty{visibility:hidden}.character-list-row.is-main-character .rt{font-weight:700}
 
 .character-list-row.has-avatar{grid-template-columns:40px minmax(0,1fr) auto}
+
+
+/* Family tree generation and relationship markers. */
+.family-focus-node .family-partner-mark{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;margin:1px 0;padding:0 4px;border-radius:99px;background:var(--danger-soft,rgba(190,65,85,.12));color:var(--danger,var(--accent));font-size:12px;line-height:1;font-weight:700}
+.family-edge.partner{stroke:var(--danger,var(--accent));stroke-width:3.5}
+.family-edge.sibling{stroke-dasharray:4 5;opacity:.65}
