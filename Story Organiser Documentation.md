@@ -434,3 +434,11 @@ Document-level revision notes are managed from **Documents → Tools → Review 
 - If exactly one linked document is available, the button opens that original file directly. If several are available, it opens a picker listing the linked files in document order.
 - **Export whole arc to Word** remains separate: it creates a combined export rather than opening an original source file.
 - Reader has an **Open in Word** action in its toolbar for the source document currently being read. Arc title, passage and illustration pages do not show this action because they are not source Word files.
+
+
+## Character ages
+- Character list cards and family-tree nodes can show an age when a birth year is known.
+- The reference year is the year on the last dated chapter in the main reading order. Chapters without a usable story date are skipped; manual sort numbers are never mistaken for calendar years.
+- Birth-year sources are checked in this order: the character's **Birth year** field, the year in the character's **Birthday** date, then the **Born in year** value (`y0`) on a linked birthday calendar item. A birthday containing only a day and month does not imply a birth year.
+- For deceased characters, the card shows the recorded **Age at death**, or calculates it from **Death year** and the known birth year. It does not keep ageing a dead character as the story progresses.
+- If either the reference year or a usable birth year is unavailable, no age is shown. No character data is rewritten to calculate ages.
