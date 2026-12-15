@@ -240,10 +240,10 @@ These hold the facts of your story. Chapters link to them, and the timeline is b
 
 ### Characters
 
-- **Profile.** Name, portrait, aliases, notes and any fields you add.
+- **Profile.** Name, portrait, aliases, notes and any fields you add. The old student/instructor Mode field is no longer part of the character form.
 - **Primary and secondary.** Characters are Primary by default. Use the control in a character profile to mark a character Secondary. Secondary characters appear in a smaller, subdued group at the bottom of the Characters list. Existing characters stay Primary until changed.
 - **Family tree.** Use the Family tree control in the Characters view to switch from the list to a basic generation view. It reads family links from each character's existing Relationships section; it does not create a separate family database.
-- **Family relationship labels.** Enter labels such as `mother`, `father`, `parent`, `child`, `son`, `daughter`, `sibling`, `brother`, `sister`, `partner`, `spouse`, `husband` or `wife`. Parent/child labels place characters into generations; sibling and partner links appear in a separate list. Other labels remain ordinary relationships.
+- **Family relationship labels.** Enter labels such as `mother`, `father`, `parent`, `child`, `son`, `daughter`, `sibling`, `brother`, `sister`, `partner`, `spouse`, `husband` or `wife`. Parent/child labels place characters into generations; sibling and partner links appear in a separate list. Other labels remain ordinary relationships. Labels can be edited directly in either character's Relationships section; save the changed label without deleting and recreating the link.
 - **Chapter links.** Tick characters on a chapter to say who appears. Each character page then lists their chapters in story order.
 - **Point of view.** A chapter can also name its POV character, so you can see whose eyes carry each stretch.
 
