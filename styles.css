@@ -2357,3 +2357,6 @@ html[data-theme="gumball"] body{background-color:#160d2b;background-image:radial
 .family-focus-node.is-centre b{font-size:12px}
 .family-focus-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;color:var(--fg-2);font-size:12px}
 @media(max-width:700px){.family-focus-canvas{min-height:680px}.family-focus-node{width:96px;min-height:56px;padding:4px}.family-focus-node.is-centre{width:116px;min-height:72px}.family-focus-node b{font-size:10px}}
+
+/* Automatically inferred family links in character detail panels. */
+.rel-inferred{margin:10px 0 4px;padding:10px;border:1px dashed var(--line-strong);border-radius:8px;background:var(--surface-2)}.rel-inferred h4{margin:0 0 7px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-2)}.rel-inferred .relrow{border:0;padding:4px 0}.rel-inferred .hint{display:block;margin-top:7px;line-height:1.4}
