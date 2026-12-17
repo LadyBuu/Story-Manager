@@ -2374,3 +2374,102 @@ html[data-theme="gumball"] body{background-color:#160d2b;background-image:radial
 .family-focus-node .family-partner-mark{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;margin:1px 0;padding:0 4px;border-radius:99px;background:var(--danger-soft,rgba(190,65,85,.12));color:var(--danger,var(--accent));font-size:12px;line-height:1;font-weight:700}
 .family-edge.partner{stroke:var(--danger,var(--accent));stroke-width:3.5}
 .family-edge.sibling{stroke-dasharray:4 5;opacity:.65}
+
+
+/* --- Original Xbox: translucent emerald console UI --- */
+[data-theme="xbox"] {
+  --bg:#050a07;
+  --surface:#0b160e;
+  --surface-2:#102318;
+  --line:#24452a;
+  --line-strong:#477b37;
+  --fg:#e4f2dc;
+  --fg-2:#a9c49b;
+  --fg-3:#718c68;
+  --accent:#79b52b;
+  --accent-fg:#071006;
+  --accent-soft:rgba(121,181,43,.16);
+  --accent-hover:#9bd34b;
+  --info:#70c8b0;
+  --info-soft:rgba(112,200,176,.14);
+  --info-hover:rgba(112,200,176,.24);
+  --danger:#e06b55;
+  --danger-soft:rgba(224,107,85,.15);
+  --danger-hover:rgba(224,107,85,.25);
+  --warning:#d6b85f;
+  --warning-soft:rgba(214,184,95,.15);
+  --warning-hover:rgba(214,184,95,.25);
+  --ok:#8fcf55;
+  --bad:#e06b55;
+  --st-idea:#718c68;
+  --st-outlined:#70c8b0;
+  --st-draft:#d6b85f;
+  --st-revised:#79b52b;
+  --st-final:#8fcf55;
+  --scrim:rgba(0,5,2,.82);
+  --overlay:rgba(0,5,2,.82);
+  --overlay-light:rgba(0,5,2,.62);
+  --v-au:#70c8b0;
+  --v-alt:#b1d86d;
+  --r-a:#79b52b; --r-b:#70c8b0; --r-c:#d6b85f;
+  --r-d:#8fcf55; --r-e:#477b37; --r-f:#e06b55;
+  --radius:3px;
+  --shadow:0 0 0 1px rgba(121,181,43,.16),0 8px 26px rgba(0,0,0,.42);
+  --scrollbar-track:#050a07;
+  --scrollbar-thumb:#31552a;
+  --chip-bg-subtle:rgba(121,181,43,.09);
+  --f-display:'Arial', 'Trebuchet MS', sans-serif;
+  --f-body:'Arial', 'Trebuchet MS', sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,monospace;
+  color-scheme:dark;
+}
+[data-theme="xbox"] body {
+  background:
+    radial-gradient(ellipse at 50% -18%,rgba(94,151,43,.2),transparent 58%),
+    linear-gradient(145deg,#07110a 0%,#030604 62%,#0a160c 100%);
+}
+[data-theme="xbox"] .top,
+[data-theme="xbox"] .rail,
+[data-theme="xbox"] .tabs,
+[data-theme="xbox"] .detail,
+[data-theme="xbox"] .list,
+[data-theme="xbox"] .panel,
+[data-theme="xbox"] .sheet,
+[data-theme="xbox"] .modal,
+[data-theme="xbox"] .modal-card {
+  border-color:rgba(121,181,43,.28);
+}
+[data-theme="xbox"] .top {
+  background:linear-gradient(180deg,rgba(24,49,26,.96),rgba(7,18,10,.96));
+  box-shadow:inset 0 -1px 0 rgba(155,211,75,.22),0 5px 22px rgba(0,0,0,.3);
+}
+[data-theme="xbox"] .btn {
+  border-radius:3px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 5px rgba(0,0,0,.24);
+}
+[data-theme="xbox"] .btn.primary,
+[data-theme="xbox"] .btn.accent {
+  background:linear-gradient(180deg,#a4d75a,#659d20);
+  border-color:#a4d75a;
+  color:#071006;
+  text-shadow:0 1px rgba(255,255,255,.2);
+}
+[data-theme="xbox"] .btn:hover {
+  border-color:#9bd34b;
+  box-shadow:0 0 0 1px rgba(121,181,43,.2),0 0 14px rgba(121,181,43,.12);
+}
+[data-theme="xbox"] input,
+[data-theme="xbox"] select,
+[data-theme="xbox"] textarea {
+  border-radius:2px;
+  background:rgba(3,10,5,.82);
+  border-color:#31552a;
+  color:var(--fg);
+}
+[data-theme="xbox"] .card,
+[data-theme="xbox"] .row,
+[data-theme="xbox"] .item,
+[data-theme="xbox"] .arc-card {
+  border-color:rgba(121,181,43,.2);
+}
+[data-theme="xbox"] ::selection {background:#79b52b;color:#071006}
