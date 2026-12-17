@@ -6633,7 +6633,7 @@ async function odPortraits(p){
 /* browse OneDrive and add files from it */
 function odCur(m){return m.stack[m.stack.length-1]}
 async function odFilesList(){
-  var m=S.modal;if(!m||m.type!=='odfiles')return;
+  var m=S.modal;if(!m||m.type!=='odfiles')return;var ix=m.purpose==='ixexp';
   var tok=m.tok=(m.tok||0)+1;m.loading=true;m.err='';m.sel={};renderModal();
   var folders=[],files=[];
   try{
@@ -6645,7 +6645,7 @@ async function odFilesList(){
       j.value.forEach(function(x){
         var ri=x.remoteItem;
         if(x.folder||(ri&&ri.folder))folders.push({id:(ri&&ri.id)||x.id,drive:(ri&&ri.parentReference&&ri.parentReference.driveId)||cur.drive||'',name:x.name,webUrl:x.webUrl});
-        else if((!ix&&/\\.(docx|epub|pdf)$/i.test(x.name)||ix&&/\\.docx$/i.test(x.name))&&x.name.indexOf('~({id:(ri&&ri.id)||x.id,drive:(ri&&ri.parentReference&&ri.parentReference.driveId)||cur.drive||'',name:x.name,size:x.size,webUrl:x.webUrl,etag:x.eTag,mtime:x.lastModifiedDateTime,rel:[]});
+        else if((!ix&&/\\.(docx|epub|pdf)$/i.test(x.name)||ix&&/\\.docx$/i.test(x.name))&&x.name.indexOf('~$')!==0)files.push({id:(ri&&ri.id)||x.id,drive:(ri&&ri.parentReference&&ri.parentReference.driveId)||cur.drive||'',name:x.name,size:x.size,webUrl:x.webUrl,etag:x.eTag,mtime:x.lastModifiedDateTime,rel:[]});
       });
       url=j['@odata.nextLink']||null;
     }
