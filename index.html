@@ -5878,7 +5878,20 @@ function arcSourceChapter(d,h){
   });
   return found;
 }
-function arcExportItems(id){var base=[];sortBy(P('documents').filter(function(d){return !isTrashed(d)}),'order').forEach(function(d){chapters(d).forEach(function(h){if(chapArc(d,h)===id)base.push({d:d,h:h})})});var out=rdAttachPages(base),seen={};out.forEach(function(x){if(x.arcPage)seen[x.arcPage.id]=1});var a=byId('arcs',id);if(a)arcNormalizePages(a).forEach(function(p){if(!seen[p.id]){var d={id:'arcpage:'+p.id,title:p.title||a.name||'Arc page',arcId:a.id,routeId:routeOf(a)};out.push({d:d,h:null,arcPage:Object.assign({arcName:a.name||''},p)});seen[p.id]=1}});return out.filter(function(x){return x.arcPage?x.d.arcId===id:!!(x.h&&chapArc(x.d,x.h)===id)})}
+function arcExportItems(id){
+  var base=[],docs=sortBy(P('documents').filter(function(d){return !isTrashed(d)}),'order'),a=byId('arcs',id);
+  docs.forEach(function(d){
+    var hs=chapters(d).filter(function(h){return chapArc(d,h)===id});
+    hs.forEach(function(h){base.push({d:d,h:h})});
+    if(!hs.length&&a&&d.arcId===id&&isPdfSource(d))base.push({d:d,h:null,pdfSource:true});
+  });
+  var out=rdAttachPages(base),seen={};
+  out.forEach(function(x){if(x.arcPage)seen[x.arcPage.id]=1});
+  if(a)arcNormalizePages(a).forEach(function(p){
+    if(!seen[p.id]){var d={id:'arcpage:'+p.id,title:p.title||a.name||'Arc page',arcId:a.id,routeId:routeOf(a)};out.push({d:d,h:null,arcPage:Object.assign({arcName:a.name||''},p)});seen[p.id]=1}
+  });
+  return out.filter(function(x){return x.arcPage?x.d.arcId===id:x.pdfSource?x.d.arcId===id:!!(x.h&&chapArc(x.d,x.h)===id)});
+}
 function arcExportOrder(all,mode){if(mode!=='date')return all;var units=[],pending=[];all.forEach(function(x){if(x.arcPage){if(x.arcPage.position==='after'&&units.length&&units[units.length-1].item)units[units.length-1].after.push(x);else pending.push(x);return}var key=autoKey(x.h&&x.h.storyDate||x.d.storyDate);units.push({before:pending.splice(0),after:[],item:x,key:key,seq:units.length})});if(pending.length)units.push({before:pending,after:[],item:null,key:null,seq:units.length});units.sort(function(a,b){if(!a.item)return 1;if(!b.item)return -1;if(a.key==null&&b.key!=null)return 1;if(a.key!=null&&b.key==null)return -1;if(a.key!=null&&b.key!=null&&a.key!==b.key)return a.key-b.key;return a.seq-b.seq});var out=[];units.forEach(function(u){out.push.apply(out,u.before);if(u.item)out.push(u.item);out.push.apply(out,u.after)});return out}
 function arcMarkdownModal(){var m=S.modal;return '<h2>Export arc as Markdown</h2><p class="hint">The filename is prefilled with the arc number and name. Edit it to override the default. The .md extension is added automatically.</p><label class="lab" for="arcMdName">Filename</label><input class="in" id="arcMdName" value="'+esc(m.filename||'')+'" placeholder="'+esc(cleanName((byId('arcs',m.arcId)||{}).name||'Arc'))+'"><label class="chk"><input type="checkbox" id="arcMdNotes"'+(m.notes?' checked':'')+'><span>Include notes after each chapter</span></label><label class="lab" for="arcMdOrder" style="margin-top:12px">Chapter order</label><select class="in" id="arcMdOrder"><option value="doc"'+(m.order!=='date'?' selected':'')+'>Document order</option><option value="date"'+(m.order==='date'?' selected':'')+'>Story date</option></select><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="arc-md-go">Export</button></div>';}
 
@@ -5889,7 +5902,7 @@ async function arcExportMarkdownRun(id,chosenName,order){
   var all=arcExportItems(id);
   all=arcExportOrder(all,order);
   if(!all.length){toast('This arc has no chapters or pages to export.');return}
-  var docs=[],seen={},sources={};all.forEach(function(x){if(!x.arcPage&&!seen[x.d.id]){seen[x.d.id]=1;docs.push(x.d);sources[x.d.id]=arcSourceChapter(x.d,x.h)}});
+  var docs=[],seen={},sources={};all.forEach(function(x){if(!x.arcPage&&!x.pdfSource&&!seen[x.d.id]){seen[x.d.id]=1;docs.push(x.d);sources[x.d.id]=arcSourceChapter(x.d,x.h)}});
   var missing=docs.filter(function(d){return !xReady(d)&&!(sources[d.id]&&xReady(sources[d.id].d))});
   if(missing.length){toast('Cannot read the source text for: '+missing.slice(0,3).map(function(d){return d.title}).join(', ')+(missing.length>3?'…':'')+'. Open Read and pick the original Word file.');return}
   S.modal={type:'busy',msg:'Preparing Markdown.'};renderModal();
@@ -5902,7 +5915,21 @@ async function arcExportMarkdownRun(id,chosenName,order){
     }
     for(var j=0;j<all.length;j++){
       var x=all[j];if(j)lines.push('','---','');
-      if(x.arcPage){
+      if(x.pdfSource){
+        var od=x.d.file&&x.d.file.od,blob=null;
+        if(od&&od.id){var response=await gfetch(odPath(od)+'/content');if(!response.ok)throw new Error('Could not download '+x.d.title+' from OneDrive (HTTP '+response.status+').');blob=await response.blob()}
+        else{var stored=await sourceGet(x.d.id);blob=stored&&stored.blob}
+        if(!blob)throw new Error('The original PDF source is unavailable for '+x.d.title+'. Re-import it to restore its source file.');
+        if(!window.pdfjsLib)throw new Error('PDF.js did not load. Refresh the app and try again.');
+        var pdf=await window.pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;
+        lines.push('## '+(x.d.title||'PDF document'),'');
+        for(var pn=1;pn<=pdf.numPages;pn++){
+          S.modal={type:'busy',msg:'Extracting '+x.d.title+', page '+pn+' of '+pdf.numPages+'.'};renderModal();
+          var pg=await pdf.getPage(pn),tc=await pg.getTextContent(),txt=(tc.items||[]).map(function(it){return String(it.str||'').trim()}).filter(Boolean).join(' ').replace(/\\s+/g,' ').trim();
+          lines.push('### Page '+pn,'',txt||'*(No selectable text found on this page. It may contain a scanned image.)*','');
+          pg.cleanup();
+        }
+      }else if(x.arcPage){
         var p=x.arcPage;
         if(p.kind==='title'){lines.push('## '+(p.title||a.name||'Arc'),'');var passage=p.text||p.passage||p.body||p.content||'';String(passage).split(/\n+/).forEach(function(t){if(t.trim())lines.push(t,'')})}
         else if(p.kind==='image'){if(p.title)lines.push('## '+p.title,'');lines.push('> Illustration: '+(p.image&&p.image.name||'image not selected'),'');}
