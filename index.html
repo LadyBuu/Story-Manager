@@ -5925,7 +5925,7 @@ async function arcExportMarkdownRun(id,chosenName,order){
         lines.push('## '+(x.d.title||'PDF document'),'');
         for(var pn=1;pn<=pdf.numPages;pn++){
           S.modal={type:'busy',msg:'Extracting '+x.d.title+', page '+pn+' of '+pdf.numPages+'.'};renderModal();
-          var pg=await pdf.getPage(pn),tc=await pg.getTextContent(),txt=(tc.items||[]).map(function(it){return String(it.str||'').trim()}).filter(Boolean).join(' ').replace(/\\s+/g,' ').trim();
+          var pg=await pdf.getPage(pn),tc=await pg.getTextContent(),txt=(tc.items||[]).map(function(it){return String(it.str||'').trim()}).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
           lines.push('### Page '+pn,'',txt||'*(No selectable text found on this page. It may contain a scanned image.)*','');
           pg.cleanup();
         }
