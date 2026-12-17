@@ -52,3 +52,8 @@ The suites cover calendar logic and core story workflows. They do not perform li
 - [Developer guide](DEVELOPER_GUIDE.md)
 - [Release checklist](RELEASE_CHECKLIST.md)
 - [Audit plan and phase reports](PLAN_OF_ACTION.md)
+
+
+### EPUB and PDF document imports
+
+The document importer accepts `.docx`, `.epub` and `.pdf` files from the device and OneDrive. EPUB imports read the table of contents and estimate word count; PDF imports extract page count and word count. EPUB and PDF originals are stored in this browser's IndexedDB and can be opened in the reader. These files are not uploaded to OneDrive and are not included in JSON backups, so re-import them on another browser or device. PDF text extraction uses PDF.js from cdnjs and requires network access during import.
