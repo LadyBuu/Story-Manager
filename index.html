@@ -3187,7 +3187,7 @@ function holidaySettingsModal(){
     '<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="holiday-save">Save</button></div>';
 }
 var PDFX={doc:null,previewUrl:'',finalUrl:'',fontName:'',fontBase64:'',finalBlob:null};
-function isPdfSource(d){var f=d&&d.file||{};return !!(f.sourceType==='pdf'||/\\.pdf(?:$|[?#])/i.test(String(f.name||f.url||d&&d.title||''))||String(f.mimeType||f.mime||'').toLowerCase()==='application/pdf')}
+function isPdfSource(d){var f=d&&d.file||{};return !!(f.sourceType==='pdf'||/\.pdf(?:$|[?#])/i.test(String(f.name||f.url||d&&d.title||''))||String(f.mimeType||f.mime||'').toLowerCase()==='application/pdf')}
 function pdfExportOpen(kind,id){
   var items=[],source=null;
   if(kind==='doc'){
