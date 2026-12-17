@@ -3945,6 +3945,7 @@ function newDoc(extra){
 }
 async function confirmImport(){
   var m=S.modal, added=0, updated=0, arcMap={}, u=snap(), sourceWrites=[];
+  S.modal={type:'busy',msg:'Saving imported documents and local files.'};renderModal();
   P('arcs').forEach(function(a){arcMap[(a.name||'').toLowerCase()]=a.id});
   var o=maxOf(P('documents'),'order'), c=maxOf(P('documents'),'chron'), rid=m.route||(curRoute()||{}).id||rootId();
   withBulk(function(){m.items.forEach(function(it){
@@ -5763,7 +5764,7 @@ async function renderReader(keepScroll){
     pg.innerHTML='<p class="hint">Loading PDF…</p>';try{var odPdf=d.file.od,storedPdf=odPdf?null:await sourceGet(d.id),pdfBlob;if(odPdf){var pdfRes=await gfetch(odPath(odPdf)+'/content');if(!pdfRes.ok)throw new Error('OneDrive could not provide this PDF.');pdfBlob=await pdfRes.blob()}else pdfBlob=storedPdf&&storedPdf.blob;if(!pdfBlob)throw new Error('PDF is unavailable. Re-import it to restore the file.');if(RD.pdfUrl)URL.revokeObjectURL(RD.pdfUrl);RD.pdfUrl=URL.createObjectURL(pdfBlob);pg.innerHTML='<iframe title="'+esc(d.title||'PDF')+'" src="'+esc(RD.pdfUrl)+'#toolbar=1&navpanes=0" style="width:100%;height:78vh;border:0;background:#fff"></iframe>'}catch(e){pg.innerHTML='<p class="hint">'+esc(e.message||'Could not open PDF.')+'</p>'}art.scrollTop=0;return;
   }
   if(!it.arcPage&&d.file&&d.file.sourceType==='epub'){
-    pg.innerHTML='<div class="rd-epub-status" id="rdEpubStatus" role="status">Loading EPUB from OneDrive…</div><select class="in" id="rdEpubToc" data-change="read-epub-toc" aria-label="EPUB table of contents" hidden></select><div id="rdEpubViewport" class="rd-epub-viewport" aria-label="EPUB book contents"></div>';
+    pg.innerHTML='<div class="rd-epub-status" id="rdEpubStatus" role="status">Loading EPUB…</div><select class="in" id="rdEpubToc" data-change="read-epub-toc" aria-label="EPUB table of contents" hidden></select><div id="rdEpubViewport" class="rd-epub-viewport" aria-label="EPUB book contents"></div>';
     var viewport=$('#rdEpubViewport');try{await rdEpubRender(d,viewport,tok)}catch(e){if(tok===RD.tok&&RD.open){var status=$('#rdEpubStatus');if(status)status.textContent='';viewport.innerHTML='<p class="hint">'+esc((e&&e.message)||'Could not open this EPUB.')+'</p><button class="btn" data-act="read-reload">Try again</button>'}}
     art.scrollTop=0;return;
   }
