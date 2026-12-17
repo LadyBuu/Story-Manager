@@ -3187,12 +3187,13 @@ function holidaySettingsModal(){
     '<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="holiday-save">Save</button></div>';
 }
 var PDFX={doc:null,previewUrl:'',finalUrl:'',fontName:'',fontBase64:'',finalBlob:null};
+function isPdfSource(d){var f=d&&d.file||{};return !!(f.sourceType==='pdf'||/\\.pdf(?:$|[?#])/i.test(String(f.name||f.url||d&&d.title||''))||String(f.mimeType||f.mime||'').toLowerCase()==='application/pdf')}
 function pdfExportOpen(kind,id){
   var items=[],source=null;
   if(kind==='doc'){
     source=byId('documents',id);
     if(source){
-      var isPdf=source.file&&source.file.sourceType==='pdf',heads=chapters(source);
+      var isPdf=isPdfSource(source),heads=chapters(source);
       // A PDF is a single source document, not a collection of chapter records.
       // Keep it exportable even when it is excluded from reading order.
       items=isPdf?[{d:source,h:null}]:heads.length?heads.map(function(h){return {d:source,h:h}}):[{d:source,h:null}];
@@ -3272,7 +3273,7 @@ async function pdfBuildBlocks(m){
     if(!it)continue;if(blocks.length)blocks.push({type:'page-break'});
     if(it.arcPage){var pg=it.arcPage;blocks.push({type:'title',text:pg.title||pg.arcName||'Arc'});if(pg.text)blocks.push({type:'paragraph',text:pg.text});if(pg.kind==='image'&&pg.image){var image=await pdfArcImage(pg);if(image)blocks.push({type:'image',dataUrl:image.dataUrl,width:image.width,height:image.height,format:image.format})}continue}
     var d=it.d,paras;
-    if(d.file&&d.file.sourceType==='pdf'){if(!cache[d.id])cache[d.id]=await pdfSourceBlocks(d);blocks=blocks.concat(cache[d.id]);continue}
+    if(isPdfSource(d)){if(!cache[d.id])cache[d.id]=await pdfSourceBlocks(d);blocks=blocks.concat(cache[d.id]);continue}
     if(d.file&&d.file.sourceType==='epub'){if(!cache[d.id])cache[d.id]=await pdfEpubBlocks(d);blocks=blocks.concat(cache[d.id]);continue}
     if(!cache[d.id])cache[d.id]=await rdParas(d,true);paras=cache[d.id];if(!paras)throw new Error('Could not read '+(d.title||'a selected document')+'.');
     var slice=it.h?rdSlice(d,it.h,paras):paras;if(!slice)throw new Error('Could not locate '+(it.h&&it.h.title||d.title)+' in its source file.');
@@ -5840,14 +5841,14 @@ function arcSourceChapter(d,h){
   });
   return found;
 }
-function arcExportOrder(all,mode){if(mode!=='date')return all;var units=[],pending=[];all.forEach(function(x){if(x.arcPage){if(x.arcPage.position==='after'&&units.length&&units[units.length-1].item)units[units.length-1].after.push(x);else pending.push(x);return}var key=autoKey(x.h&&x.h.storyDate||x.d.storyDate);units.push({before:pending.splice(0),after:[],item:x,key:key,seq:units.length})});if(pending.length)units.push({before:pending,after:[],item:null,key:null,seq:units.length});units.sort(function(a,b){if(!a.item)return 1;if(!b.item)return -1;if(a.key==null&&b.key!=null)return 1;if(a.key!=null&&b.key==null)return -1;if(a.key!=null&&b.key!=null&&a.key!==b.key)return a.key-b.key;return a.seq-b.seq});var out=[];units.forEach(function(u){out.push.apply(out,u.before);if(u.item)out.push(u.item);out.push.apply(out,u.after)});return out}
+function arcExportItems(id){var base=[];sortBy(P('documents').filter(function(d){return !isTrashed(d)}),'order').forEach(function(d){chapters(d).forEach(function(h){if(chapArc(d,h)===id)base.push({d:d,h:h})})});var out=rdAttachPages(base),seen={};out.forEach(function(x){if(x.arcPage)seen[x.arcPage.id]=1});var a=byId('arcs',id);if(a)arcNormalizePages(a).forEach(function(p){if(!seen[p.id]){var d={id:'arcpage:'+p.id,title:p.title||a.name||'Arc page',arcId:a.id,routeId:routeOf(a)};out.push({d:d,h:null,arcPage:Object.assign({arcName:a.name||''},p)});seen[p.id]=1}});return out.filter(function(x){return x.arcPage?x.d.arcId===id:!!(x.h&&chapArc(x.d,x.h)===id)})}\nfunction arcExportOrder(all,mode){if(mode!=='date')return all;var units=[],pending=[];all.forEach(function(x){if(x.arcPage){if(x.arcPage.position==='after'&&units.length&&units[units.length-1].item)units[units.length-1].after.push(x);else pending.push(x);return}var key=autoKey(x.h&&x.h.storyDate||x.d.storyDate);units.push({before:pending.splice(0),after:[],item:x,key:key,seq:units.length})});if(pending.length)units.push({before:pending,after:[],item:null,key:null,seq:units.length});units.sort(function(a,b){if(!a.item)return 1;if(!b.item)return -1;if(a.key==null&&b.key!=null)return 1;if(a.key!=null&&b.key==null)return -1;if(a.key!=null&&b.key!=null&&a.key!==b.key)return a.key-b.key;return a.seq-b.seq});var out=[];units.forEach(function(u){out.push.apply(out,u.before);if(u.item)out.push(u.item);out.push.apply(out,u.after)});return out}
 function arcMarkdownModal(){var m=S.modal;return '<h2>Export arc as Markdown</h2><p class="hint">The filename is prefilled with the arc number and name. Edit it to override the default. The .md extension is added automatically.</p><label class="lab" for="arcMdName">Filename</label><input class="in" id="arcMdName" value="'+esc(m.filename||'')+'" placeholder="'+esc(cleanName((byId('arcs',m.arcId)||{}).name||'Arc'))+'"><label class="chk"><input type="checkbox" id="arcMdNotes"'+(m.notes?' checked':'')+'><span>Include notes after each chapter</span></label><label class="lab" for="arcMdOrder" style="margin-top:12px">Chapter order</label><select class="in" id="arcMdOrder"><option value="doc"'+(m.order!=='date'?' selected':'')+'>Document order</option><option value="date"'+(m.order==='date'?' selected':'')+'>Story date</option></select><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="arc-md-go">Export</button></div>';}
 
 async function arcExportMarkdownRun(id,chosenName,order){
   var notesOn=!!(S.modal&&S.modal.notes),a=byId('arcs',id),pr=proj(),g=pr&&pr.gh;
   if(!a)return;
   if(!g||!g.repo||!ghTok()){toast('Connect this story to GitHub first.');ghOpenSetup();return}
-  var all=rdAttachPages((function(){var o=[];sortBy(P('documents').filter(function(d){return !isTrashed(d)}),'order').forEach(function(d){chapters(d).forEach(function(h){if(chapArc(d,h)===id)o.push({d:d,h:h})})});return o})()).filter(function(x){return x.arcPage?x.d.arcId===id:!!(x.h&&chapArc(x.d,x.h)===id)});
+  var all=arcExportItems(id);
   all=arcExportOrder(all,order);
   if(!all.length){toast('This arc has no chapters or pages to export.');return}
   var docs=[],seen={},sources={};all.forEach(function(x){if(!x.arcPage&&!seen[x.d.id]){seen[x.d.id]=1;docs.push(x.d);sources[x.d.id]=arcSourceChapter(x.d,x.h)}});
@@ -5884,7 +5885,7 @@ function arcExportRun(id){var a=byId('arcs',id);if(!a)return;S.modal={type:'arce
 function arcExpModal(){var m=S.modal,a=byId('arcs',m.arcId),n=0;P('documents').forEach(function(d){chapters(d).forEach(function(h){if(chapArc(d,h)===m.arcId)n++})});return '<h2>Export whole arc to Word</h2><p class="hint">The arc will be saved as one Word file and added to Documents.</p><label class="lab" for="arcExpName">File name</label><input class="in" id="arcExpName" value="'+esc(m.name||'')+'"><label class="lab" for="arcExpOrder" style="margin-top:12px">Chapter order</label><select class="in" id="arcExpOrder"><option value="doc"'+(m.order!=='date'?' selected':'')+'>Document order</option><option value="date"'+(m.order==='date'?' selected':'')+'>Story date</option></select><label class="chk"><input type="checkbox" id="arcExpNotes"'+(m.notes?' checked':'')+'><span>Include notes after each chapter</span></label><label class="chk" style="margin-top:10px"><input type="checkbox" id="arcExpMark"'+(m.mark?' checked':'')+'><span><b>Mark chapters as extracted in the originals</b><small>The exported file takes over from the source chapters, so they won’t count twice. Arc pages are included but aren’t chapter records.</small></span></label><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="arc-export-go">Export</button></div>'}
 async function arcExportRunNow(id){
   var a=byId('arcs',id),modal=S.modal;if(!a)return;var name=cleanName((document.getElementById('arcExpName')||{}).value||modal.name||a.name||'Arc'),notesOn=!!((document.getElementById('arcExpNotes')||{}).checked),mark=!!((document.getElementById('arcExpMark')||{}).checked);
-  var all=rdAttachPages((function(){var o=[];sortBy(P('documents').filter(function(d){return !isTrashed(d)}),'order').forEach(function(d){chapters(d).forEach(function(h){if(chapArc(d,h)===id)o.push({d:d,h:h})})});return o})()).filter(function(x){return x.arcPage?x.d.arcId===id:!!(x.h&&chapArc(x.d,x.h)===id)});
+  var all=arcExportItems(id);
   all=arcExportOrder(all,modal.order);
   if(!all.length){toast('This arc has no chapters or pages to export.');return}
   var docs=[],seen={};all.forEach(function(x){if(!x.arcPage&&!seen[x.d.id]){seen[x.d.id]=1;docs.push(x.d)}});
