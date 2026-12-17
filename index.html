@@ -3900,6 +3900,7 @@ async function handleFiles(fileList){
   var arr=Array.prototype.slice.call(fileList).filter(function(f){return /\.(docx|epub|pdf)$/i.test(f.name)&&f.name.indexOf('~$')!==0&&!(f._od&&(f._od.del||igM[f._od.id]))});
   if(!arr.length){toast('No supported .docx, .epub or .pdf files found.');return}
   S.modal={type:'busy',msg:'Preparing '+arr.length+' document'+(arr.length===1?'':'s')+'.'};renderModal();
+  try{
   var items=[];
   try{
     for(var i=0;i<arr.length;i++){
@@ -3932,6 +3933,7 @@ async function handleFiles(fileList){
   });
   S.modal={type:'import',items:items,arcs:items.some(function(i){return i.folder}),route:(curRoute()||{}).id||rootId()};
   renderModal();
+  }catch(e){S.modal=null;renderModal();toast('Document import stopped: '+String((e&&e.message)||e).slice(0,180))}
 }
 function renameFollow(d,name){
   if(!d||!d.file||!name)return false;
