@@ -33,7 +33,7 @@
 <input type="file" id="fileRead" accept=".docx" multiple hidden>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="sr" id="live" aria-live="polite"></div>
-<input type="file" id="fileImport" accept=".docx" multiple hidden>
+<input type="file" id="fileImport" accept=".docx,.epub,.pdf,application/pdf,application/epub+zip" multiple hidden>
 <input type="file" id="fileFolder" webkitdirectory hidden>
 <input type="file" id="fileRefresh" accept=".docx" hidden>
 <input type="file" id="fileExtract" accept=".docx" hidden>
@@ -43,6 +43,8 @@
 <script src="vendor/jszip.min.js"></script>
 <script src="vendor/epub.min.js"></script>
 <script src="vendor/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>if(window.pdfjsLib)window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";</script>
 <script src="publishing-core.js"></script>
 <script src="publishing-pdf.js"></script>
 <script src="vendor/msal-browser.min.js"></script>
@@ -2404,7 +2406,7 @@ function welcome(){
   var dis=S.mode==='loading'?' disabled':'';
   return '<div class="empty"><h1>Story Organiser</h1>'+
     '<p>Plan chapters, characters, places and timelines without moving your manuscript. The Word files stay in OneDrive and open in Word. This page keeps headings, order, links and notes.</p>'+
-    '<p>The app reads a .docx only to list its headings and count words. Your prose is never stored.</p>'+
+    '<p>Word files are analysed for headings and word count. EPUB and PDF files are read locally and stored in this browser; the original files remain unchanged.</p>'+
     '<div class="empty-actions"><button class="btn primary" data-act="proj-new"'+dis+'>Start a project</button><button class="btn" data-act="sample"'+dis+'>Load a sample project</button><button class="btn ghost" data-act="import-backup"'+dis+'>Restore a backup</button></div>'+
     (S.mode==='loading'?'<p class="hint" style="margin-top:16px">Opening your library.</p>':'')+'</div>';
 }
@@ -2647,7 +2649,7 @@ documents:function(){
   var tags=Object.keys(tagSet).sort();
   var p=proj(), folder=safeUrl(p&&p.folderUrl);
   var head='<div class="lhead"><div class="ltitle"><h1>'+ (S.view==='research'?'Research & Notes':'Documents') +'</h1><span class="cnt">'+docs.length+(words?' · '+fmtN(words)+' words':'')+(trashed.length?' · '+trashed.length+' in trash':'')+'</span></div>'+
-    '<div class="lact doc-actions"><button class="btn primary" data-act="add-files" aria-label="Add Word files" title="Add Word files">'+ic('upload')+'Add Word files</button>'+
+    '<div class="lact doc-actions"><button class="btn primary" data-act="add-files" aria-label="Add documents" title="Add documents">'+ic('upload')+'Add Word files</button>'+
     (docs.length?'<button class="btn icon-action" data-act="read-open" aria-label="Read" title="Read">'+ic('book-open',19)+'</button>':'')+
     (S.mode==='od'&&p&&p.odFolder?'<button class="btn icon-action" data-act="od-sync" aria-label="Sync" title="Sync">'+ic('refresh',19)+'</button>':'')+
     (S.mode==='od'&&p&&!p.odFolder?'<button class="btn icon-action" data-act="od-pick" aria-label="Choose OneDrive folder" title="Choose OneDrive folder">'+ic('folder',19)+'</button>':'')+
@@ -2917,9 +2919,9 @@ function docCard(d){
   h+='<div class="seg" role="group" aria-label="Status">'+STATUSES.map(function(s){return '<button data-act="status" data-id="'+d.id+'" data-v="'+s+'" aria-pressed="'+((d.status||'Idea')===s)+'">'+s+'</button>'}).join('')+'</div>';
   h+=typeGrid(d);
   h+='<label class="ck"><input type="checkbox" data-change="in-order" data-id="'+d.id+'"'+(inOrder(d)?' checked':'')+'>Include in reading order and timeline'+(AUX_KINDS.indexOf(kindOf(d))>-1&&d.inOrder==null?' <small>(left out by default for '+esc(kindLabel(d.kind)).toLowerCase()+')</small>':'')+'</label>';
-  if(S.view!=='research'&&f.sourceType!=='epub')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="doc-export-word" data-id="'+d.id+'">Word export</button><button class="btn sm" data-act="doc-export-md" data-id="'+d.id+'">Markdown export</button><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">PDF export</button></div>';else if(S.view!=='research'&&f.sourceType==='epub')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">PDF export</button></div>';
-  h+='<div class="openrow">'+(f.sourceType==='epub'?'<span class="hint">Read-only EPUB source in OneDrive</span>'+(inOrder(d)||S.view==='research'?'<button class="btn primary" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''):(url?'<a class="btn primary wide" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+ic('open')+'Open in Word</a><button class="btn" data-act="copy-link" data-id="'+d.id+'">Copy link</button>':'<button class="btn primary wide" disabled>'+ic('open')+'Open in Word</button>')+(inOrder(d)||S.view==='research'?'<button class="btn" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''))+'</div>';
-  h+='<label class="lab" for="u-'+d.id+'">'+(f.sourceType==='epub'?'OneDrive source link':'Word link')+'</label><input class="in" id="u-'+d.id+'" data-bind="documents:'+d.id+':file.url" value="'+esc(f.url||'')+'" placeholder="Paste the OneDrive link to this file" inputmode="url">';
+  if(S.view!=='research'&&f.sourceType!=='epub'&&f.sourceType!=='pdf')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="doc-export-word" data-id="'+d.id+'">Word export</button><button class="btn sm" data-act="doc-export-md" data-id="'+d.id+'">Markdown export</button><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">PDF export</button></div>';else if(S.view!=='research'&&f.sourceType==='epub')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">PDF export</button></div>';
+  h+='<div class="openrow">'+(f.sourceType==='epub'||f.sourceType==='pdf'?'<span class="hint">Read-only '+(f.sourceType==='pdf'?'PDF':'EPUB')+' source</span>'+(inOrder(d)||S.view==='research'?'<button class="btn primary" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''):(url?'<a class="btn primary wide" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+ic('open')+'Open in Word</a><button class="btn" data-act="copy-link" data-id="'+d.id+'">Copy link</button>':'<button class="btn primary wide" disabled>'+ic('open')+'Open in Word</button>')+(inOrder(d)||S.view==='research'?'<button class="btn" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''))+'</div>';
+  h+='<label class="lab" for="u-'+d.id+'">'+(f.sourceType==='epub'||f.sourceType==='pdf'?'Source link':'Word link')+'</label><input class="in" id="u-'+d.id+'" data-bind="documents:'+d.id+':file.url" value="'+esc(f.url||'')+'" placeholder="Paste the OneDrive link to this file" inputmode="url">';
   h+='<div class="fgrid">'+
     posInput(d,'order','rp-','Reading order',rp,n)+
     posInput(d,'chron','cp-','Story chronology',cp,n)+
@@ -2939,7 +2941,7 @@ function docCard(d){
     relSec('Events referenced','documents',d.id,'refEventIds','events',d.refEventIds||[],'event')+'</details>';
   h+='<div class="sec"><h3>Tags</h3><div class="chips">'+(d.tags||[]).map(function(t){return '<span class="chip mut">#'+esc(t)+'<button class="x" data-act="tag-del" data-id="'+d.id+'" data-v="'+esc(t)+'" aria-label="Remove tag '+esc(t)+'">'+ic('x',12)+'</button></span>'}).join('')+'</div>'+
     '<div class="addrow"><input class="in" id="tagIn" data-enter="tag-add" data-id="'+d.id+'" placeholder="Add a tag, like foreshadowing" aria-label="New tag"><button class="btn" data-act="tag-add" data-id="'+d.id+'">Add</button></div></div>';
-    if(f.sourceType!=='epub')h+='<div class="sec"><h3>Chapters and structure</h3>'+(heads.length?'<p class="hint" style="margin:0 0 6px">Open any heading to give it a date, POV, characters, locations and tags. The timeline and chapter counts use the headings at level '+cl+'; change that in Settings.</p>'+''+''+chapSortBar(d,heads,cl)+'<div class="ht">'+(hv=chapView(d,heads)).map(function(hd){return dateHead(hd,hv,cl,d)+(function(hd){
+    if(f.sourceType!=='epub'&&f.sourceType!=='pdf')h+='<div class="sec"><h3>Chapters and structure</h3>'+(heads.length?'<p class="hint" style="margin:0 0 6px">Open any heading to give it a date, POV, characters, locations and tags. The timeline and chapter counts use the headings at level '+cl+'; change that in Settings.</p>'+''+''+chapSortBar(d,heads,cl)+'<div class="ht">'+(hv=chapView(d,heads)).map(function(hd){return dateHead(hd,hv,cl,d)+(function(hd){
     var oc=openByHead[hd.title];
     if(hd.missing)return '<div class="hl moved" style="--lv:'+hd.level+'"><span class="hlab">'+esc(label(hd.level)||('H'+hd.level))+'</span><span class="t" style="text-decoration:none">'+esc(hd.title)+'</span><small>Not found in the file now. Its info is kept.</small><div class="actions" style="justify-content:flex-start;margin:4px 0"><button class="btn sm" data-act="miss-move" data-id="'+d.id+'" data-hid="'+hd.id+'">Move its info to a heading</button><button class="btn sm danger" data-act="miss-drop" data-id="'+d.id+'" data-hid="'+hd.id+'">Discard</button></div></div>';
     if(hd.moved)return '<div class="hl moved" style="--lv:'+hd.level+'"><span class="hlab">'+esc(label(hd.level)||('H'+hd.level))+'</span><span class="t">'+esc(hd.title)+'</span><small>Moved to '+esc(hd.moved.name||'a new file')+'</small><div class="actions" style="justify-content:flex-start;margin:4px 0"><button class="btn sm" data-act="unmark-extracted" data-id="'+d.id+'" data-hid="'+hd.id+'">Unmark as extracted</button></div></div>';
@@ -2947,9 +2949,8 @@ function docCard(d){
     return '<div class="hl" style="--lv:'+hd.level+'"><span class="hlab">'+esc(label(hd.level)||('H'+hd.level))+'</span><span class="t">'+esc(hd.title)+'</span>'+(oc?'<span class="nb">'+oc+' open</span>':'')+'</div>';
   })(hd)}).join('')+'</div>':'<p class="hint">No headings read yet. Use Heading 1, 2 and 3 styles in Word, then read this file below.</p>')+'</div>';
   if(f.gh){h+=ghFileSec(d,f,chs);return h}
-  h+='<div class="sec"><h3>'+(f.sourceType==='epub'?'EPUB source':'Word file')+'</h3><dl class="meta"><dt>File</dt><dd>'+esc(f.name||'None attached')+'</dd><dt>Headings read</dt><dd>'+fmtDate(f.analysed)+'</dd><dt>Saved in Word</dt><dd>'+fmtDate(f.modified)+'</dd><dt>Length</dt><dd>'+(f.words!=null?fmtN(f.words)+' words':'not counted')+'</dd></dl>'+
-    '<button class="btn" data-act="'+(f.od&&OD.acct?'od-refresh':'refresh')+'" data-id="'+d.id+'">'+ic('refresh')+(f.od&&OD.acct?'Refresh from OneDrive':(f.analysed?'Refresh headings':'Read headings from a .docx'))+'</button>'+((chs.length||f.name)?'<div class="actions" style="margin-top:8px">'+(chs.length?'<button class="btn" data-act="sw-open" data-id="'+d.id+'">Write anchors and chapter names to Word</button><button class="btn sm" data-act="ext-open" data-id="'+d.id+'">Extract chapters</button>':'')+(f.name?'<button class="btn sm" data-act="swa-open" data-id="'+d.id+'">Remove Story Manager anchors</button>':'')+(f.name?'<button class="btn sm" data-act="ac-open" data-id="'+d.id+'">Add chapter</button>':'')+'</div>':'')+
-    (f.sourceType==='epub'?'<p class="hint" style="margin-top:8px">This source is read-only. Story Manager metadata can be changed here; the EPUB file itself is never edited.</p></div>':'<p class="hint" style="margin-top:8px">Pick the file again after you edit it. Only heading text and a word count are saved.</p></div>');
+  h+='<div class="sec"><h3>'+(f.sourceType==='epub'?'EPUB source':f.sourceType==='pdf'?'PDF source':'Word file')+'</h3><dl class="meta"><dt>File</dt><dd>'+esc(f.name||'None attached')+'</dd><dt>Analysed</dt><dd>'+fmtDate(f.analysed)+'</dd><dt>'+(f.sourceType==='epub'||f.sourceType==='pdf'?'Modified':'Saved in Word')+'</dt><dd>'+fmtDate(f.modified)+'</dd><dt>Length</dt><dd>'+(f.words!=null?fmtN(f.words)+' words':'not counted')+(f.pages?' · '+f.pages+' pages':'')+'</dd></dl>'+
+    (f.sourceType==='epub'||f.sourceType==='pdf'?'<p class="hint" style="margin-top:8px">This source is read-only. Its original file is stored in this browser and is not uploaded or edited.</p></div>':'<button class="btn" data-act="'+(f.od&&OD.acct?'od-refresh':'refresh')+'" data-id="'+d.id+'">'+ic('refresh')+(f.od&&OD.acct?'Refresh from OneDrive':(f.analysed?'Refresh headings':'Read headings from a .docx'))+'</button>'+((chs.length||f.name)?'<div class="actions" style="margin-top:8px">'+(chs.length?'<button class="btn" data-act="sw-open" data-id="'+d.id+'">Write anchors and chapter names to Word</button><button class="btn sm" data-act="ext-open" data-id="'+d.id+'">Extract chapters</button>':'')+(f.name?'<button class="btn sm" data-act="swa-open" data-id="'+d.id+'">Remove Story Manager anchors</button>':'')+(f.name?'<button class="btn sm" data-act="ac-open" data-id="'+d.id+'">Add chapter</button>':'')+'</div>':'')+'<p class="hint" style="margin-top:8px">Pick the file again after you edit it. Only heading text and a word count are saved.</p></div>');
   return h;
 }
 
@@ -3466,10 +3467,10 @@ function pickRows(q){
 }
 function importModal(){
   var m=S.modal, n=m.items.filter(function(i){return i.include&&!i.error}).length;
-  var h='<h2>Add documents</h2><p>Word files are analysed for headings and word count. EPUB files remain in OneDrive and are registered as read-only sources; their contents are not copied into project data.</p>';
+  var h='<h2>Add documents</h2><p>Word files are analysed for headings and word count. EPUB and PDF files are analysed locally and stored in this browser for reading. They remain read-only.</p>';
   h+='<div class="fgrid" style="margin-top:0"><div class="span2"><label class="lab" for="impRoute">Add to route</label><select class="in" id="impRoute" data-change="imp-route">'+routeOpts(m.route)+'</select></div></div>';
   h+=m.items.map(function(it,i){
-    var sub=it.error?it.error:(it.sourceType==='epub'?(it.match?'Already linked. OneDrive source details will be refreshed.':'Read-only EPUB source · '+fmtN(it.size)+' bytes')+(it.folder?' · folder '+it.folder:''):((it.match?(it.guess?'Looks like a renamed copy of “'+esc(((byId('documents',it.match)||{}).title)||'')+'”. Headings will be refreshed':'Already here. Headings will be refreshed'):'New document')+' · '+it.info.headings.length+' heading'+(it.info.headings.length===1?'':'s')+' · '+fmtN(it.info.words)+' words'+(it.folder?' · folder '+it.folder:'')));
+    var sub=it.error?it.error:(it.sourceType==='epub'||it.sourceType==='pdf'?(it.match?'Already linked. Source details will be refreshed.':'Read-only '+(it.sourceType==='pdf'?'PDF':'EPUB')+' source · '+fmtN(it.size)+' bytes'+(it.info.pages?' · '+it.info.pages+' pages':'')+(it.info.toc?' · '+it.info.toc+' contents entries':''))+(it.folder?' · folder '+it.folder:''):((it.match?(it.guess?'Looks like a renamed copy of “'+esc(((byId('documents',it.match)||{}).title)||'')+'”. Headings will be refreshed':'Already here. Headings will be refreshed'):'New document')+' · '+it.info.headings.length+' heading'+(it.info.headings.length===1?'':'s')+' · '+fmtN(it.info.words)+' words'+(it.folder?' · folder '+it.folder:'')));
     return '<div class="imp"><label class="chk"><input type="checkbox" data-change="imp-inc" data-i="'+i+'"'+(it.include&&!it.error?' checked':'')+(it.error?' disabled':'')+'><span><b>'+esc(it.file)+'</b><small>'+esc(sub)+'</small></span></label>'+
       ((it.error||it.match)?'':'<div class="impsel"><select class="in" data-change="imp-kind" data-i="'+i+'" aria-label="Kind of '+esc(it.file)+'">'+selOpts(KINDS,it.kind)+'</select><select class="in" data-change="imp-var" data-i="'+i+'" aria-label="Variant of '+esc(it.file)+'">'+selOpts(VARIANTS,it.variant)+'</select></div>')+
       (it.error?'':'<div class="impsel"><select class="in" data-change="imp-match" data-i="'+i+'" aria-label="Which document is '+esc(it.file)+'">'+'<option value="">New document</option>'+P('documents').filter(function(d){return !isTrashed(d)}).map(function(d){return '<option value="'+d.id+'"'+(it.match===d.id?' selected':'')+'>Update: '+esc(d.title||d.file&&d.file.name||'Untitled')+'</option>'}).join('')+'</select></div>')+'</div>';
@@ -3479,6 +3480,13 @@ function importModal(){
   return h;
 }
 
+
+var SOURCE_DB='story-manager-sources';
+function sourceDb(){return new Promise(function(resolve,reject){if(!window.indexedDB){reject(new Error('Browser storage unavailable'));return}var q=indexedDB.open(SOURCE_DB,1);q.onupgradeneeded=function(){if(!q.result.objectStoreNames.contains('files'))q.result.createObjectStore('files')};q.onsuccess=function(){resolve(q.result)};q.onerror=function(){reject(q.error)}})}
+async function sourcePut(id,file){var db=await sourceDb();return new Promise(function(resolve,reject){var tx=db.transaction('files','readwrite');tx.objectStore('files').put({blob:file,name:file.name,type:file.type||''},id);tx.oncomplete=function(){db.close();resolve(true)};tx.onerror=function(){db.close();reject(tx.error)}})}
+async function sourceGet(id){var db=await sourceDb();return new Promise(function(resolve,reject){var tx=db.transaction('files','readonly'),q=tx.objectStore('files').get(id);q.onsuccess=function(){db.close();resolve(q.result||null)};q.onerror=function(){db.close();reject(q.error)}})}
+async function parseEpubFile(file){if(!window.ePub)throw new Error('EPUB library unavailable');var book=window.ePub(await file.arrayBuffer()),heads=[],words=0;try{await book.ready;var nav=await book.loaded.navigation;function walk(a,d){(a||[]).forEach(function(x){var t=String(x.label||x.title||'').replace(/\s+/g,' ').trim();if(t)heads.push({level:Math.min(6,d+1),title:t.slice(0,200),words:0});walk(x.subitems,d+1)})}walk(nav&&nav.toc||[],0);var spine=book.spine&&book.spine.spineItems||[];for(var i=0;i<spine.length;i++){var doc=await spine[i].load(book.load.bind(book)),txt=String(doc&&doc.body&&doc.body.textContent||'').replace(/\s+/g,' ').trim();if(txt)words+=txt.split(/\s+/).length;if(spine[i].unload)spine[i].unload()}return {headings:heads,words:words,modified:file.lastModified?new Date(file.lastModified).toISOString():'',toc:heads.length}}finally{if(book.destroy)book.destroy()}}
+async function parsePdfFile(file){if(!window.pdfjsLib)throw new Error('PDF.js did not load. Check your connection and refresh.');var pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,words=0;for(var i=1;i<=pdf.numPages;i++){var page=await pdf.getPage(i),c=await page.getTextContent(),txt=(c.items||[]).map(function(x){return x.str||''}).join(' ');if(txt.trim())words+=txt.trim().split(/\s+/).length}return {headings:[],words:words,pages:pdf.numPages,modified:file.lastModified?new Date(file.lastModified).toISOString():''}}
 /* ---------- docx reading (headings and word count only) ---------- */
 var W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 function ftitle(x){return (x&&(x.fileTitle||x.title))||''}
@@ -3890,14 +3898,14 @@ function extractWarn(d){
 }
 async function handleFiles(fileList){
   var igP=proj(),igM={};((igP&&igP.ignored)||[]).forEach(function(x){igM[x.id]=1});
-  var arr=Array.prototype.slice.call(fileList).filter(function(f){return (/\.docx$/i.test(f.name)||(/\.epub$/i.test(f.name)&&!!f._od))&&f.name.indexOf('~$')!==0&&!(f._od&&(f._od.del||igM[f._od.id]))});
-  if(!arr.length){toast('No .docx files found in that selection.');return}
+  var arr=Array.prototype.slice.call(fileList).filter(function(f){return /\.(docx|epub|pdf)$/i.test(f.name)&&f.name.indexOf('~$')!==0&&!(f._od&&(f._od.del||igM[f._od.id]))});
+  if(!arr.length){toast('No supported .docx, .epub or .pdf files found.');return}
   S.modal={type:'busy',msg:'Reading '+arr.length+' file'+(arr.length>1?'s':'')+'.'};renderModal();
   var items=[];
   for(var i=0;i<arr.length;i++){
     var f=arr[i], rel=f.webkitRelativePath||'', parts=rel?rel.split('/'):[], folder=parts.length>2?parts[1]:'';
-    try{var epub=/\.epub$/i.test(f.name),info=epub?{headings:[],words:null,modified:f._od&&f._od.mtime||''}:await parseDocx(f),inf=infer(f.name,parts);items.push({file:f.name,folder:folder,info:info,size:f.size,include:true,match:'',kind:inf.kind,variant:inf.variant,od:f._od||null,sourceType:epub?'epub':'word'})}
-    catch(e){items.push({file:f.name,folder:folder,error:'This file could not be read. Check that it is a valid Word document.',include:false,match:''})}
+    try{var epub=/\.epub$/i.test(f.name),pdf=/\.pdf$/i.test(f.name),info=epub?await parseEpubFile(f):pdf?await parsePdfFile(f):await parseDocx(f),inf=infer(f.name,parts);items.push({file:f.name,folder:folder,info:info,size:f.size,include:true,match:'',kind:inf.kind,variant:inf.variant,od:f._od||null,sourceType:epub?'epub':pdf?'pdf':'word',sourceFile:f})}
+    catch(e){items.push({file:f.name,folder:folder,error:'Could not read this '+(/\.pdf$/i.test(f.name)?'PDF':/\.epub$/i.test(f.name)?'EPUB':'Word document')+'. It may be damaged, encrypted or unsupported.',include:false,match:''})}
   }
   items.sort(natural);
   var ex=P('documents');
@@ -3906,7 +3914,7 @@ async function handleFiles(fileList){
   items.forEach(function(it){if(it.match)taken[it.match]=1;inBatch[it.file.toLowerCase()]=1;if(it.od)odIn[it.od.id]=1});
   var nset=function(hs){var o={},n=0;(hs||[]).forEach(function(x){if(x.missing||x.moved)return;var k=(x.title||'').toLowerCase().replace(/\s+/g,' ').trim();if(k&&!o[k]){o[k]=1;n++}});o.__n=n;return o};
   items.forEach(function(it){
-    if(it.match||it.error||it.sourceType==='epub')return;
+    if(it.match||it.error||it.sourceType!=='word')return;
     var mine=nset(it.info.headings), best=null, bs=0;
     ex.forEach(function(d){
       if(taken[d.id])return;
@@ -3926,8 +3934,8 @@ async function handleFiles(fileList){
 function renameFollow(d,name){
   if(!d||!d.file||!name)return false;
   var old=d.file.name||'';if(old===name)return false;
-  var nb=name.replace(/\.(docx|epub)$/i,'');
-  var norm=function(s){return String(s||'').replace(/\.(docx|epub)$/i,'').trim().toLowerCase()};
+  var nb=name.replace(/\.(docx|epub|pdf)$/i,'');
+  var norm=function(s){return String(s||'').replace(/\.(docx|epub|pdf)$/i,'').trim().toLowerCase()};
   // Follow the filename when the visible title was originally derived from it,
   // allowing for case differences, surrounding whitespace and an optional extension.
   if(old&&(!d.title||norm(d.title)===norm(old)))d.title=nb;
@@ -3936,16 +3944,17 @@ function renameFollow(d,name){
 function newDoc(extra){
   return Object.assign({title:'',file:{name:'',url:''},headings:[],kind:'draft',variant:'canon',routeId:(curRoute()||{}).id||rootId(),divergesFrom:'',order:maxOf(P('documents'),'order')+1,chron:maxOf(P('documents'),'chron')+1,storyDate:'',pov:'',status:'Idea',arcId:'',characterIds:[],mentionIds:[],locationIds:[],eventIds:[],refEventIds:[],tags:[],notes:[]},extra||{});
 }
-function confirmImport(){
-  var m=S.modal, added=0, updated=0, arcMap={}, u=snap();
+async function confirmImport(){
+  var m=S.modal, added=0, updated=0, arcMap={}, u=snap(), sourceWrites=[];
+  S.modal={type:'busy',msg:'Saving imported documents and local files.'};renderModal();
   P('arcs').forEach(function(a){arcMap[(a.name||'').toLowerCase()]=a.id});
   var o=maxOf(P('documents'),'order'), c=maxOf(P('documents'),'chron'), rid=m.route||(curRoute()||{}).id||rootId();
   withBulk(function(){m.items.forEach(function(it){
     if(!it.include||it.error)return;
-    var meta={name:it.file,words:it.info.words,modified:it.info.modified|| (it.od&&it.od.mtime)||'',analysed:it.sourceType==='epub'?'':new Date().toISOString(),size:it.size,sourceType:it.sourceType||'word'};
+    var meta={name:it.file,words:it.info.words,modified:it.info.modified|| (it.od&&it.od.mtime)||'',analysed:new Date().toISOString(),size:it.size,sourceType:it.sourceType||'word',pages:it.info.pages||0};
     if(it.od){meta.od={id:it.od.id,drive:it.od.drive||'',etag:it.od.etag,mtime:it.od.mtime};meta.url=it.od.url;meta.stale=false}
     if(it.match){
-      var d=byId('documents',it.match);renameFollow(d,it.file);d.file=Object.assign({url:''},d.file,meta);if(it.sourceType!=='epub')d.headings=mergeHeads(d.headings,it.info.headings,d);save('documents',d,true);updated++;
+      var d=byId('documents',it.match);renameFollow(d,it.file);d.file=Object.assign({url:''},d.file,meta);if(it.sourceType==='word')d.headings=mergeHeads(d.headings,it.info.headings,d);save('documents',d,true);if(it.sourceFile&&(it.sourceType==='epub'||it.sourceType==='pdf'))sourceWrites.push([d.id,it.sourceFile]);updated++;
     }else{
       var arcId='';
       if(m.arcs&&it.folder){
@@ -3953,9 +3962,10 @@ function confirmImport(){
         if(!arcMap[k]){var a=mk('arcs',{name:it.folder,notes:'',order:maxOf(P('arcs'),'order')+1,routeId:rid,variant:'canon'});arcMap[k]=a.id}
         arcId=arcMap[k];
       }
-      mk('documents',newDoc({title:it.file.replace(/\.(docx|epub)$/i,''),file:Object.assign({url:''},meta),headings:it.info.headings,order:++o,chron:++c,arcId:arcId,kind:it.kind||'draft',variant:it.variant||'canon',routeId:rid}));added++;
+      var created=mk('documents',newDoc({title:it.file.replace(/\.(docx|epub|pdf)$/i,''),file:Object.assign({url:''},meta),headings:it.sourceType==='word'?it.info.headings:[],order:++o,chron:++c,arcId:arcId,kind:it.kind||'draft',variant:it.variant||'canon',routeId:rid}));if(it.sourceFile&&(it.sourceType==='epub'||it.sourceType==='pdf'))sourceWrites.push([created.id,it.sourceFile]);added++;
     }
   })});
+  try{for(var si=0;si<sourceWrites.length;si++)await sourcePut(sourceWrites[si][0],sourceWrites[si][1])}catch(storageError){toast('Some EPUB/PDF files could not be stored in this browser. Check available storage and re-import them.')}
   pushUndo('Import',u);
   S.modal=null;renderModal();
   S.view='documents';
@@ -4053,7 +4063,7 @@ function routeDelModal(){
 function infer(name,parts){
   var kind='draft', variant='canon';
   (parts||[]).slice(0,-1).forEach(function(x){if(/^(au|alt|alternate)\b/i.test(x))variant='alternate'});
-  var b=name.replace(/\.docx$/i,'');
+  var b=name.replace(/\.(docx|epub|pdf)$/i,'');
   if(/^outline\b/i.test(b))kind='outline';
   else if(/^notes?\b/i.test(b))kind='notes';
   else if(/^research\b/i.test(b))kind='research';
@@ -5521,14 +5531,14 @@ $('#fileExtract').addEventListener('change',function(){
 
 
 /* ---------- live reader: text is read on demand and never stored ---------- */
-var RDP={}, RDF={}, RD={open:false,key:'',meta:false,tok:0,err:'',target:'',tkey:'',kind:'Revision',epubKey:'',epubBook:null,epubRendition:null,epubToc:[],extraItems:null};
+var RDP={}, RDF={}, RD={pdfUrl:'',open:false,key:'',meta:false,tok:0,err:'',target:'',tkey:'',kind:'Revision',epubKey:'',epubBook:null,epubRendition:null,epubToc:[],extraItems:null};
 function rdEpubDestroy(){try{if(RD.epubRendition&&RD.epubRendition.destroy)RD.epubRendition.destroy()}catch(e){}try{if(RD.epubBook&&RD.epubBook.destroy)RD.epubBook.destroy()}catch(e){}RD.epubBook=null;RD.epubRendition=null;RD.epubKey='';RD.epubToc=[]}
 function rdEpubTocRows(rows,depth,out){(rows||[]).forEach(function(x){out.push({label:Array(depth+1).join('　')+(x.label||x.title||x.href||'Section'),href:x.href});if(x.subitems)rdEpubTocRows(x.subitems,depth+1,out)})}
 async function rdEpubRender(d,pg,tok){
-  var od=d&&d.file&&d.file.od;if(!od||!od.id)throw new Error('This EPUB has no OneDrive file reference. Refresh it from the OneDrive folder.');
+  var od=d&&d.file&&d.file.od,bytes=null;
   if(!window.ePub)throw new Error('The EPUB reader library did not load. Refresh the app and try again.');
-  var response=await gfetch(odPath(od)+'/content');if(!response.ok)throw new Error(response.status===404?'The EPUB is no longer available at its OneDrive location.':'OneDrive could not provide this EPUB (HTTP '+response.status+').');
-  var bytes=await response.arrayBuffer();if(!bytes||!bytes.byteLength)throw new Error('The EPUB file is empty.');
+  if(od&&od.id){var response=await gfetch(odPath(od)+'/content');if(!response.ok)throw new Error('OneDrive could not provide this EPUB.');bytes=await response.arrayBuffer()}else{var stored=await sourceGet(d.id);if(stored&&stored.blob)bytes=await stored.blob.arrayBuffer()}
+  if(!bytes||!bytes.byteLength)throw new Error('The EPUB is unavailable in this browser. Re-import it to restore the file.');
   if(tok!==RD.tok||!RD.open)return;
   rdEpubDestroy();RD.epubKey=d.id;
   var book=window.ePub(bytes);RD.epubBook=book;
@@ -5751,6 +5761,9 @@ async function renderReader(keepScroll){
   el.innerHTML=head+'<div class="rd-main"><div class="rd-art" tabindex="-1"><div class="rd-pg" style="font-size:'+sz+'px"><p class="hint">Reading…</p></div></div><aside class="rd-meta"'+(RD.meta?'':' hidden')+'>'+rdAside(it)+'</aside></div>'+foot;
   var art=$('#reader .rd-art'), pg=$('#reader .rd-pg');
   if(RD.order){pg.innerHTML=rdOrderHtml(items,i);pg.style.fontSize='';art.scrollTop=top;return}
+  if(!it.arcPage&&d.file&&d.file.sourceType==='pdf'){
+    pg.innerHTML='<p class="hint">Loading PDF…</p>';try{var odPdf=d.file.od,storedPdf=odPdf?null:await sourceGet(d.id),pdfBlob;if(odPdf){var pdfRes=await gfetch(odPath(odPdf)+'/content');if(!pdfRes.ok)throw new Error('OneDrive could not provide this PDF.');pdfBlob=await pdfRes.blob()}else pdfBlob=storedPdf&&storedPdf.blob;if(!pdfBlob)throw new Error('PDF is unavailable. Re-import it to restore the file.');if(RD.pdfUrl)URL.revokeObjectURL(RD.pdfUrl);RD.pdfUrl=URL.createObjectURL(pdfBlob);pg.innerHTML='<iframe title="'+esc(d.title||'PDF')+'" src="'+esc(RD.pdfUrl)+'#toolbar=1&navpanes=0" style="width:100%;height:78vh;border:0;background:#fff"></iframe>'}catch(e){pg.innerHTML='<p class="hint">'+esc(e.message||'Could not open PDF.')+'</p>'}art.scrollTop=0;return;
+  }
   if(!it.arcPage&&d.file&&d.file.sourceType==='epub'){
     pg.innerHTML='<div class="rd-epub-status" id="rdEpubStatus" role="status">Loading EPUB from OneDrive…</div><select class="in" id="rdEpubToc" data-change="read-epub-toc" aria-label="EPUB table of contents" hidden></select><div id="rdEpubViewport" class="rd-epub-viewport" aria-label="EPUB book contents"></div>';
     var viewport=$('#rdEpubViewport');try{await rdEpubRender(d,viewport,tok)}catch(e){if(tok===RD.tok&&RD.open){var status=$('#rdEpubStatus');if(status)status.textContent='';viewport.innerHTML='<p class="hint">'+esc((e&&e.message)||'Could not open this EPUB.')+'</p><button class="btn" data-act="read-reload">Try again</button>'}}
@@ -6406,7 +6419,7 @@ async function odScan(folder){
           try{await walk(dr,nid,rel.concat(it.name),depth+1,del||/delet|trash|recycle|removed/i.test(it.name))}
           catch(e){if(ri)skipped.push(it.name+' (shared folder, not allowed to open it)');else throw e}
         }
-        else if(/\.(docx|epub)$/i.test(it.name)){
+        else if(/\.(docx|epub|pdf)$/i.test(it.name)){
           if(it.name.indexOf('~$')===0)continue;
           var dr2=(ri&&ri.parentReference&&ri.parentReference.driveId)||drive||'';
           out.push({id:(ri&&ri.id)||it.id,drive:dr2,name:it.name,size:it.size||(ri&&ri.size),webUrl:it.webUrl,etag:it.eTag,mtime:it.lastModifiedDateTime,rel:rel,del:!!del,parent:it.parentReference&&it.parentReference.id});
@@ -6571,7 +6584,7 @@ async function odSyncGo(todo,note,res,sk){
   }catch(e){closeModal();toast('Could not read the folder. Check your connection and try again.')}
 }
 function odNewModal(){
-  var m=S.modal,h='<h2>New files in your folder</h2><p class="hint">These Word and EPUB files are in your manuscript folder but not in the organiser. Untick any you do not want. Unticked files are remembered and left alone on later syncs. Settings → OneDrive lists them, with Allow again.</p><div style="max-height:50vh;overflow:auto;border-top:1px solid var(--line)">';
+  var m=S.modal,h='<h2>New files in your folder</h2><p class="hint">These Word, EPUB and PDF files are in your manuscript folder but not in the organiser. Untick any you do not want. Unticked files are remembered and left alone on later syncs. Settings → OneDrive lists them, with Allow again.</p><div style="max-height:50vh;overflow:auto;border-top:1px solid var(--line)">';
   h+=m.fresh.map(function(f,i){return '<label class="chk" style="display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><input type="checkbox" data-act="od-new-tick" data-i="'+i+'"'+(m.sel[i]?' checked':'')+'><span style="min-width:0;overflow:hidden;text-overflow:ellipsis">'+esc((f.rel&&f.rel.length?f.rel.join(' / ')+' / ':'')+f.name)+'</span></label>'}).join('')+'</div>';
   return h+'<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="od-new-go">Continue</button></div>';
 }
@@ -6634,7 +6647,7 @@ async function odFilesList(){
       j.value.forEach(function(x){
         var ri=x.remoteItem;
         if(x.folder||(ri&&ri.folder))folders.push({id:(ri&&ri.id)||x.id,drive:(ri&&ri.parentReference&&ri.parentReference.driveId)||cur.drive||'',name:x.name,webUrl:x.webUrl});
-        else if(/\.(docx|epub)$/i.test(x.name)&&x.name.indexOf('~$')!==0)files.push({id:(ri&&ri.id)||x.id,drive:(ri&&ri.parentReference&&ri.parentReference.driveId)||cur.drive||'',name:x.name,size:x.size,webUrl:x.webUrl,etag:x.eTag,mtime:x.lastModifiedDateTime,rel:[]});
+        else if((!ix&&/\.(docx|epub|pdf)$/i.test(x.name)||ix&&/\.docx$/i.test(x.name))&&x.name.indexOf('~$')!==0)files.push({id:(ri&&ri.id)||x.id,drive:(ri&&ri.parentReference&&ri.parentReference.driveId)||cur.drive||'',name:x.name,size:x.size,webUrl:x.webUrl,etag:x.eTag,mtime:x.lastModifiedDateTime,rel:[]});
       });
       url=j['@odata.nextLink']||null;
     }
@@ -6653,7 +6666,7 @@ function odFilesModal(){
   if(m.loading)h+='<p class="hint">Loading.</p>';
   else{
     h+=m.folders.map(function(f,i){return '<button class="btn ghost" data-act="odf-open" data-i="'+i+'">'+ic('folder')+esc(f.name)+'</button>'}).join('');
-    if(!m.folders.length&&!m.files.length)h+='<p class="hint">No Word or EPUB files or folders here.</p>';
+    if(!m.folders.length&&!m.files.length)h+='<p class="hint">No supported documents or folders here.</p>';
     h+=m.files.map(function(f,i){return '<label class="chk"><input type="checkbox" data-change="odf-sel" data-i="'+i+'"'+(m.sel[i]?' checked':'')+'><span><b>'+esc(f.name)+'</b></span></label>'}).join('');
   }
   h+='</div></div><div class="actions" style="flex-wrap:wrap">';
