@@ -693,7 +693,7 @@ function ghErr(e,repo){
 }
 async function ghVerify(tok,repoIn){
   var u=await ghCall(tok,'GET','/user');
-  var repo=String(repoIn||'').trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\.git$/i,'').replace(/\/+$/,'');
+  var repo=String(repoIn||'').trim().replace(/^https?:\/\/github\.com\//i,'').replace(/\/(tree|blob)\/.*$/i,'').replace(/\.git$/i,'').replace(/\/+$/,'');
   if(repo.indexOf('/')<0)repo=u.login+'/'+repo;
   var r=await ghCall(tok,'GET','/repos/'+repo);
   return {repo:r.full_name,private:!!r.private,push:!!(r.permissions&&r.permissions.push),branch:r.default_branch||'main',login:u.login};
@@ -3419,7 +3419,7 @@ function settingsModal(){
       '<label class="lab" for="sp-f" style="margin-top:12px">OneDrive folder link</label><input class="in" id="sp-f" data-bind="projects:'+p.id+':folderUrl" value="'+esc(p.folderUrl||'')+'" placeholder="Optional. Adds an OneDrive button to Documents" inputmode="url">'+
       '<label class="lab" for="sp-dm" style="margin-top:12px">Timeline date sorting</label><select class="in" id="sp-dm" data-bind="projects:'+p.id+':dateMode"><option value="auto"'+(dateMode()==='auto'?' selected':'')+'>Read my dates (real calendar)</option><option value="manual"'+(dateMode()==='manual'?' selected':'')+'>Use sort numbers (made-up calendar)</option></select><p class="hint" style="margin-top:4px">Real calendar: understands dates like 12 August 1248, August 1248, 1248 or 1248-08-12. Made-up calendar: you give each chapter a number, such as the story day.</p>'+
       '<div style="margin-top:12px"><span class="lab">Calendar</span><p class="hint" style="margin:2px 0 6px">'+esc(calName())+'</p><button class="btn" data-act="calset-open">Edit calendar</button></div>'+
-      '<div style="margin-top:12px"><span class="lab">GitHub</span><p class="hint" style="margin:2px 0 6px">'+(ghLinked()?'Connected to <b>'+esc(p.gh.repo)+'</b> (private). Markdown exports are saved there.':'Not connected. Connect a private repository to export chapters as Markdown.')+'</p><button class="btn" data-act="gh-open">'+(ghLinked()?'Change or check connection':'Connect GitHub')+'</button>'+(ghLinked()?' <button class="btn" data-act="gh-off">Disconnect</button> <button class="btn" data-act="gha-open">Add Markdown files from GitHub</button>':'')+'</div>'+
+      '<div style="margin-top:12px"><span class="lab">GitHub</span><p class="hint" style="margin:2px 0 6px">'+(ghLinked()?'Connected to <b>'+esc(p.gh.repo)+'</b>. Markdown exports are saved there.':'Not connected. Connect a GitHub repository to export chapters as Markdown.')+'</p><button class="btn" data-act="gh-open">'+(ghLinked()?'Change or check connection':'Connect GitHub')+'</button>'+(ghLinked()?' <button class="btn" data-act="gh-off">Disconnect</button> <button class="btn" data-act="gha-open">Add Markdown files from GitHub</button>':'')+'</div>'+
       '<label class="lab" for="sp-cl" style="margin-top:12px">Chapter heading level</label><select class="in" id="sp-cl" data-bind="projects:'+p.id+':chapterLevel">'+[1,2,3,4].map(function(l){return '<option value="'+l+'"'+((parseInt(p.chapterLevel,10)||2)===l?' selected':'')+'>Heading '+l+(label(l)?' ('+esc(label(l))+')':'')+'</option>'}).join('')+'</select><p class="hint" style="margin-top:4px">Headings at this level are the chapters inside each file. They carry the date, POV, characters and locations.</p>'+
       '<label class="lab" style="margin-top:12px">Word heading levels</label><p class="hint" style="margin-bottom:8px">Names shown beside each heading level in a document structure.</p><div class="fgrid" style="margin-top:0">'+
       [1,2,3,4].map(function(l){return '<div><label class="lab" for="sp-l'+l+'">Heading '+l+'</label><input class="in" id="sp-l'+l+'" data-bind="projects:'+p.id+':labels.'+l+'" value="'+esc(label(l))+'"></div>'}).join('')+'</div></div>';
@@ -3904,7 +3904,7 @@ async function handleFiles(fileList){
   try{
     for(var i=0;i<arr.length;i++){
       var f=arr[i], rel=f.webkitRelativePath||'', parts=rel?rel.split('/'):[], folder=parts.length>2?parts[1]:'';
-      if(S.modal&&S.modal.type==='busy'){S.modal.msg='Reading '+(i+1)+' of '+arr.length+': '+f.name;renderModal()}
+      if(S.modal&&S.modal.type==='busy'){S.modal.msg='Reading '+(i+1)+' of '+arr.length+': '+f.name;renderModal();await new Promise(function(resolve){setTimeout(resolve,0)})}
       try{var epub=/\.epub$/i.test(f.name),pdf=/\.pdf$/i.test(f.name),info=epub?await parseEpubFile(f):pdf?await parsePdfFile(f):await parseDocx(f),inf=infer(f.name,parts);items.push({file:f.name,folder:folder,info:info,size:f.size,include:true,match:'',kind:inf.kind,variant:inf.variant,od:f._od||null,sourceType:epub?'epub':pdf?'pdf':'word',sourceFile:f})}
       catch(e){items.push({file:f.name,folder:folder,error:'Could not read this '+(/\.pdf$/i.test(f.name)?'PDF':/\.epub$/i.test(f.name)?'EPUB':'Word document')+'. It may be damaged, encrypted or unsupported.',include:false,match:''})}
     }
