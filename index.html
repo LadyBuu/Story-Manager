@@ -6646,7 +6646,7 @@ async function odFilesList(){
       j.value.forEach(function(x){
         var ri=x.remoteItem;
         if(x.folder||(ri&&ri.folder))folders.push({id:(ri&&ri.id)||x.id,drive:(ri&&ri.parentReference&&ri.parentReference.driveId)||cur.drive||'',name:x.name,webUrl:x.webUrl});
-        else if(/\.(docx|epub|pdf)$/i.test(x.name)&&x.name.indexOf('~({id:(ri&&ri.id)||x.id,drive:(ri&&ri.parentReference&&ri.parentReference.driveId)||cur.drive||'',name:x.name,size:x.size,webUrl:x.webUrl,etag:x.eTag,mtime:x.lastModifiedDateTime,rel:[]});
+        else if(/\\.(docx|epub|pdf)$/i.test(x.name)&&x.name.indexOf('~$')!==0)files.push({id:(ri&&ri.id)||x.id,drive:(ri&&ri.parentReference&&ri.parentReference.driveId)||cur.drive||'',name:x.name,size:x.size,webUrl:x.webUrl,etag:x.eTag,mtime:x.lastModifiedDateTime,rel:[]});
       });
       url=j['@odata.nextLink']||null;
     }
