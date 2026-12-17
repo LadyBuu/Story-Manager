@@ -2920,7 +2920,7 @@ function docCard(d){
   h+=typeGrid(d);
   h+='<label class="ck"><input type="checkbox" data-change="in-order" data-id="'+d.id+'"'+(inOrder(d)?' checked':'')+'>Include in reading order and timeline'+(AUX_KINDS.indexOf(kindOf(d))>-1&&d.inOrder==null?' <small>(left out by default for '+esc(kindLabel(d.kind)).toLowerCase()+')</small>':'')+'</label>';
   if(S.view!=='research'&&f.sourceType!=='epub')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="doc-export-word" data-id="'+d.id+'">Word export</button><button class="btn sm" data-act="doc-export-md" data-id="'+d.id+'">Markdown export</button><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">PDF export</button></div>';else if(S.view!=='research'&&f.sourceType==='epub')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">PDF export</button></div>';
-  h+='<div class="openrow">'+(f.sourceType==='epub'||f.sourceType==='pdf'?'<span class="hint">Read-only EPUB source in OneDrive</span>'+(inOrder(d)||S.view==='research'?'<button class="btn primary" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''):(url?'<a class="btn primary wide" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+ic('open')+'Open in Word</a><button class="btn" data-act="copy-link" data-id="'+d.id+'">Copy link</button>':'<button class="btn primary wide" disabled>'+ic('open')+'Open in Word</button>')+(inOrder(d)||S.view==='research'?'<button class="btn" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''))+'</div>';
+  h+='<div class="openrow">'+(f.sourceType==='epub'||f.sourceType==='pdf'?'<span class="hint">Read-only '+(f.sourceType==='pdf'?'PDF':'EPUB')+' source</span>'+(inOrder(d)||S.view==='research'?'<button class="btn primary" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''):(url?'<a class="btn primary wide" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+ic('open')+'Open in Word</a><button class="btn" data-act="copy-link" data-id="'+d.id+'">Copy link</button>':'<button class="btn primary wide" disabled>'+ic('open')+'Open in Word</button>')+(inOrder(d)||S.view==='research'?'<button class="btn" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''))+'</div>';
   h+='<label class="lab" for="u-'+d.id+'">'+(f.sourceType==='epub'||f.sourceType==='pdf'?'Source link':'Word link')+'</label><input class="in" id="u-'+d.id+'" data-bind="documents:'+d.id+':file.url" value="'+esc(f.url||'')+'" placeholder="Paste the OneDrive link to this file" inputmode="url">';
   h+='<div class="fgrid">'+
     posInput(d,'order','rp-','Reading order',rp,n)+
@@ -3471,7 +3471,7 @@ function importModal(){
   var h='<h2>Add documents</h2><p>Word files are analysed for headings and word count. EPUB and PDF files are analysed locally and stored in this browser for reading. They remain read-only.</p>';
   h+='<div class="fgrid" style="margin-top:0"><div class="span2"><label class="lab" for="impRoute">Add to route</label><select class="in" id="impRoute" data-change="imp-route">'+routeOpts(m.route)+'</select></div></div>';
   h+=m.items.map(function(it,i){
-    var sub=it.error?it.error:(it.sourceType==='epub'?(it.match?'Already linked. OneDrive source details will be refreshed.':'Read-only EPUB source · '+fmtN(it.size)+' bytes')+(it.folder?' · folder '+it.folder:''):((it.match?(it.guess?'Looks like a renamed copy of “'+esc(((byId('documents',it.match)||{}).title)||'')+'”. Headings will be refreshed':'Already here. Headings will be refreshed'):'New document')+' · '+it.info.headings.length+' heading'+(it.info.headings.length===1?'':'s')+' · '+fmtN(it.info.words)+' words'+(it.folder?' · folder '+it.folder:'')));
+    var sub=it.error?it.error:(it.sourceType==='epub'||it.sourceType==='pdf'?(it.match?'Already linked. OneDrive source details will be refreshed.':'Read-only '+(it.sourceType==='pdf'?'PDF':'EPUB')+' source · '+fmtN(it.size)+' bytes'+(it.info.pages?' · '+it.info.pages+' pages':'')+(it.info.toc?' · '+it.info.toc+' contents entries':''))+(it.folder?' · folder '+it.folder:''):((it.match?(it.guess?'Looks like a renamed copy of “'+esc(((byId('documents',it.match)||{}).title)||'')+'”. Headings will be refreshed':'Already here. Headings will be refreshed'):'New document')+' · '+it.info.headings.length+' heading'+(it.info.headings.length===1?'':'s')+' · '+fmtN(it.info.words)+' words'+(it.folder?' · folder '+it.folder:'')));
     return '<div class="imp"><label class="chk"><input type="checkbox" data-change="imp-inc" data-i="'+i+'"'+(it.include&&!it.error?' checked':'')+(it.error?' disabled':'')+'><span><b>'+esc(it.file)+'</b><small>'+esc(sub)+'</small></span></label>'+
       ((it.error||it.match)?'':'<div class="impsel"><select class="in" data-change="imp-kind" data-i="'+i+'" aria-label="Kind of '+esc(it.file)+'">'+selOpts(KINDS,it.kind)+'</select><select class="in" data-change="imp-var" data-i="'+i+'" aria-label="Variant of '+esc(it.file)+'">'+selOpts(VARIANTS,it.variant)+'</select></div>')+
       (it.error?'':'<div class="impsel"><select class="in" data-change="imp-match" data-i="'+i+'" aria-label="Which document is '+esc(it.file)+'">'+'<option value="">New document</option>'+P('documents').filter(function(d){return !isTrashed(d)}).map(function(d){return '<option value="'+d.id+'"'+(it.match===d.id?' selected':'')+'>Update: '+esc(d.title||d.file&&d.file.name||'Untitled')+'</option>'}).join('')+'</select></div>')+'</div>';
@@ -3943,8 +3943,8 @@ function renameFollow(d,name){
 function newDoc(extra){
   return Object.assign({title:'',file:{name:'',url:''},headings:[],kind:'draft',variant:'canon',routeId:(curRoute()||{}).id||rootId(),divergesFrom:'',order:maxOf(P('documents'),'order')+1,chron:maxOf(P('documents'),'chron')+1,storyDate:'',pov:'',status:'Idea',arcId:'',characterIds:[],mentionIds:[],locationIds:[],eventIds:[],refEventIds:[],tags:[],notes:[]},extra||{});
 }
-function confirmImport(){
-  var m=S.modal, added=0, updated=0, arcMap={}, u=snap();
+async function confirmImport(){
+  var m=S.modal, added=0, updated=0, arcMap={}, u=snap(), sourceWrites=[];
   P('arcs').forEach(function(a){arcMap[(a.name||'').toLowerCase()]=a.id});
   var o=maxOf(P('documents'),'order'), c=maxOf(P('documents'),'chron'), rid=m.route||(curRoute()||{}).id||rootId();
   withBulk(function(){m.items.forEach(function(it){
@@ -3952,7 +3952,7 @@ function confirmImport(){
     var meta={name:it.file,words:it.info.words,modified:it.info.modified|| (it.od&&it.od.mtime)||'',analysed:new Date().toISOString(),size:it.size,sourceType:it.sourceType||'word',pages:it.info.pages||0};
     if(it.od){meta.od={id:it.od.id,drive:it.od.drive||'',etag:it.od.etag,mtime:it.od.mtime};meta.url=it.od.url;meta.stale=false}
     if(it.match){
-      var d=byId('documents',it.match);renameFollow(d,it.file);d.file=Object.assign({url:''},d.file,meta);if(it.sourceType==='word')d.headings=mergeHeads(d.headings,it.info.headings,d);save('documents',d,true);if(it.sourceFile&&(it.sourceType==='epub'||it.sourceType==='pdf'))await sourcePut(d.id,it.sourceFile);updated++;
+      var d=byId('documents',it.match);renameFollow(d,it.file);d.file=Object.assign({url:''},d.file,meta);if(it.sourceType==='word')d.headings=mergeHeads(d.headings,it.info.headings,d);save('documents',d,true);if(it.sourceFile&&(it.sourceType==='epub'||it.sourceType==='pdf'))sourceWrites.push([d.id,it.sourceFile]);updated++;
     }else{
       var arcId='';
       if(m.arcs&&it.folder){
@@ -3960,9 +3960,10 @@ function confirmImport(){
         if(!arcMap[k]){var a=mk('arcs',{name:it.folder,notes:'',order:maxOf(P('arcs'),'order')+1,routeId:rid,variant:'canon'});arcMap[k]=a.id}
         arcId=arcMap[k];
       }
-      var created=mk('documents',newDoc({title:it.file.replace(/\.(docx|epub|pdf)$/i,''),file:Object.assign({url:''},meta),headings:it.sourceType==='word'?it.info.headings:[],order:++o,chron:++c,arcId:arcId,kind:it.kind||'draft',variant:it.variant||'canon',routeId:rid}));if(it.sourceFile&&(it.sourceType==='epub'||it.sourceType==='pdf'))await sourcePut(created.id,it.sourceFile);added++;
+      var created=mk('documents',newDoc({title:it.file.replace(/\.(docx|epub|pdf)$/i,''),file:Object.assign({url:''},meta),headings:it.sourceType==='word'?it.info.headings:[],order:++o,chron:++c,arcId:arcId,kind:it.kind||'draft',variant:it.variant||'canon',routeId:rid}));if(it.sourceFile&&(it.sourceType==='epub'||it.sourceType==='pdf'))sourceWrites.push([created.id,it.sourceFile]);added++;
     }
   })});
+  try{for(var si=0;si<sourceWrites.length;si++)await sourcePut(sourceWrites[si][0],sourceWrites[si][1])}catch(storageError){toast('Some EPUB/PDF files could not be stored in this browser. Check available storage and re-import them.');}
   pushUndo('Import',u);
   S.modal=null;renderModal();
   S.view='documents';
