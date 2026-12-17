@@ -809,7 +809,7 @@ async function mdPdfSave(id,filename){
     else{var stored=await sourceGet(d.id);blob=stored&&stored.blob}
     if(!blob)throw new Error('The original PDF is not available in this browser. Re-import the PDF to restore its source file.');
     if(!window.pdfjsLib)throw new Error('PDF.js did not load. Refresh the app and try again.');
-    var pdf=await window.pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise,parts=['# '+String(filename||d.title||'Document').replace(/\\.pdf$/i,'').trim()];
+    var pdf=await window.pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise,parts=['# '+String(filename||d.title||'Document').replace(/\.pdf$/i,'').trim()];
     for(var pageNo=1;pageNo<=pdf.numPages;pageNo++){
       S.modal={type:'busy',msg:'Extracting PDF page '+pageNo+' of '+pdf.numPages+'.'};renderModal();
       var page=await pdf.getPage(pageNo),content=await page.getTextContent(),lines=[],line=null,lastY=null;
@@ -817,18 +817,18 @@ async function mdPdfSave(id,filename){
         var str=String(item.str||'');if(!str.trim())return;
         var y=item.transform&&item.transform[5]||0,x=item.transform&&item.transform[4]||0;
         if(lastY!==null&&Math.abs(y-lastY)>2){if(line&&line.text.trim())lines.push(line);line=null}
-        if(!line)line={x:x,text:str};else{var gap=x-(line.lastX||line.x);line.text+=(gap>item.height*0.25?' ':'')+str}
+        if(!line)line={x:x,text:str};else{var gap=x-(line.lastX||line.x);line.text+=(gap>1.5?' ':'')+str}
         line.lastX=x+Number(item.width||0);lastY=y;
       });
       if(line&&line.text.trim())lines.push(line);
-      var textLines=lines.map(function(x){return x.text.replace(/\\s+/g,' ').trim()}).filter(Boolean);
+      var textLines=lines.map(function(x){return x.text.replace(/\s+/g,' ').trim()}).filter(Boolean);
       parts.push('## Page '+pageNo);
-      if(textLines.length)parts.push(textLines.join('\\n\\n'));
+      if(textLines.length)parts.push(textLines.join('\n\n'));
       else parts.push('*(No selectable text found on this page. It may contain a scanned image.)*');
       page.cleanup();
     }
-    var folder=String(g.folder||'manuscript').replace(/^\\/+|\\/+$/g,''),base=mdSlug(String(filename||d.title||'document').replace(/\\.pdf$/i,''),1),path=folder+'/'+base+'.md';
-    await ghCommit([{path:path,content:parts.join('\\n\\n')+'\\n'}],'Export PDF as Markdown: '+(d.title||filename||'Document'));
+    var folder=String(g.folder||'manuscript').replace(/^\/+|\/+$/g,''),base=mdSlug(String(filename||d.title||'document').replace(/\.pdf$/i,''),1),path=folder+'/'+base+'.md';
+    await ghCommit([{path:path,content:parts.join('\n\n')+'\n'}],'Export PDF as Markdown: '+(d.title||filename||'Document'));
     S.modal={type:'mddone',n:1,skipped:0,paths:[path],url:'https://github.com/'+g.repo+'/blob/'+(g.branch||'main')+'/'+path.split('/').map(encodeURIComponent).join('/')};renderModal();
   }catch(e){S.modal={type:'mddone',err:(e&&e.kind)?ghErr(e,g.repo):'PDF Markdown export failed: '+((e&&e.message)||'unknown error')};renderModal()}
 }
