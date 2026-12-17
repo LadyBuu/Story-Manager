@@ -3188,11 +3188,19 @@ function holidaySettingsModal(){
 }
 var PDFX={doc:null,previewUrl:'',finalUrl:'',fontName:'',fontBase64:'',finalBlob:null};
 function pdfExportOpen(kind,id){
-  var items=rdItems().filter(function(it){return kind==='story'?true:kind==='doc'?it.d.id===id&&!it.arcPage:((it.arcPage&&it.d.arcId===id)||(!it.arcPage&&chapArc(it.d,it.h||{})===id))});
-  if(kind==='doc'&&!items.length){var source=byId('documents',id);if(source){var heads=chapters(source);items=heads.length?heads.map(function(h){return {d:source,h:h}}):[{d:source,h:null}]}}
+  var items=[],source=null;
+  if(kind==='doc'){
+    source=byId('documents',id);
+    if(source){
+      var isPdf=source.file&&source.file.sourceType==='pdf',heads=chapters(source);
+      // A PDF is a single source document, not a collection of chapter records.
+      // Keep it exportable even when it is excluded from reading order.
+      items=isPdf?[{d:source,h:null}]:heads.length?heads.map(function(h){return {d:source,h:h}}):[{d:source,h:null}];
+    }
+  }else items=rdItems().filter(function(it){return kind==='story'?true:((it.arcPage&&it.d.arcId===id)||(!it.arcPage&&chapArc(it.d,it.h||{})===id))});
   if(!items.length){toast('There is no readable content in that selection.');return}
   PDFX={doc:null,previewUrl:'',finalUrl:'',fontName:'',fontBase64:'',finalBlob:null};
-  S.modal={type:'pdfexp',kind:kind,id:id,items:items.map(function(it){return {key:rdKey(it),label:it.arcPage?(it.arcPage.title||it.arcPage.arcName||'Arc page'):(it.h?it.h.title:(it.d.title||'Whole document')),source:it.d.title||it.d.file&&it.d.file.name||'',selected:true}}),generated:false,applied:false};
+  S.modal={type:'pdfexp',kind:kind,id:id,items:items.map(function(it){return {key:rdKey(it),docId:it.d.id,hid:it.h&&it.h.id||'',label:it.arcPage?(it.arcPage.title||it.arcPage.arcName||'Arc page'):(it.h?it.h.title:(it.d.title||'Whole document')),source:it.d.title||it.d.file&&it.d.file.name||'',selected:true}}),generated:false,applied:false};
   renderModal();
 }
 function pdfExportModal(){
@@ -3257,7 +3265,11 @@ async function pdfBuildBlocks(m){
   var items=rdItems(),byKey={};items.forEach(function(it){byKey[rdKey(it)]=it});
   var selected=m.items.filter(function(x){return x.selected}),blocks=[],cache={};
   for(var i=0;i<selected.length;i++){
-    var it=byKey[selected[i].key];if(!it)continue;if(blocks.length)blocks.push({type:'page-break'});
+    var chosen=selected[i],it=byKey[chosen.key];
+    // Document-level exports retain their source identity instead of depending on
+    // rdItems(), which intentionally omits documents outside the reading order.
+    if(!it&&chosen.docId){var direct=byId('documents',chosen.docId);if(direct){var heading=chosen.hid&&(direct.headings||[]).find(function(h){return h.id===chosen.hid});it={d:direct,h:heading||null}}}
+    if(!it)continue;if(blocks.length)blocks.push({type:'page-break'});
     if(it.arcPage){var pg=it.arcPage;blocks.push({type:'title',text:pg.title||pg.arcName||'Arc'});if(pg.text)blocks.push({type:'paragraph',text:pg.text});if(pg.kind==='image'&&pg.image){var image=await pdfArcImage(pg);if(image)blocks.push({type:'image',dataUrl:image.dataUrl,width:image.width,height:image.height,format:image.format})}continue}
     var d=it.d,paras;
     if(d.file&&d.file.sourceType==='pdf'){if(!cache[d.id])cache[d.id]=await pdfSourceBlocks(d);blocks=blocks.concat(cache[d.id]);continue}
