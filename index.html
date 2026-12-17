@@ -3898,7 +3898,8 @@ function extractWarn(d){
 }
 async function handleFiles(fileList){
   var igP=proj(),igM={};((igP&&igP.ignored)||[]).forEach(function(x){igM[x.id]=1});
-  var arr=Array.prototype.slice.call(fileList).filter(function(f){return /\.(docx|epub|pdf)$/i.test(f.name)&&f.name.indexOf('~
+  var arr=Array.prototype.slice.call(fileList).filter(function(f){return /\.(docx|epub|pdf)$/i.test(f.name)&&f.name.indexOf('~$')!==0&&!(f._od&&(f._od.del||igM[f._od.id]))});
+  if(!arr.length){toast('No supported .docx, .epub or .pdf files found.');return}
   S.modal={type:'busy',msg:'Reading '+arr.length+' file'+(arr.length>1?'s':'')+'.'};renderModal();
   var items=[];
   for(var i=0;i<arr.length;i++){
