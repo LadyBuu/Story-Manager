@@ -731,7 +731,7 @@ function ghCap(){var m=S.modal;if(!m||m.type!=='ghsetup')return;var a=$('#ghRepo
 function ghModal(){
   var m=S.modal,p=proj()||{},tok=m.tok||'',repo=(m.repo||'').trim();
   function card(n,title,done,body){return '<div style="border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0;background:var(--surface-2)"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px"><span style="flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:'+(done?'var(--ok)':'var(--accent)')+';color:#fff">'+(done?'✓':n)+'</span><b style="font-size:16px">'+title+'</b></div>'+body+'</div>'}
-  var nm=encodeURIComponent((repo||'my-story').replace(/^https?:\\/\\/github\\.com\\//i,'').replace(/\\/(tree|blob)\\/.*$/i,'').replace(/\\.git$/i,'').split('/').pop()||'my-story');
+  var nm=encodeURIComponent((repo||'my-story').replace(/^https?:\/\/github\.com\//i,'').replace(/\/(tree|blob)\/.*$/i,'').replace(/\.git$/i,'').split('/').pop()||'my-story');
   var link1='https://github.com/new?name='+nm+'&visibility=private&description='+encodeURIComponent('Chapters of '+(p.name||'my story'));
   var link2='https://github.com/settings/personal-access-tokens/new?name='+encodeURIComponent('Story Organiser: '+(p.name||'story'))+'&description='+encodeURIComponent('Lets Story Organiser save chapters to one repository')+'&expires_in=365&contents=write';
   var other=S.projects.filter(function(x){return x.id!==p.id&&ghTok(x.id)});
