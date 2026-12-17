@@ -2649,7 +2649,7 @@ documents:function(){
   var tags=Object.keys(tagSet).sort();
   var p=proj(), folder=safeUrl(p&&p.folderUrl);
   var head='<div class="lhead"><div class="ltitle"><h1>'+ (S.view==='research'?'Research & Notes':'Documents') +'</h1><span class="cnt">'+docs.length+(words?' · '+fmtN(words)+' words':'')+(trashed.length?' · '+trashed.length+' in trash':'')+'</span></div>'+
-    '<div class="lact doc-actions"><button class="btn primary" data-act="add-files" aria-label="Add documents" title="Add documents">'+ic('upload')+'Add Word files</button>'+
+    '<div class="lact doc-actions"><button class="btn primary" data-act="add-files" aria-label="Add documents" title="Add documents">'+ic('upload')+'Add documents</button>'+
     (docs.length?'<button class="btn icon-action" data-act="read-open" aria-label="Read" title="Read">'+ic('book-open',19)+'</button>':'')+
     (S.mode==='od'&&p&&p.odFolder?'<button class="btn icon-action" data-act="od-sync" aria-label="Sync" title="Sync">'+ic('refresh',19)+'</button>':'')+
     (S.mode==='od'&&p&&!p.odFolder?'<button class="btn icon-action" data-act="od-pick" aria-label="Choose OneDrive folder" title="Choose OneDrive folder">'+ic('folder',19)+'</button>':'')+
@@ -6635,8 +6635,8 @@ async function odPortraits(p){
 /* browse OneDrive and add files from it */
 function odCur(m){return m.stack[m.stack.length-1]}
 async function odFilesList(){
-  var m=S.modal;if(!m||m.type!=='odfiles')return;
-  var tok=m.tok=(m.tok||0)+1;m.loading=true;m.err='';m.sel={};renderModal();
+  var m=S.modal;if(!m||m.type!=='odfiles')return;var ix=m.purpose==='ixexp';
+  var tok=(m.tok||0)+1;m.loading=true;m.err='';m.sel={};renderModal();
   var folders=[],files=[];
   try{
     var cur=odCur(m);
