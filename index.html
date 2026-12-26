@@ -2697,7 +2697,8 @@ function familyTreeHtml(chars,focusId){
   d+=' M '+parentCentre+' '+lane+' L '+childCentre+' '+lane;
   if(cs.length>1)d+=' M '+Math.min.apply(Math,cxList)+' '+lane+' L '+Math.max.apply(Math,cxList)+' '+lane;
   cs.forEach(function(id){d+=' M '+pos[id].x+' '+lane+' L '+pos[id].x+' '+(pos[id].y-32)});
-  edges.push({path:d,kind:'parent unknown',label:'Shared parent branch'});
+  var parentType=parentTypes[ps[0]+'|'+cs[0]]||'unknown';
+  edges.push({path:d,kind:'parent '+parentType,label:'Shared parent branch'});
  });
  // One shared branch for each couple, rather than two crossing parent-to-child diagonals.
  sharedChildGroups.forEach(function(g){
@@ -2710,7 +2711,6 @@ function familyTreeHtml(chars,focusId){
  // Siblings are represented by their shared parent branch, not a dense mesh of pairwise lines.
 
  Object.keys(visible).forEach(function(id){(partners[id]||[]).forEach(function(pid){if(visible[pid]&&id<pid)addEdge(id,pid,'partner','married / partnered')})});
- inlawLinks.forEach(function(x){addEdge(x.relative,x.partner,'partner','in-law · married / partnered')});
  var paths=edges.map(function(e){
   if(e.path)return '<path class="family-edge '+e.kind+'" d="'+e.path+'"><title>'+esc(e.label)+'</title></path>';
   var a=pos[e.from],b=pos[e.to];if(!a||!b)return '';
