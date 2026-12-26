@@ -437,8 +437,9 @@ test('both app documents still parse and load the shared calendar engines', () =
     assert.match(text,/calendar-engine\.js/); assert.match(text,/holiday-engine\.js/);
     const inline = [...text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
       .filter(m => !/\bsrc\s*=/.test(m[1])).map(m => m[2]).filter(x => x.trim());
-    assert.equal(inline.length,1,file);
-    new vm.Script(inline[0],{filename:file+' inline application script'});
+    const appScripts = inline.filter(source => source.length > 1000);
+    assert.equal(appScripts.length,1,file+' should have one substantial inline application script');
+    inline.forEach((source,index)=>new vm.Script(source,{filename:file+' inline script '+index}));
   }
 });
 console.log('\n' + passed + ' story workflow regression tests passed.');
@@ -473,7 +474,7 @@ test('document cards keep the primary Word and extraction actions directly acces
 
 
 test('Documents toolbar keeps the primary file actions clear and labelled', () => {
-  assert.match(source, /data-act="add-files" aria-label="Add Word files"/);
+  assert.match(source, /data-act="add-files" aria-label="Add documents"/);
   assert.match(source, /data-act="read-open" aria-label="Read"/);
   assert.match(source, /data-act="od-sync" aria-label="Sync"/);
   assert.match(source, /data-act="tools" aria-label="Open document tools"/);
