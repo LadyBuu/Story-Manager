@@ -4384,7 +4384,7 @@ function hollowName(c){
   if(dp.alias&&c.alias)parts.push('('+c.alias+')');
   return parts.join(' ')||[c.firstName,c.lastName].filter(Boolean).join(' ')||c.nickname||c.alias||'';
 }
-var HOL_KNOWN=['id','firstName','middleName','lastName','nickname','alias','previousNames','displayParts','nameFormat','birthYear','deceased','deathYear','deathCause','deathAge','eyes','hair','skin','height','weight','build','appearanceNotes','gender','attraction','sexuality','specialty','combatNotes','hp','mp','stats','magic','weapons','specialMoves','personality','mode','notes','portrait'];
+var HOL_KNOWN=['id','firstName','middleName','lastName','nickname','alias','previousNames','nameHistory','displayParts','nameFormat','birthYear','deceased','deathYear','deathCause','deathAge','eyes','hair','skin','height','weight','build','appearanceNotes','gender','attraction','sexuality','specialty','combatNotes','hp','mp','stats','magic','weapons','specialMoves','personality','mode','notes','portrait'];
 function mapHollow(c){
   var j=function(x){return x==null?x:JSON.parse(JSON.stringify(x))}, o={extId:c.id||''};
   HOL_KNOWN.forEach(function(k){if(k!=='id'&&c[k]!==undefined)o[k]=j(c[k])});
