@@ -4236,7 +4236,7 @@ function removeEntity(coll,id){
       if(calChanged)save('projects',pr,true);
     }
     pull('documents','characterIds',id);pull('documents','mentionIds',id);pull('events','characterIds',id);
-    S.familyEdges.filter(function(e){return e.parentId===id||e.childId===id}).forEach(function(e){dropDoc('familyEdges',e.id)});
+    (S.familyEdges||[]).filter(function(e){return e.parentId===id||e.childId===id}).forEach(function(e){dropDoc('familyEdges',e.id)});
     S.documents.forEach(function(d){if(d.pov===id){d.pov='';save('documents',d,true)}});
     S.characters.forEach(function(c){if((c.rels||[]).some(function(r){return r.other===id})){c.rels=c.rels.filter(function(r){return r.other!==id});save('characters',c,true)}});
   }else if(coll==='locations'){
