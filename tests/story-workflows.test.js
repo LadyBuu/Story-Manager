@@ -742,3 +742,21 @@ assert.match(source, /RD\.extraItems\s*=\s*directChapters\.length\s*\?/);
 assert.match(source, /function rdItems\(\)\{if\(RD\.extraItems\)return RD\.extraItems;/);
 assert.match(source, /inOrder\(d\)\|\|S\.view==='research'/);
 assert.match(source, /RD\.extraItems=null;rdEpubDestroy\(\)/);
+
+
+test('PDFs can be opened outside reading order and read without the browser PDF iframe', () => {
+  assert.match(source, /AUX_KINDS\.indexOf\(kindOf\(direct\)\)>-1\|\|isPdfSource\(direct\)/);
+  assert.match(source, /inOrder\(d\)\|\|S\.view==='research'\|\|isPdfSource\(d\)/);
+  assert.match(source, /window\.pdfjsLib\.getDocument\(\{data:await pdfBlob\.arrayBuffer\}\)/);
+  assert.match(source, /pdfPage\.render\(\{canvasContext:canvas\.getContext\('2d'\),viewport:viewport\}\)/);
+  assert.match(source, /Selectable text/);
+  assert.doesNotMatch(source, /<iframe title="'\+esc\(d\.title\|\|'PDF'\)/);
+});
+
+test('PDF reader exposes page navigation and Markdown export', () => {
+  assert.match(source, /'read-pdf-page':function\(el\)/);
+  assert.match(source, /data-act="read-pdf-page" data-v="-1"/);
+  assert.match(source, /data-act="read-pdf-page" data-v="1"/);
+  assert.match(source, /isPdfSource\(d\)\?'<button class="btn sm" data-act="doc-export-md" data-id="'\+d\.id+'">Export as MD/);
+  assert.match(source, /function docExportMarkdown\(id\).*?if\(isPdfSource\(d\)\)/);
+});
