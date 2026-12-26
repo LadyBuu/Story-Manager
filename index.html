@@ -3373,7 +3373,7 @@ function nameHistoryModal(){
   var H=window.CharacterNameHistory;
   c.nameHistory=H.normalise(c.nameHistory||H.migrate(c));
   var entries=c.nameHistory.entries;
-  var current=H.current(c), currentLabel=[current.first,current.middle,current.last].filter(Boolean).join(' ')||current.display||c.name||'Unnamed';
+  var current=H.current(c), currentLabel=current.display||[current.first,current.middle,current.last].filter(Boolean).join(' ')||c.name||'Unnamed';
   var rows=entries.map(function(entry,index){
     var from='<div class="fgrid">'+nameHistoryField(entry,'from','first','First name')+nameHistoryField(entry,'from','middle','Middle name')+nameHistoryField(entry,'from','last','Last name')+nameHistoryField(entry,'from','display','Display name')+nameHistoryField(entry,'from','nickname','Nickname')+nameHistoryField(entry,'from','alias','Alias')+'</div>';
     var to='<div class="fgrid">'+nameHistoryField(entry,'to','first','First name')+nameHistoryField(entry,'to','middle','Middle name')+nameHistoryField(entry,'to','last','Last name')+nameHistoryField(entry,'to','display','Display name')+nameHistoryField(entry,'to','nickname','Nickname')+nameHistoryField(entry,'to','alias','Alias')+'</div>';
