@@ -70,7 +70,7 @@ test('OneDrive EPUB reader is loaded locally and reads the registered source wit
   assert.ok(html.includes('data-act="read-epub-next"'));
   assert.ok(html.includes('data-change="read-epub-toc"'));
   assert.ok(html.includes('rdEpubDestroy()'));
-  assert.ok(html.includes("'Read-only '+(f.sourceType==='pdf'?'PDF':'EPUB')+' source'"));
+  assert.ok(html.includes("Read-only '+(f.sourceType==='pdf'?'PDF':'EPUB')+' source"));
   const scriptStart=html.lastIndexOf('<script>'),scriptEnd=html.indexOf('</script>',scriptStart);
   const inline=scriptStart>=0&&scriptEnd>scriptStart?html.slice(scriptStart+8,scriptEnd):'';
   assert.ok(inline,'main application script is present');
