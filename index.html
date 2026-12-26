@@ -3397,7 +3397,7 @@ function nameHistoryModal(){
       '<label class="lab">Notes<textarea class="in" rows="2" data-nh="'+esc(entry.id)+'|meta|notes">'+esc(entry.notes||'')+'</textarea></label>'+
       '<div class="actions"><button class="btn sm danger" data-act="name-history-delete" data-id="'+c.id+'" data-entry="'+esc(entry.id)+'">Delete record</button></div></details>';
   }).join('');
-  return '<h2>Full name history</h2><p class="hint">Current name: <b>'+esc(currentLabel)+'</b>. Historical records never overwrite current character fields. Add each transition with its complete before-and-after snapshots.</p>'+
+  return '<h2>Full name history</h2><p class="hint">Current name: <b>'+esc(currentLabel)+'</b>. Historical records never overwrite current character fields. Add each transition with its complete before-and-after snapshots. Records are shown oldest to newest; undated records appear last.</p>'+
     (rows||'<p class="hint">No name changes recorded.</p>')+
     '<div class="actions"><button class="btn" data-act="close">Done</button><button class="btn primary" data-act="name-history-add" data-id="'+c.id+'">Add name change</button></div>';
 }
