@@ -57,7 +57,7 @@ The edge is directional: parent to child. Do not infer a biological relationship
 
 ### 3.2 Why edges instead of arrays
 
-Hollow currently stores parent links as parentIds on character records. This makes relationship metadata difficult to attach, requires coordination across multiple character records, and makes partial imports and exports awkward.
+Hollow currently stores parent links as parentIds on character records. This makes relationship metadata difficult to attach, requires coordination across multiple character records, and makes partial imports and exports awkward. Hollow also has a separate social.relationships system; that system must remain separate because general social relationships are not automatically family ties. The new family edge collection should replace parentIds as the family-tree source of truth without absorbing or damaging the wider social graph.
 
 Story Manager currently stores simple rels entries on character records. Those can express labels, but they do not provide a reliable central record for relationship type, dates, status, provenance, or round-trip identity.
 
@@ -127,7 +127,7 @@ Empty values should only clear existing values when the import explicitly repres
 
 ### 5.1 Replace parentIds as the active relationship model
 
-Introduce a dedicated parentChildEdges collection in Hollow's own data store, using the shared edge shape above and remaining compatible with Currents' field names.
+Introduce a dedicated parentChildEdges collection in Hollow's own data store, using the shared edge shape above and remaining compatible with Currents' field names. Keep Hollow's existing social.relationships graph as a separate domain; do not convert every social relationship into a family edge.
 
 The collection should be the source of truth for family links. Character records should no longer need to carry the authoritative relationship list once migration is complete.
 
