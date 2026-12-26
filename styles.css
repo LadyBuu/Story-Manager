@@ -2477,3 +2477,47 @@ html[data-theme="gumball"] body{background-color:#160d2b;background-image:radial
   border-color:rgba(121,181,43,.2);
 }
 [data-theme="xbox"] ::selection {background:#79b52b;color:#071006}
+
+
+/* Distinct theme-picker symbols: each swatch previews the theme's visual
+   language, not merely its two palette colours. */
+.themegrid .thsw{
+  position:relative;overflow:hidden;isolation:isolate;
+  width:19px;height:19px;border-radius:5px;
+  border:1px solid color-mix(in srgb,var(--theme-accent,#888) 65%,var(--line-strong));
+  background-color:var(--theme-base,#888);
+  background-image:linear-gradient(135deg,var(--theme-base,#888) 0 48%,var(--theme-accent,#fff) 49% 100%);
+  box-shadow:none!important;
+}
+.themegrid .thsw::after{
+  content:"";position:absolute;inset:3px;border:1px solid color-mix(in srgb,var(--theme-accent,#fff) 80%,transparent);
+  border-radius:2px;opacity:.95;
+}
+.themegrid .thsw.sys{background:linear-gradient(90deg,#15171b 0 50%,#f6f4ee 50%);border-radius:50%}
+.themegrid .thsw.sys::after{inset:5px;border-radius:50%;border-color:#9b8c9a}
+.themegrid .thsw-dark,.themegrid .thsw-light{border-radius:50%;background-image:linear-gradient(90deg,var(--theme-base) 50%,var(--theme-accent) 50%)}
+.themegrid .thsw-dark::after,.themegrid .thsw-light::after{inset:5px;border-radius:50%}
+.themegrid .thsw-stained-glass{background-image:linear-gradient(90deg,transparent 43%,var(--theme-accent) 44% 51%,transparent 52%),linear-gradient(0deg,transparent 43%,var(--theme-accent) 44% 51%,transparent 52%),linear-gradient(135deg,var(--theme-base) 50%,var(--theme-accent) 51%)}
+.themegrid .thsw-nautical-tile{border-radius:2px;background-image:repeating-linear-gradient(45deg,var(--theme-accent) 0 2px,var(--theme-base) 2px 5px)}
+.themegrid .thsw-xbox{border-radius:50%;background-image:linear-gradient(45deg,transparent 42%,var(--theme-accent) 43% 55%,transparent 56%),linear-gradient(-45deg,transparent 42%,var(--theme-accent) 43% 55%,transparent 56%),linear-gradient(var(--theme-base),var(--theme-base))}
+.themegrid .thsw-office{border-radius:2px;background-image:linear-gradient(90deg,var(--theme-accent) 0 30%,transparent 30%),linear-gradient(0deg,transparent 0 65%,var(--theme-accent) 66% 72%,transparent 73%),linear-gradient(var(--theme-base),var(--theme-base))}
+.themegrid .thsw-orchestrion{border-radius:50%;background-image:repeating-conic-gradient(var(--theme-accent) 0 10deg,var(--theme-base) 10deg 30deg)}
+.themegrid .thsw-illuminated{border-radius:2px;background-image:radial-gradient(circle,var(--theme-accent) 0 2px,transparent 2.5px),linear-gradient(135deg,var(--theme-base),var(--theme-base))}
+.themegrid .thsw-gaslight{border-radius:50%;background-image:radial-gradient(circle at 50% 50%,#f7dfa0 0 2px,var(--theme-accent) 3px 4px,transparent 5px),linear-gradient(var(--theme-base),var(--theme-base))}
+.themegrid .thsw-dada{border-radius:1px;transform:rotate(-8deg);background-image:linear-gradient(35deg,transparent 35%,var(--theme-accent) 36% 58%,transparent 59%),linear-gradient(120deg,var(--theme-base) 50%,#fff 51%)}
+.themegrid .thsw-vaporwave{border-radius:50%;background-image:repeating-linear-gradient(0deg,var(--theme-accent) 0 1px,transparent 1px 4px),linear-gradient(90deg,#6d48db,#f35ab7)}
+.themegrid .thsw-maximal{border-radius:2px;background-image:radial-gradient(circle at 25% 25%,#ffcf36 0 2px,transparent 3px),radial-gradient(circle at 75% 70%,#36c9d4 0 3px,transparent 4px),linear-gradient(135deg,var(--theme-accent),var(--theme-base))}
+.themegrid .thsw-gumball{border-radius:50%;background-image:radial-gradient(circle at 30% 30%,#fff 0 2px,transparent 2.5px),radial-gradient(circle at 70% 70%,#69e7ff 0 3px,transparent 3.5px),linear-gradient(135deg,#7a43e8,#fa68c8)}
+.themegrid .thsw-dating-sim{border-radius:50% 50% 3px 3px;background-image:radial-gradient(circle at 50% 38%,#fff 0 3px,transparent 3.5px),linear-gradient(135deg,#f6a8d7,#9b72e8)}
+.themegrid .thsw-kmt{border-radius:1px;background-image:linear-gradient(45deg,transparent 35%,var(--theme-accent) 36% 62%,transparent 63%),linear-gradient(-45deg,transparent 35%,var(--theme-accent) 36% 62%,transparent 63%),linear-gradient(var(--theme-base),var(--theme-base))}
+.themegrid .thsw-scandal-sheet{border-radius:0;background-image:repeating-linear-gradient(0deg,transparent 0 3px,var(--theme-accent) 3px 4px),linear-gradient(var(--theme-base),var(--theme-base))}
+.themegrid .thsw-caligari{border-radius:0;background-image:linear-gradient(120deg,transparent 35%,var(--theme-accent) 36% 43%,transparent 44%),linear-gradient(65deg,var(--theme-base) 35%,#fff0d0 36% 42%,var(--theme-base) 43%)}
+.themegrid .thsw-brutalist{border-radius:0;border:2px solid #111;background-image:linear-gradient(90deg,transparent 45%,var(--theme-accent) 46% 100%)}
+.themegrid .thsw-gits{border-radius:2px;background-image:repeating-linear-gradient(0deg,var(--theme-accent) 0 1px,transparent 1px 3px),linear-gradient(90deg,transparent 70%,var(--theme-accent) 71% 76%,transparent 77%)}
+.themegrid .thsw-ukiyo-e{border-radius:50% 50% 2px 2px;background-image:radial-gradient(ellipse at 50% 100%,var(--theme-accent) 0 35%,transparent 36%),linear-gradient(var(--theme-base),var(--theme-base))}
+.themegrid .thsw-grotesque{border-radius:2px 50% 2px 50%;background-image:linear-gradient(135deg,transparent 35%,var(--theme-accent) 36% 65%,transparent 66%)}
+.themegrid .thsw-rococo{border-radius:50%;background-image:radial-gradient(circle,transparent 0 3px,var(--theme-accent) 3.5px 5px,transparent 5.5px),linear-gradient(var(--theme-base),var(--theme-base))}
+.themegrid .thsw-choc-cake{border-radius:2px;background-image:repeating-linear-gradient(90deg,var(--theme-accent) 0 2px,transparent 2px 5px),repeating-linear-gradient(0deg,transparent 0 4px,#f5b5d1 4px 5px)}
+.themegrid .thsw-nouveau{border-radius:50% 2px 50% 2px;background-image:radial-gradient(ellipse at 50% 100%,transparent 0 4px,var(--theme-accent) 4.5px 5.5px,transparent 6px),linear-gradient(var(--theme-base),var(--theme-base))}
+.themegrid .thsw-ulk{border-radius:0;background-image:linear-gradient(0deg,transparent 35%,var(--theme-accent) 36% 64%,transparent 65%),linear-gradient(90deg,transparent 35%,var(--theme-accent) 36% 64%,transparent 65%),linear-gradient(var(--theme-base),var(--theme-base))}
+.themegrid .thsw-nature{border-radius:50% 2px 50% 2px;background-image:radial-gradient(ellipse at 30% 70%,#4c8b59 0 3px,transparent 3.5px),linear-gradient(135deg,#dcebd4,#7aa76d)}
