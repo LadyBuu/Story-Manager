@@ -247,3 +247,26 @@ The publishing track is defined in [PUBLISHING_FEATURE_PLAN.md](PUBLISHING_FEATU
 ### Publishing track progress
 
 The original local EPUB-library/IndexedDB design has been explicitly superseded. Phase 0 is being corrected around the existing OneDrive browser, recursive scan/sync, document metadata, reader ordering and export flows. Initial pure source-type helpers and regression coverage distinguish Word sources from read-only EPUB sources. The first OneDrive discovery/registration slice is now implemented: .epub files appear in the OneDrive browser and recursive scan, are registered as ordinary read-only document records, and retain existing metadata. The integrated reader and production PDF workflow remain outstanding; do not claim EPUB reading or deterministic PDF page selection is shipped until browser and live OneDrive tests pass.
+
+
+## Phase 7: Canonical family relationships and cross-app interchange
+
+**Status:** Story Organiser directional family-edge model and Hollow interchange implemented on the working branch; automated and live verification pending. Currents import adapter remains outstanding.
+
+**Goal:** Give Story Organiser and Hollow a clear, loss-aware parentage model aligned with Currents, without collapsing ordinary social relationships into family data or risking a full-world overwrite during partial imports.
+
+Completed source work:
+- Add a project-scoped `familyEdges` collection to Story Organiser, with directional `parentId` / `childId` endpoints and parent type, role, dates, status, notes and source.
+- Migrate legacy parent/child labels from character `rels` to directional edges idempotently. Preserve original `rels` records and mark parent type unknown when the old record does not establish it.
+- Read parentage from family edges in the family-tree text and visualiser. Continue to derive siblings from shared parents and retain partner / explicit sibling relationships in the social graph.
+- Add parent-child link controls to the character profile and clean up incident edges when a character is deleted.
+- Include family edges in project backups, undo snapshots and Hollow export/import. Map edge endpoints through external character IDs instead of assuming Story and Hollow IDs match.
+- Document the model and add focused regression tests.
+
+Remaining work:
+- Add a safe, merge-only Currents import path for Story character and family transfer data. Do not pass a partial transfer file to Currents' existing full-envelope importer, which replaces the in-memory master dataset.
+- Confirm the exact supported mapping for parent types (Story's biological/adoptive/step/foster/unknown versus Currents' biological/legal/social) and report any mapping that cannot be represented without changing meaning.
+- Test repeated imports, duplicate names, partial character selection, missing edge endpoints, legacy projects, deletion, undo, backup/restore and OneDrive persistence.
+- Verify the UI in a browser and confirm the Hollow and Currents round trips against disposable copies of real project data.
+
+**Exit criteria:** Existing social relationships remain intact; family links round-trip without ID collisions; partial Currents imports cannot replace unrelated world data; automated tests pass; live browser/storage checks are recorded separately from source-level test results.
