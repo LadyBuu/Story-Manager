@@ -2631,7 +2631,7 @@ function familyTreeHtml(chars,focusId){
  });
  var maxRow=Math.max(rows.a3.length,rows.a2.length,rows.a1.length,rows.d1.length,rows.d2.length,rows.d3.length,rows.siblings.length+rows.partners.length,inlawLinks.length,1);
  var sideMax=Math.max(rows.siblings.length,rows.partners.length);
- var w=Math.max(720,(maxRow-1)*190+260,sideMax*260+530,rows.d1.length*150+620,inlawLinks.length*150+260),h=inlawLinks.length?790:680,cx=w/2,cy=340,pos={};pos[focusId]={x:cx,y:cy};
+ var w=Math.max(520,(maxRow-1)*190+260,sideMax*260+160,(rows.d1.length-1)*150+260,(inlawLinks.length-1)*150+260),h=inlawLinks.length?790:680,cx=w/2,cy=340,pos={};pos[focusId]={x:cx,y:cy};
  function spread(list,y,left,right){list.sort(function(a,b){return (ids[a].name||'').localeCompare(ids[b].name||'')});list.forEach(function(id,i){pos[id]={x:list.length===1?(left+right)/2:left+(right-left)*i/Math.max(1,list.length-1),y:y}})}
  // Partners and siblings need positions before ancestor groups are ordered.
  // This lets each parent group sit above the centre of its recorded children.
