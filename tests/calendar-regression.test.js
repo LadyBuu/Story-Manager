@@ -147,8 +147,9 @@ test('both app documents load the shared engines and parse their inline scripts'
     const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
       .filter(match => !/\bsrc\s*=/.test(match[1]))
       .map(match => match[2]).filter(source => source.trim());
-    assert.equal(scripts.length, 1, file + ' should have one inline application script');
-    new vm.Script(scripts[0], { filename: file + ' inline script' });
+    const appScripts = scripts.filter(source => source.length > 1000);
+    assert.equal(appScripts.length, 1, file + ' should have one substantial inline application script');
+    scripts.forEach((source, index) => new vm.Script(source, { filename: file + ' inline script ' + index }));
   }
 });
 test('main and standalone calendars retain the same birthday-link lifecycle', () => {
