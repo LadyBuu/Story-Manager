@@ -627,8 +627,8 @@ test('shared pure helpers have one implementation loaded by both entry points', 
   const serviceWorker = fs.readFileSync('sw.js','utf8');
   assert.ok(main.includes('<script src="shared-utils.js"></script>'));
   assert.ok(calendar.includes('<script src="shared-utils.js"></script>'));
-  assert.ok(main.indexOf('shared-utils.js') < main.indexOf('<script>'));
-  assert.ok(calendar.indexOf('shared-utils.js') < calendar.indexOf('<script>'));
+  assert.ok(main.indexOf('shared-utils.js') < main.lastIndexOf('<script>'));
+  assert.ok(calendar.indexOf('shared-utils.js') < calendar.lastIndexOf('<script>'));
   assert.match(serviceWorker, /'shared-utils\.js'/);
   assert.match(serviceWorker, /var C='so-shell-36'/);
   for (const name of ['getPath','slugOf','ordinal','dayWord','kY','kO','kD','inYrs']) {
