@@ -9,8 +9,10 @@ const vm = require('node:vm');
 const html = fs.readFileSync('index.html', 'utf8');
 const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .filter(m => !/\bsrc\s*=/.test(m[1])).map(m => m[2]).filter(s => s.trim());
-assert.equal(scripts.length, 1, 'main app should have one inline application script');
-const source = scripts[0];
+const appScripts = scripts.filter(s => s.length > 1000);
+assert.equal(appScripts.length, 1, 'main app should have one substantial inline application script');
+scripts.forEach((s, i) => new vm.Script(s, { filename: 'index.html inline script ' + i }));
+const source = appScripts[0];
 
 function declaration(name) {
   const re = new RegExp('\\bfunction\\s+' + name + '\\s*\\(');
