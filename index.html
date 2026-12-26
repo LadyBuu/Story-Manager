@@ -3378,7 +3378,8 @@ async function pdfDownload(){
 }
 function nameHistoryField(entry,side,key,label){
   var value=side==='meta'?entry[key]:(entry[side]&&entry[side][key]);
-  var type=side==='meta'&&key==='date'?'date':side==='meta'&&key==='year'?'number':'text';
+  var isoDate=!value||/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value));
+  var type=side==='meta'&&key==='date'?(isoDate?'date':'text'):side==='meta'&&key==='year'?'number':'text';
   return '<label class="lab">'+label+'<input class="in" type="'+type+'" data-nh="'+esc(entry.id)+'|'+(side==='meta'?'meta':side)+'|'+key+'" value="'+esc(value==null?'':value)+'"></label>';
 }
 function nameHistoryModal(){
@@ -3397,7 +3398,7 @@ function nameHistoryModal(){
       '<label class="lab">Notes<textarea class="in" rows="2" data-nh="'+esc(entry.id)+'|meta|notes">'+esc(entry.notes||'')+'</textarea></label>'+
       '<div class="actions"><button class="btn sm danger" data-act="name-history-delete" data-id="'+c.id+'" data-entry="'+esc(entry.id)+'">Delete record</button></div></details>';
   }).join('');
-  return '<h2>Full name history</h2><p class="hint">Current name: <b>'+esc(currentLabel)+'</b>. Historical records never overwrite current character fields. Add each transition with its complete before-and-after snapshots.</p>'+
+  return '<h2>Full name history</h2><p class="hint">Current name: <b>'+esc(currentLabel)+'</b>. Historical records never overwrite current character fields. Add each transition with its complete before-and-after snapshots. Records are shown oldest to newest; undated records appear last.</p>'+
     (rows||'<p class="hint">No name changes recorded.</p>')+
     '<div class="actions"><button class="btn" data-act="close">Done</button><button class="btn primary" data-act="name-history-add" data-id="'+c.id+'">Add name change</button></div>';
 }
@@ -4384,7 +4385,7 @@ function hollowName(c){
   if(dp.alias&&c.alias)parts.push('('+c.alias+')');
   return parts.join(' ')||[c.firstName,c.lastName].filter(Boolean).join(' ')||c.nickname||c.alias||'';
 }
-var HOL_KNOWN=['id','firstName','middleName','lastName','nickname','alias','previousNames','displayParts','nameFormat','birthYear','deceased','deathYear','deathCause','deathAge','eyes','hair','skin','height','weight','build','appearanceNotes','gender','attraction','sexuality','specialty','combatNotes','hp','mp','stats','magic','weapons','specialMoves','personality','mode','notes','portrait'];
+var HOL_KNOWN=['id','firstName','middleName','lastName','nickname','alias','previousNames','nameHistory','displayParts','nameFormat','birthYear','deceased','deathYear','deathCause','deathAge','eyes','hair','skin','height','weight','build','appearanceNotes','gender','attraction','sexuality','specialty','combatNotes','hp','mp','stats','magic','weapons','specialMoves','personality','mode','notes','portrait'];
 function mapHollow(c){
   var j=function(x){return x==null?x:JSON.parse(JSON.stringify(x))}, o={extId:c.id||''};
   HOL_KNOWN.forEach(function(k){if(k!=='id'&&c[k]!==undefined)o[k]=j(c[k])});
