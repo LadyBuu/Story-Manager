@@ -2639,7 +2639,7 @@ function familyTreeHtml(chars,focusId){
    group.sort(function(a,b){var ra=parentLabels[a+'|'+(children[a]||[]).filter(function(x){return allowed[x]} )[0]]||'parent',rb=parentLabels[b+'|'+(children[b]||[]).filter(function(x){return allowed[x]} )[0]]||'parent';var rank=function(x){return x==='mother'?0:x==='father'?1:2};return rank(ra)-rank(rb)||(ids[a].name||'').localeCompare(ids[b].name||'')});groups.push(group);
   });
   groups.sort(function(a,b){var childX=function(g){var xs=[];g.forEach(function(p){(children[p]||[]).forEach(function(c){if(allowed[c]&&pos[c])xs.push(pos[c].x)})});return xs.length?xs.reduce(function(x,v){return x+v},0)/xs.length:Infinity};return childX(a)-childX(b)||((ids[a[0]].name||'').localeCompare(ids[b[0]].name||''))});
-  var ordered=[];groups.forEach(function(g){ordered=ordered.concat(g)});spread(ordered,y,110,w-110);
+  var ordered=[];groups.forEach(function(g){ordered=ordered.concat(g)});ordered.forEach(function(id,i){pos[id]={x:ordered.length===1?w/2:110+(w-220)*i/Math.max(1,ordered.length-1),y:y}});
  }
  // Work from the focused generation upwards so every parent row has positioned children.
  spreadParentGroups(rows.a1,[focusId].concat(rows.siblings),235);
