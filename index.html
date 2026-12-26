@@ -3555,17 +3555,17 @@ function settingsModal(){
     ['dark','Dark','#100e11','#c9809a'],['light','Light','#f6e9ee','#a8466f'],
     ['stained-glass','Stained Glass','#0a1520','#5ee8ff'],['nautical-tile','Nautical','#E4EAF0','#1F4A8A'],
     ['xbox','Xbox','#07130d','#79b52b'],['office','Spreadsheet','#e9eee9','#217346'],
-    ['orchestrion','Orchestrion','#1F1410','#A82C2C'],['illuminated','Illuminated','#F4EBD5','#2E4D7B'],
+    ['orchestrion','Orchestrion','#1F1410','#D97736'],['illuminated','Illuminated','#F4EBD5','#2E4D7B'],
     ['gaslight','Gaslight','#1A1A22','#D4B56C'],['dada','Dada','#E8E5DF','#D4A32A'],
     ['vaporwave','Vaporwave','#100b24','#ff4fd8'],['maximal','Kitsch','#fff0fb','#ff2ea6'],
     ['gumball','Gumball','#160d2b','#ff79c8'],['dating-sim','Otome','#f7efff','#e653c5'],
-    ['kmt','KMT','#000000','#A30000'],['scandal-sheet','Scandal','#d8c77f','#9f2925'],
-    ['caligari','Caligari','#08090d','#d4473e'],['brutalist','Brutalist','#E6E6E6','#FF3300'],
+    ['kmt','KMT','#000000','#E63946'],['scandal-sheet','Scandal','#d8c77f','#9f2925'],
+    ['caligari','Caligari','#08090d','#E6B84A'],['brutalist','Brutalist','#E6E6E6','#FF3300'],
     ['gits','GITS','#07080c','#ff1a8c'],['ukiyo-e','Ukiyo-e','#F4EAD5','#234F70'],
-    ['grotesque','Grotesque','#0d0a0a','#7A2424'],['rococo','Rococo','#E8F0F2','#527F96'],
-    ['choc-cake','Cake','#2A0B1F','#FF0000'],['nouveau','Nouveau','#f4ebd8','#c45c34'],
-    ['ulk','ULK','#0a0000','#ff0000'],['nature','Nature','#DDE8D8','#C982A0']];
-  h+='<div class="sec"><h3>Theme</h3><div class="themegrid" role="group" aria-label="Theme">'+THEMES.map(function(v){return '<button data-act="theme" data-v="'+v[0]+'" title="'+esc(v[1])+'" aria-pressed="'+(t===v[0])+'"'+(v[0]==='system'?' style="grid-column:1/-1"':'')+'>'+(v[2]?'<i class="thsw thsw-'+v[0]+'" aria-hidden="true" style="--theme-base:'+v[2]+';--theme-accent:'+v[3]+'"></i>':'<i class="thsw sys"></i>')+'<span class="tn">'+esc(v[1])+'</span></button>'+(v[0]==='system'?'<div class="thcol">Dark</div><div class="thcol">Light</div>':'')}).join('')+'</div></div>';
+    ['grotesque','Grotesque','#0d0a0a','#8B5CF6'],['rococo','Rococo','#E8F0F2','#527F96'],
+    ['choc-cake','Cake','#2A0B1F','#FF5C8A'],['nouveau','Nouveau','#f4ebd8','#c45c34'],
+    ['ulk','ULK','#0a0000','#FF8A00'],['nature','Nature','#DDE8D8','#4B9B72']];
+  h+='<div class="sec"><h3>Theme</h3><div class="themegrid" role="group" aria-label="Theme">'+THEMES.map(function(v){return '<button data-act="theme" data-v="'+v[0]+'" title="'+esc(v[1])+'" aria-pressed="'+(t===v[0])+'"'+(v[0]==='system'?' style="grid-column:1/-1"':'')+'>'+(v[2]?'<i class="thsw" style="background:'+v[2]+';box-shadow:inset -7px 0 0 '+v[3]+'"></i>':'<i class="thsw sys"></i>')+'<span class="tn">'+esc(v[1])+'</span></button>'+(v[0]==='system'?'<div class="thcol">Dark</div><div class="thcol">Light</div>':'')}).join('')+'</div></div>';
   if(p){
     h+='<div class="sec"><h3>This project</h3><label class="lab" for="sp-n">Name</label><input class="in" id="sp-n" data-bind="projects:'+p.id+':name" value="'+esc(p.name)+'">'+
       '<label class="lab" for="sp-f" style="margin-top:12px">OneDrive folder link</label><input class="in" id="sp-f" data-bind="projects:'+p.id+':folderUrl" value="'+esc(p.folderUrl||'')+'" placeholder="Optional. Adds an OneDrive button to Documents" inputmode="url">'+
