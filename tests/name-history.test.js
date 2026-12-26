@@ -40,6 +40,11 @@ test('migration preserves legacy previous-name metadata', () => {
     assert.equal(history.entries[1].year, 1998);
     assert.equal(history.entries[1].reason, 'marriage');
     assert.equal(history.entries[1].notes, 'recorded');
+    const preserved = H.migrate({ previousNames: [
+        { id: 'legacy-id-7', name: 'Prior Identity', kind: 'birth-name', year: 1975 }
+    ] });
+    assert.equal(preserved.entries[0].id, 'legacy-id-7');
+    assert.equal(preserved.entries[0].kind, 'birth-name');
 });
 test('editing and removing history never changes current character-name fields', () => {
     const H = loadModel();
