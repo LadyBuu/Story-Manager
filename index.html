@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <title>Story Organiser</title>
 <script src="config.js"></script>
+<script src="js/name-history.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;family=Instrument+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&amp;family=Shippori+Mincho:wght@500;700&amp;family=Josefin+Sans:wght@300;400;600&amp;family=Cinzel:wght@500;700&amp;family=UnifrakturMaguntia&amp;family=Oswald:wght@500;700&amp;family=VT323&amp;family=Comic+Neue:wght@400;700&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -93,7 +94,7 @@ function normChar(c){
   c.stats=c.stats||{};STATK.forEach(function(k){if(c.stats[k]==null||c.stats[k]==='')c.stats[k]=10});
   c.magic=c.magic||{};MAGIC.forEach(function(k){if(c.magic[k]==null||c.magic[k]==='')c.magic[k]=0});
   c.personality=c.personality||{};
-  c.weapons=c.weapons||[];c.previousNames=c.previousNames||[];
+  c.weapons=c.weapons||[];c.previousNames=c.previousNames||[];if(window.CharacterNameHistory)c.nameHistory=window.CharacterNameHistory.migrate(c);
   c.specialMoves=c.specialMoves||{};c.specialMoves.physical=c.specialMoves.physical||[];c.specialMoves.magical=c.specialMoves.magical||[];
   [c.weapons,c.previousNames,c.specialMoves.physical,c.specialMoves.magical].forEach(function(a){a.forEach(function(x){if(!x.id)x.id='a'+uid()})});
   return c;
@@ -143,7 +144,7 @@ function characterListName(c){
 }
 function charHay(c){
   var p=c.personality||{};
-  return [c.name,c.role,c.firstName,c.middleName,c.lastName,c.nickname,c.alias,c.specialty,c.gender,c.build].concat(Object.keys(p).map(function(k){return p[k]})).join(' ').toLowerCase();
+  var history=c.nameHistory&&Array.isArray(c.nameHistory.entries)?c.nameHistory.entries.reduce(function(a,e){return a.concat([e.from&&e.from.display,e.to&&e.to.display,e.from&&e.from.first,e.to&&e.to.first,e.from&&e.from.middle,e.to&&e.to.middle,e.from&&e.from.last,e.to&&e.to.last,e.from&&e.from.nickname,e.to&&e.to.nickname,e.from&&e.from.alias,e.to&&e.to.alias]);},[]):[];return [c.name,c.role,c.firstName,c.middleName,c.lastName,c.nickname,c.alias,c.specialty,c.gender,c.build].concat(c.previousNames||[],history,Object.keys(p).map(function(k){return p[k]})).join(' ').toLowerCase();
 }
 var nameOf=function(c,id){var o=byId(c,id);if(!o)return '';var n=o.name||o.title||'';if(c==='characters'&&o.nickname&&n){var nick=String(o.nickname).trim().replace(/^[\u0022\u0027\u201c\u201d\u2018\u2019]+|[\u0022\u0027\u201c\u201d\u2018\u2019]+$/g,'');if(nick){[['"','"'],['“','”'],["'","'"],['‘','’']].forEach(function(q){n=n.split(q[0]+nick+q[1]).join(nick)})}}return n};
 var proj=function(){return byId('projects',S.pid)};
