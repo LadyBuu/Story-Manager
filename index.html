@@ -4396,6 +4396,7 @@ function hollowModal(){
 }
 function holGo(){
   var m=S.modal, u=snap(), added=0, updated=0, idMap={};
+  m.rows.forEach(function(r){if(r.c&&r.c.id&&r.ex)idMap[r.c.id]=r.ex.id});
   withBulk(function(){
     m.rows.forEach(function(r){
       if(!r.on)return;
