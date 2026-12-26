@@ -64,7 +64,7 @@ test('arc visualizer exposes arc columns, chapter summaries, editable dates and 
   assert.match(source, /'arc-viz-select':function\(el\)/);
   assert.match(source, /document\.addEventListener\('drop'/);
   assert.match(source, /rdMoveTo\(key,at\)/);
-  assert.match(source, /<details class="arc-viz-summary"><summary>Summary<\/summary>/);
+  assert.match(source, /<details class="arc-viz-summary"><summary aria-label="Expand chapter summary" title="Expand summary">/);
   assert.match(source, /requestAnimationFrame\(function\(\)/);
   const css = fs.readFileSync('styles.css','utf8');
   assert.match(css, /\.arc-viz-board\s*\{[^}]*display:grid/s);
