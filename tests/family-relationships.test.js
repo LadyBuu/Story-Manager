@@ -59,4 +59,11 @@ test('family-tree text reads parentage from familyEdges, not social rels',()=>{
   assert.match(result,/Children: Child/);
   assert.doesNotMatch(result,/Spouses \/ partners: Parent/);
 });
+test('tapping a family-tree character keeps focus in the tree instead of opening the detail pane',()=>{
+  const match=source.match(/'family-focus':function\(el\)\{([^}]*)\}/);
+  assert.ok(match,'family-focus action must exist');
+  assert.match(match[1],/S\.charTreeFocus=el\.dataset\.id/);
+  assert.match(match[1],/S\.sel=null/);
+  assert.doesNotMatch(match[1],/S\.sel=el\.dataset\.id/);
+});
 console.log('\n'+passed+' family relationship tests passed.');
