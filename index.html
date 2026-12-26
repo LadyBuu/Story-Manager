@@ -3014,7 +3014,7 @@ function docCard(d){
   h+=typeGrid(d);
   h+='<label class="ck"><input type="checkbox" data-change="in-order" data-id="'+d.id+'"'+(inOrder(d)?' checked':'')+'>Include in reading order and timeline'+(AUX_KINDS.indexOf(kindOf(d))>-1&&d.inOrder==null?' <small>(left out by default for '+esc(kindLabel(d.kind)).toLowerCase()+')</small>':'')+'</label>';
   if(S.view!=='research'&&f.sourceType!=='epub'&&f.sourceType!=='pdf')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="doc-export-word" data-id="'+d.id+'">Word export</button><button class="btn sm" data-act="doc-export-md" data-id="'+d.id+'">Markdown export</button><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">PDF export</button></div>';else if(S.view!=='research'&&isPdfSource(d))h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="doc-export-md" data-id="'+d.id+'">Markdown export</button><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">Export all PDF pages</button></div>';else if(S.view!=='research'&&f.sourceType==='epub')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">PDF export</button></div>';
-  h+='<div class="openrow">'+(f.sourceType==='epub'||f.sourceType==='pdf'?'<span class="hint">Read-only '+(f.sourceType==='pdf'?'PDF':'EPUB')+' source</span>'+(inOrder(d)||S.view==='research'?'<button class="btn primary" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''):(url?'<a class="btn primary wide" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+ic('open')+'Open in Word</a><button class="btn" data-act="copy-link" data-id="'+d.id+'">Copy link</button>':'<button class="btn primary wide" disabled>'+ic('open')+'Open in Word</button>')+(inOrder(d)||S.view==='research'?'<button class="btn" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''))+'</div>';
+  h+='<div class="openrow">'+(f.sourceType==='epub'||f.sourceType==='pdf'?'<span class="hint">Read-only '+(f.sourceType==='pdf'?'PDF':'EPUB')+' source</span>'+(inOrder(d)||S.view==='research'||isPdfSource(d)?'<button class="btn primary" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''):(url?'<a class="btn primary wide" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+ic('open')+'Open in Word</a><button class="btn" data-act="copy-link" data-id="'+d.id+'">Copy link</button>':'<button class="btn primary wide" disabled>'+ic('open')+'Open in Word</button>')+(inOrder(d)||S.view==='research'?'<button class="btn" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''))+'</div>';
   h+='<label class="lab" for="u-'+d.id+'">'+(f.sourceType==='epub'||f.sourceType==='pdf'?'Source link':'Word link')+'</label><input class="in" id="u-'+d.id+'" data-bind="documents:'+d.id+':file.url" value="'+esc(f.url||'')+'" placeholder="Paste the OneDrive link to this file" inputmode="url">';
   h+='<div class="fgrid">'+
     posInput(d,'order','rp-','Reading order',rp,n)+
@@ -4681,12 +4681,13 @@ clear:function(el){
   var data=el&&el.dataset||{},ref=data.id?(data.hid?itemRef('chapter',data.hid,data.id):itemRef('document',data.id)):null;
   var resolved=resolveItemRef(ref),items=rdItems(),key=ref?(data.id+'|'+(data.hid||'')):'';
   var hit=resolved&&items.find(function(x){return rdKey(x)===key})||items.find(function(x){return x.d.id===data.id&&(!data.hid||(x.h&&kin(x.d,x.h).some(function(k){return k.id===data.hid})))});
-  if(!hit&&data.id){var direct=byId('documents',data.id);if(direct&&!isTrashed(direct)&&AUX_KINDS.indexOf(kindOf(direct))>-1){var directChapters=chapters(direct);RD.extraItems=directChapters.length?directChapters.map(function(h){return {d:direct,h:h}}):[{d:direct,h:null}];items=RD.extraItems;hit=items.find(function(x){return rdKey(x)===key})||items[0]}}else if(hit)RD.extraItems=null;
+  if(!hit&&data.id){var direct=byId('documents',data.id);if(direct&&!isTrashed(direct)&&(AUX_KINDS.indexOf(kindOf(direct))>-1||isPdfSource(direct))){var directChapters=chapters(direct);RD.extraItems=directChapters.length?directChapters.map(function(h){return {d:direct,h:h}}):[{d:direct,h:null}];items=RD.extraItems;hit=items.find(function(x){return rdKey(x)===key})||items[0]}}else if(hit)RD.extraItems=null;
   if(!hit&&!items.length){toast('Nothing in the reading order yet.');return}
   if(data.first&&items.length){RD.key=rdKey(items[0]);RD.open=true;if(S.modal)closeModal();renderReader();return}
   RD.key=hit?rdKey(hit):(RD.key&&items.some(function(x){return rdKey(x)===RD.key})?RD.key:rdKey(items[0]));RD.open=true;closeModal&&S.modal&&closeModal();renderReader();
 },
 'read-close':function(){RD.order=false;rdClose()},
+'read-pdf-page':function(el){RD.pdfPage=Math.max(1,Math.min(RD.pdfDoc&&RD.pdfDoc.numPages||1,(Number(RD.pdfPage)||1)+(Number(el.dataset.v)||0)));renderReader();},
 'read-epub-prev':function(){if(RD.epubRendition)RD.epubRendition.prev().catch(function(){toast('Could not turn to the previous EPUB section.')})},
 'read-epub-next':function(){if(RD.epubRendition)RD.epubRendition.next().catch(function(){toast('Could not turn to the next EPUB section.')})},
 'read-order':function(){RD.order=!RD.order;renderReader(true)},
@@ -5724,7 +5725,7 @@ $('#fileExtract').addEventListener('change',function(){
 
 
 /* ---------- live reader: text is read on demand and never stored ---------- */
-var RDP={}, RDF={}, RD={pdfUrl:'',open:false,key:'',meta:false,tok:0,err:'',target:'',tkey:'',kind:'Revision',epubKey:'',epubBook:null,epubRendition:null,epubToc:[],extraItems:null};
+var RDP={}, RDF={}, RD={pdfUrl:'',pdfDoc:null,pdfDocId:'',pdfPage:1,open:false,key:'',meta:false,tok:0,err:'',target:'',tkey:'',kind:'Revision',epubKey:'',epubBook:null,epubRendition:null,epubToc:[],extraItems:null};
 function rdEpubDestroy(){try{if(RD.epubRendition&&RD.epubRendition.destroy)RD.epubRendition.destroy()}catch(e){}try{if(RD.epubBook&&RD.epubBook.destroy)RD.epubBook.destroy()}catch(e){}RD.epubBook=null;RD.epubRendition=null;RD.epubKey='';RD.epubToc=[]}
 function rdEpubTocRows(rows,depth,out){(rows||[]).forEach(function(x){out.push({label:Array(depth+1).join('　')+(x.label||x.title||x.href||'Section'),href:x.href});if(x.subitems)rdEpubTocRows(x.subitems,depth+1,out)})}
 async function rdEpubRender(d,pg,tok){
@@ -5941,7 +5942,7 @@ async function renderReader(keepScroll){
   if(!items.length){el.hidden=false;el.innerHTML='<div class="rd-top"><button class="icb" data-act="read-close" aria-label="Close reader">'+ic('x')+'</button><div class="rd-t"><b>Nothing to read yet</b></div></div><div class="rd-art"><div class="rd-pg"><p>Add Word files that are in the reading order, then come back.</p></div></div>';return}
   var i=rdPos(items), it=items[i], d=it.d, tok=++RD.tok, sz=rdSize();
   if(RD.epubKey&&(it.arcPage||!d.file||d.file.sourceType!=='epub'||RD.epubKey!==d.id))rdEpubDestroy();
-  if(RD.tkey!==rdKey(it)){RD.tkey=rdKey(it);RD.target=''}
+  if(RD.tkey!==rdKey(it)){RD.tkey=rdKey(it);RD.target='';RD.pdfPage=1;}
   RD.key=rdKey(it);
   var sel='<select class="in" data-change="read-sel" aria-label="Jump to a chapter">';
   var lastD=null, gk=function(x){return rdChron()?String(x.ek==null?'none':x.ek):x.d.id};items.forEach(function(x,j){if(gk(x)!==lastD){if(lastD!==null)sel+='</optgroup>';sel+='<optgroup label="'+esc(rdChron()?(x.ek!=null?keyLong(x.ek):'No date'):(x.d.title||'Untitled'))+'">';lastD=gk(x)}sel+='<option value="'+esc(rdKey(x))+'"'+(j===i?' selected':'')+'>'+esc(x.arcPage?(x.arcPage.title||x.arcPage.arcName||'Arc page'):(x.h?x.h.title:(x.d.title||'Whole file')))+'</option>'});sel+='</optgroup></select>';
@@ -5954,8 +5955,32 @@ async function renderReader(keepScroll){
   el.innerHTML=head+'<div class="rd-main"><div class="rd-art" tabindex="-1"><div class="rd-pg" style="font-size:'+sz+'px"><p class="hint">Reading…</p></div></div><aside class="rd-meta"'+(RD.meta?'':' hidden')+'>'+rdAside(it)+'</aside></div>'+foot;
   var art=$('#reader .rd-art'), pg=$('#reader .rd-pg');
   if(RD.order){pg.innerHTML=rdOrderHtml(items,i);pg.style.fontSize='';art.scrollTop=top;return}
-  if(!it.arcPage&&d.file&&d.file.sourceType==='pdf'){
-    pg.innerHTML='<p class="hint">Loading PDF…</p>';try{var odPdf=d.file.od,storedPdf=odPdf?null:await sourceGet(d.id),pdfBlob;if(odPdf){var pdfRes=await gfetch(odPath(odPdf)+'/content');if(!pdfRes.ok)throw new Error('OneDrive could not provide this PDF.');pdfBlob=await pdfRes.blob()}else pdfBlob=storedPdf&&storedPdf.blob;if(!pdfBlob)throw new Error('PDF is unavailable. Re-import it to restore the file.');if(RD.pdfUrl)URL.revokeObjectURL(RD.pdfUrl);RD.pdfUrl=URL.createObjectURL(pdfBlob);pg.innerHTML='<iframe title="'+esc(d.title||'PDF')+'" src="'+esc(RD.pdfUrl)+'#toolbar=1&navpanes=0" style="width:100%;height:78vh;border:0;background:#fff"></iframe>'}catch(e){pg.innerHTML='<p class="hint">'+esc(e.message||'Could not open PDF.')+'</p>'}art.scrollTop=0;return;
+  if(!it.arcPage&&isPdfSource(d)){
+    pg.innerHTML='<p class="hint">Loading PDF…</p>';
+    try{
+      if(!window.pdfjsLib)throw new Error('The PDF reader library did not load. Check your connection and refresh.');
+      if(!RD.pdfDoc||RD.pdfDocId!==d.id){
+        var odPdf=d.file&&d.file.od,pdfBlob=null;
+        if(odPdf&&odPdf.id){var pdfRes=await gfetch(odPath(odPdf)+'/content');if(!pdfRes.ok)throw new Error('OneDrive could not provide this PDF (HTTP '+pdfRes.status+').');pdfBlob=await pdfRes.blob()}
+        else{var storedPdf=await sourceGet(d.id);pdfBlob=storedPdf&&storedPdf.blob}
+        if(!pdfBlob)throw new Error('PDF is unavailable. Re-import it to restore the file.');
+        RD.pdfDoc=await window.pdfjsLib.getDocument({data:await pdfBlob.arrayBuffer()}).promise;RD.pdfDocId=d.id;
+      }
+      var pageNo=Math.max(1,Math.min(RD.pdfDoc.numPages,Number(RD.pdfPage)||1));RD.pdfPage=pageNo;
+      var pdfPage=await RD.pdfDoc.getPage(pageNo),viewport=pdfPage.getViewport({scale:1.35}),canvas=document.createElement('canvas');
+      canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);canvas.style.cssText='display:block;width:100%;height:auto;background:#fff;margin:0 auto 14px;box-shadow:0 2px 12px rgba(0,0,0,.12)';
+      pg.innerHTML='<div class="actions" style="justify-content:space-between;margin-bottom:12px"><button class="btn sm" data-act="read-pdf-page" data-v="-1"'+(pageNo<=1?' disabled':'')+'>Previous page</button><span class="hint">Page '+pageNo+' of '+RD.pdfDoc.numPages+'</span><button class="btn sm" data-act="read-pdf-page" data-v="1"'+(pageNo>=RD.pdfDoc.numPages?' disabled':'')+'>Next page</button></div><div class="pdf-reader-page"></div><div class="pdf-reader-text"><h3>Selectable text</h3><p class="hint">Text extracted from this page for comfortable reading and copying.</p></div>';
+      pg.querySelector('.pdf-reader-page').appendChild(canvas);
+      await pdfPage.render({canvasContext:canvas.getContext('2d'),viewport:viewport}).promise;
+      var tc=await pdfPage.getTextContent(),rows=[],line=null,lastY=null;
+      (tc.items||[]).forEach(function(item){var txt=String(item.str||'').trim();if(!txt)return;var y=item.transform&&item.transform[5]||0;if(lastY!==null&&Math.abs(y-lastY)>2){if(line)rows.push(line);line=''}line=(line?line+' ':'')+txt;lastY=y});
+      if(line)rows.push(line);
+      var textWrap=pg.querySelector('.pdf-reader-text');
+      if(rows.length){var body=document.createElement('div');body.className='pdf-reader-copy';rows.forEach(function(txt){var para=document.createElement('p');para.textContent=txt;body.appendChild(para)});textWrap.appendChild(body)}
+      else{var noText=document.createElement('p');noText.className='hint';noText.textContent='No selectable text was found on this page. The rendered page above is still available; scanned PDFs may need OCR for searchable text.';textWrap.appendChild(noText)}
+      pdfPage.cleanup();
+    }catch(e){pg.innerHTML='<p class="hint">'+esc(e.message||'Could not open PDF.')+'</p><button class="btn" data-act="read-reload">Try again</button>'}
+    art.scrollTop=0;return;
   }
   if(!it.arcPage&&d.file&&d.file.sourceType==='epub'){
     pg.innerHTML='<div class="rd-epub-status" id="rdEpubStatus" role="status">Loading EPUB from OneDrive…</div><select class="in" id="rdEpubToc" data-change="read-epub-toc" aria-label="EPUB table of contents" hidden></select><div id="rdEpubViewport" class="rd-epub-viewport" aria-label="EPUB book contents"></div>';
