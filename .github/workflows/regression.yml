@@ -16,6 +16,8 @@ jobs:
           node-version: 20
       - name: Run calendar regressions
         run: node tests/calendar-regression.test.js
+      - name: Run name history regressions
+        run: node --test tests/name-history.test.js
       - name: Run story workflow regressions
         run: node tests/story-workflows.test.js
       - name: Run family relationship regressions

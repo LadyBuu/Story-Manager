@@ -3407,7 +3407,7 @@ async function pdfDownload(){
 }
 function nameHistoryField(entry,side,key,label){
   var value=side==='meta'?entry[key]:(entry[side]&&entry[side][key]);
-  var isoDate=!value||/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value));
+  var isoDate=!value||/^\d{4}-\d{2}-\d{2}$/.test(String(value));
   var type=side==='meta'&&key==='date'?(isoDate?'date':'text'):side==='meta'&&key==='year'?'number':'text';
   return '<label class="lab">'+label+'<input class="in" type="'+type+'" data-nh="'+esc(entry.id)+'|'+(side==='meta'?'meta':side)+'|'+key+'" value="'+esc(value==null?'':value)+'"></label>';
 }
