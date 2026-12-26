@@ -4609,7 +4609,7 @@ clear:function(el){
 },
 'name-history-add':function(el){
   var c=byId('characters',el.dataset.id);if(!c||!window.CharacterNameHistory)return;
-  c.nameHistory=window.CharacterNameHistory.append(c.nameHistory,{from:window.CharacterNameHistory.current(c),to:{},reason:'unspecified',kind:'name-change'});
+  c.nameHistory=window.CharacterNameHistory.append(c.nameHistory,{id:uid(),from:window.CharacterNameHistory.current(c),to:{},reason:'unspecified',kind:'name-change'});
   save('characters',c,true);renderModal();renderDetail();
 },
 'name-history-delete':function(el){
