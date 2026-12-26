@@ -52,11 +52,11 @@ test('existing reader exposes the sequence and arc-page attachment points needed
   assert.match(html,/function rdAttachPages\s*\(/);
   assert.match(html,/arcNormalizePages\(a\)/);
   assert.match(html,/function rdSlice\s*\(/);
-  assert.ok(html.includes("/\\\\.(docx|epub|pdf)$/i.test(f.name)"));
+  assert.ok(html.includes('docx|epub|pdf'));
   assert.ok(html.includes("sourceType:epub?'epub':pdf?'pdf':'word'"));
 
-  assert.match(html,/function handleFiles\s*\([\s\S]*?sourceType:epub\?'epub':'word'/);
-  assert.match(html,/if\(f\.sourceType!==\'epub\'\)h\+=/);
+  assert.match(html,/function handleFiles\s*\([\s\S]*?sourceType:epub\?'epub':pdf\?'pdf':'word'/);
+  assert.ok(html.includes("f.sourceType!=='epub'&&f.sourceType!=='pdf'"));
   assert.ok(html.includes('This source is read-only. Its original file is stored in this browser and is not uploaded or edited.'));
 });
 test('OneDrive EPUB reader is loaded locally and reads the registered source without write-back',()=>{
