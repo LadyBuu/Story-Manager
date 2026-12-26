@@ -251,7 +251,7 @@ The original local EPUB-library/IndexedDB design has been explicitly superseded.
 
 ## Phase 7: Canonical family relationships and cross-app interchange
 
-**Status:** Story Organiser directional family-edge model, Hollow interchange and a merge-only Currents import adapter are implemented on their respective working branches; automated and live verification pending.
+**Status:** Story Organiser directional family-edge model and Hollow interchange are merged into main; Currents merge-only import is merged into Currents V05 main. Story's calendar, workflow, family and publishing regression suites passed (run 51972431223); Currents Node and Chromium browser-storage suites passed (run 51971889330). Live Story/Hollow round trips remain outstanding.
 
 **Goal:** Give Story Organiser and Hollow a clear, loss-aware parentage model aligned with Currents, without collapsing ordinary social relationships into family data or risking a full-world overwrite during partial imports.
 
@@ -269,4 +269,4 @@ Remaining work:
 - Test repeated imports, duplicate names, partial character selection, missing edge endpoints, legacy projects, deletion, undo, backup/restore and OneDrive persistence.
 - Verify the UI in a browser and confirm the Hollow and Currents round trips against disposable copies of real project data.
 
-**Exit criteria:** Existing social relationships remain intact; family links round-trip without ID collisions; partial Currents imports cannot replace unrelated world data; automated tests pass; live browser/storage checks are recorded separately from source-level test results.
+**Exit criteria:** Existing social relationships remain intact; family links round-trip with external-ID remapping; partial Currents imports cannot replace unrelated world data; automated tests pass. Live Story/Hollow/OneDrive round trips remain a release check and are not represented as completed.
