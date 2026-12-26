@@ -251,7 +251,7 @@ The original local EPUB-library/IndexedDB design has been explicitly superseded.
 
 ## Phase 7: Canonical family relationships and cross-app interchange
 
-**Status:** Story Organiser directional family-edge model and Hollow interchange implemented on the working branch; automated and live verification pending. Currents import adapter remains outstanding.
+**Status:** Story Organiser directional family-edge model, Hollow interchange and a merge-only Currents import adapter are implemented on their respective working branches; automated and live verification pending.
 
 **Goal:** Give Story Organiser and Hollow a clear, loss-aware parentage model aligned with Currents, without collapsing ordinary social relationships into family data or risking a full-world overwrite during partial imports.
 
@@ -264,8 +264,8 @@ Completed source work:
 - Document the model and add focused regression tests.
 
 Remaining work:
-- Add a safe, merge-only Currents import path for Story character and family transfer data. Do not pass a partial transfer file to Currents' existing full-envelope importer, which replaces the in-memory master dataset.
-- Confirm the exact supported mapping for parent types (Story's biological/adoptive/step/foster/unknown versus Currents' biological/legal/social) and report any mapping that cannot be represented without changing meaning.
+- Add a safe, merge-only Currents import path for Story character and family transfer data. The Character Manager's separate Story action uses character/family commands and does not call the full-envelope importer.
+- Map biological/legal/adoptive/social/step/foster parent types explicitly; skip unknown types rather than guessing. Unique-name matching avoids overwriting existing records and ambiguous duplicates are skipped.
 - Test repeated imports, duplicate names, partial character selection, missing edge endpoints, legacy projects, deletion, undo, backup/restore and OneDrive persistence.
 - Verify the UI in a browser and confirm the Hollow and Currents round trips against disposable copies of real project data.
 
