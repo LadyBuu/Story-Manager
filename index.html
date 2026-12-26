@@ -4236,6 +4236,7 @@ function removeEntity(coll,id){
       if(calChanged)save('projects',pr,true);
     }
     pull('documents','characterIds',id);pull('documents','mentionIds',id);pull('events','characterIds',id);
+    S.familyEdges.filter(function(e){return e.parentId===id||e.childId===id}).forEach(function(e){dropDoc('familyEdges',e.id)});
     S.documents.forEach(function(d){if(d.pov===id){d.pov='';save('documents',d,true)}});
     S.characters.forEach(function(c){if((c.rels||[]).some(function(r){return r.other===id})){c.rels=c.rels.filter(function(r){return r.other!==id});save('characters',c,true)}});
   }else if(coll==='locations'){
@@ -4386,7 +4387,7 @@ function hollowModal(){
     return '<label class="chk"><input type="checkbox" data-change="hol-row" data-i="'+i+'"'+(r.on?' checked':'')+'><span><b>'+esc(hollowName(r.c))+'</b>'+(r.ex?'<small>Already here. Ticked means it is updated.</small>':'')+'</span></label>';
   }).join('');
   return '<h2>Import characters</h2><p><b>'+nNew+'</b> new · <b>'+nSame+'</b> already here'+(m.dup?' · '+m.dup+' duplicate'+(m.dup>1?'s':'')+' in the file skipped':'')+'</p>'+
-    '<p class="hint">Tick the ones you want. Characters only go into the character list. Nothing is placed in a scene. Teams, classes and careers are not imported.</p>'+
+    '<p class="hint">Tick the characters to import or update. Family links in the file are imported for selected characters. Teams, classes and careers are not imported.</p>'+
     '<div class="actions" style="justify-content:flex-start;margin:0 0 6px"><button class="btn" data-act="hol-all" data-v="1">All</button><button class="btn" data-act="hol-all" data-v="0">None</button></div>'+
     '<div data-hl style="max-height:38vh;overflow:auto;border-top:1px solid var(--line)">'+list+'</div>'+
     (nSame?'<label class="ck"><input type="checkbox" data-change="hol-ow"'+(m.overwrite?' checked':'')+'>Tick every existing match (overwrite by id or name)</label>':'')+
@@ -5593,10 +5594,10 @@ $('#fileBackup').addEventListener('change',function(){
   var files=[].slice.call(this.files||[]);this.value='';if(!files.length)return;
   Promise.all(files.map(function(f){return new Promise(function(ok){var r=new FileReader();r.onload=function(){ok(String(r.result))};r.onerror=function(){ok('')};r.readAsText(f)})})).then(function(ts){
     if(ts.length===1){restoreBackup(ts[0]);return}
-    var all=[],full=0;ts.forEach(function(t){try{var j=JSON.parse(t);if(j&&j.app==='story-organiser'){full++;return}var l=holChars(j);if(l)all=all.concat(l)}catch(e){}});
+    var all=[],allEdges=[],full=0;ts.forEach(function(t){try{var j=JSON.parse(t);if(j&&j.app==='story-organiser'){full++;return}var l=holChars(j);if(l){all=all.concat(l);var es=j&&j.data&&Array.isArray(j.data.parentChildEdges)?j.data.parentChildEdges:(j&&Array.isArray(j.parentChildEdges)?j.parentChildEdges:[]);allEdges=allEdges.concat(es)}}catch(e){}});
     if(full&&!all.length){toast('Restore one backup at a time.');return}
     if(!all.length){toast('No characters found in those files.');return}
-    importHollow(all);
+    importHollow(all,allEdges);
   });
 });
 $('#fileRead').addEventListener('change',function(){
