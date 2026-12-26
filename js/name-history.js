@@ -51,9 +51,13 @@
     }
     var previous = Array.isArray(character.previousNames) ? character.previousNames : [];
     previous.forEach(function(value,i){
-      var label=clean(value); if(!label)return;
+      var item=value&&typeof value==='object'?value:{name:value};
+      var label=clean(item.name||item.display||item.fullName||item.surname);
+      if(!label)return;
       entries.push(normaliseEntry({id:'legacy-previous-name-'+(i+1),
-        from:{display:label},to:{},reason:'legacy-record',kind:'former-name'},entries.length));
+        from:{display:label},to:{},year:item.year,date:item.date,
+        reason:item.reason||'legacy-record',notes:item.notes,
+        kind:'former-name'},entries.length));
     });
     return {version:VERSION,entries:entries};
   }
