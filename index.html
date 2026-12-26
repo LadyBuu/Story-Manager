@@ -143,8 +143,11 @@ function characterListName(c){
   return n;
 }
 function charHay(c){
-  var p=c.personality||{};
-  var history=c.nameHistory&&Array.isArray(c.nameHistory.entries)?c.nameHistory.entries.reduce(function(a,e){return a.concat([e.from&&e.from.display,e.to&&e.to.display,e.from&&e.from.first,e.to&&e.to.first,e.from&&e.from.middle,e.to&&e.to.middle,e.from&&e.from.last,e.to&&e.to.last,e.from&&e.from.nickname,e.to&&e.to.nickname,e.from&&e.from.alias,e.to&&e.to.alias]);},[]):[];return [c.name,c.role,c.firstName,c.middleName,c.lastName,c.nickname,c.alias,c.specialty,c.gender,c.build].concat(c.previousNames||[],history,Object.keys(p).map(function(k){return p[k]})).join(' ').toLowerCase();
+  var p=c.personality||{},H=window.CharacterNameHistory;
+  var records=H?H.normalise(c.nameHistory||H.migrate(c)).entries:(c.nameHistory&&c.nameHistory.entries)||[];
+  var history=records.reduce(function(a,e){return a.concat([e.from&&e.from.display,e.to&&e.to.display,e.from&&e.from.first,e.to&&e.to.first,e.from&&e.from.middle,e.to&&e.to.middle,e.from&&e.from.last,e.to&&e.to.last,e.from&&e.from.nickname,e.to&&e.to.nickname,e.from&&e.from.alias,e.to&&e.to.alias]);},[]);
+  var previous=(c.previousNames||[]).map(function(x){return x&&typeof x==='object'?(x.name||x.display||x.fullName||x.surname||''):x});
+  return [c.name,c.role,c.firstName,c.middleName,c.lastName,c.nickname,c.alias,c.specialty,c.gender,c.build].concat(previous,history,Object.keys(p).map(function(k){return p[k]})).join(' ').toLowerCase();
 }
 var nameOf=function(c,id){var o=byId(c,id);if(!o)return '';var n=o.name||o.title||'';if(c==='characters'&&o.nickname&&n){var nick=String(o.nickname).trim().replace(/^[\u0022\u0027\u201c\u201d\u2018\u2019]+|[\u0022\u0027\u201c\u201d\u2018\u2019]+$/g,'');if(nick){[['"','"'],['“','”'],["'","'"],['‘','’']].forEach(function(q){n=n.split(q[0]+nick+q[1]).join(nick)})}}return n};
 var proj=function(){return byId('projects',S.pid)};
