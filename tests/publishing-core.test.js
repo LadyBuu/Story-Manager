@@ -52,12 +52,12 @@ test('existing reader exposes the sequence and arc-page attachment points needed
   assert.match(html,/function rdAttachPages\s*\(/);
   assert.match(html,/arcNormalizePages\(a\)/);
   assert.match(html,/function rdSlice\s*\(/);
-  assert.ok(html.includes('else if(/\\.(docx|epub)$/i.test(it.name))'));
-  assert.ok(html.includes('else if(/\\.(docx|epub)$/i.test(x.name)'));
+  assert.ok(html.includes('docx|epub|pdf'));
+  assert.ok(html.includes("sourceType:epub?'epub':pdf?'pdf':'word'"));
 
-  assert.match(html,/function handleFiles\s*\([\s\S]*?sourceType:epub\?'epub':'word'/);
-  assert.match(html,/if\(f\.sourceType!==\'epub\'\)h\+=/);
-  assert.match(html,/Read-only EPUB source in OneDrive/);
+  assert.match(html,/function handleFiles\s*\([\s\S]*?sourceType:epub\?'epub':pdf\?'pdf':'word'/);
+  assert.ok(html.includes("f.sourceType!=='epub'&&f.sourceType!=='pdf'"));
+  assert.ok(html.includes('This source is read-only. Its original file is stored in this browser and is not uploaded or edited.'));
 });
 test('OneDrive EPUB reader is loaded locally and reads the registered source without write-back',()=>{
   const html=fs.readFileSync('index.html','utf8');
@@ -70,8 +70,8 @@ test('OneDrive EPUB reader is loaded locally and reads the registered source wit
   assert.ok(html.includes('data-act="read-epub-next"'));
   assert.ok(html.includes('data-change="read-epub-toc"'));
   assert.ok(html.includes('rdEpubDestroy()'));
-  assert.ok(html.includes('Read-only EPUB source in OneDrive'));
-  const scriptStart=html.indexOf('<script>'),scriptEnd=html.indexOf('</script>',scriptStart);
+  assert.ok(html.includes("Read-only '+(f.sourceType==='pdf'?'PDF':'EPUB')+' source"));
+  const scriptStart=html.lastIndexOf('<script>'),scriptEnd=html.indexOf('</script>',scriptStart);
   const inline=scriptStart>=0&&scriptEnd>scriptStart?html.slice(scriptStart+8,scriptEnd):'';
   assert.ok(inline,'main application script is present');
   assert.doesNotThrow(()=>new vm.Script(inline),'main application JavaScript parses');

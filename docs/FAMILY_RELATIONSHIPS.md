@@ -1,0 +1,44 @@
+# Story Organiser family relationships
+
+## Canonical model
+
+Story Organiser stores parentage in a project-scoped `familyEdges` collection. Each record is directional:
+
+```js
+{
+  id,
+  pid,
+  parentId,
+  childId,
+  parentType,  // biological, adoptive/legal, step/social, foster/social, unknown
+  parentRole,  // mother, father, parent
+  startYear,
+  endYear,
+  status,      // ongoing or ended
+  notes,
+  source
+}
+```
+
+The parent and child are never inferred from array position. Siblings are derived from shared recorded parents; an explicit sibling label remains a social relationship record for compatibility.
+
+## Separation from the social graph
+
+Character `rels` remains the general social relationship collection. Friendship, rivalry, romance, professional relationships and other non-parentage links stay there. Parent-child links are read from `familyEdges` by the family-tree renderer and family export.
+
+Legacy `rels` entries whose labels clearly describe a parent or child are migrated to directional edges on load. The migration is idempotent and conservative: legacy records do not contain enough information to invent a biological/adoptive classification, so the migrated edge uses `parentType: 'unknown'`. The original `rels` record is retained during the compatibility period.
+
+## Editing and lifecycle
+
+Open a character profile and use **Family relationships** to add or remove a parent-child edge. The editor records parent type and role. Deleting a character removes every incident family edge. Full project and all-project JSON backups include the collection; undo snapshots include it as well.
+
+## Hollow Manager exchange
+
+Story Organiser's Hollow export includes `data.parentChildEdges` and maps internal character IDs to their Hollow external IDs. Hollow imports restore selected characters and map edge endpoints back to the corresponding Story character IDs. Ordinary social relationships are not exported as family edges.
+
+## Current limitations
+
+- Existing family relationships in `rels` are retained as compatibility records; the migration does not delete or rewrite them.
+- The editor currently exposes parent type and role. The edge schema also carries dates, status and notes for interchange and future editing.
+- The Story-to-Currents transfer format is separate from Currents' full-world backup format. Do not feed a partial character transfer into Currents' destructive full-dataset restore/import flow.
+- Browser, OneDrive and multi-device round trips still require manual verification. Automated tests cover the pure migration and family-tree data path, not live integrations.

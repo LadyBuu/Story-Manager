@@ -9,8 +9,10 @@ const vm = require('node:vm');
 const html = fs.readFileSync('index.html', 'utf8');
 const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .filter(m => !/\bsrc\s*=/.test(m[1])).map(m => m[2]).filter(s => s.trim());
-assert.equal(scripts.length, 1, 'main app should have one inline application script');
-const source = scripts[0];
+const appScripts = scripts.filter(s => s.length > 1000);
+assert.equal(appScripts.length, 1, 'main app should have one substantial inline application script');
+scripts.forEach((s, i) => new vm.Script(s, { filename: 'index.html inline script ' + i }));
+const source = appScripts[0];
 
 function declaration(name) {
   const re = new RegExp('\\bfunction\\s+' + name + '\\s*\\(');
@@ -62,7 +64,7 @@ test('arc visualizer exposes arc columns, chapter summaries, editable dates and 
   assert.match(source, /'arc-viz-select':function\(el\)/);
   assert.match(source, /document\.addEventListener\('drop'/);
   assert.match(source, /rdMoveTo\(key,at\)/);
-  assert.match(source, /<details class="arc-viz-summary"><summary>Summary<\/summary>/);
+  assert.match(source, /<details class="arc-viz-summary"><summary aria-label="Expand chapter summary" title="Expand summary">/);
   assert.match(source, /requestAnimationFrame\(function\(\)/);
   const css = fs.readFileSync('styles.css','utf8');
   assert.match(css, /\.arc-viz-board\s*\{[^}]*display:grid/s);
@@ -435,8 +437,9 @@ test('both app documents still parse and load the shared calendar engines', () =
     assert.match(text,/calendar-engine\.js/); assert.match(text,/holiday-engine\.js/);
     const inline = [...text.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
       .filter(m => !/\bsrc\s*=/.test(m[1])).map(m => m[2]).filter(x => x.trim());
-    assert.equal(inline.length,1,file);
-    new vm.Script(inline[0],{filename:file+' inline application script'});
+    const appScripts = inline.filter(source => source.length > 1000);
+    assert.equal(appScripts.length,1,file+' should have one substantial inline application script');
+    inline.forEach((source,index)=>new vm.Script(source,{filename:file+' inline script '+index}));
   }
 });
 console.log('\n' + passed + ' story workflow regression tests passed.');
@@ -471,7 +474,7 @@ test('document cards keep the primary Word and extraction actions directly acces
 
 
 test('Documents toolbar keeps the primary file actions clear and labelled', () => {
-  assert.match(source, /data-act="add-files" aria-label="Add Word files"/);
+  assert.match(source, /data-act="add-files" aria-label="Add documents"/);
   assert.match(source, /data-act="read-open" aria-label="Read"/);
   assert.match(source, /data-act="od-sync" aria-label="Sync"/);
   assert.match(source, /data-act="tools" aria-label="Open document tools"/);
@@ -624,8 +627,8 @@ test('shared pure helpers have one implementation loaded by both entry points', 
   const serviceWorker = fs.readFileSync('sw.js','utf8');
   assert.ok(main.includes('<script src="shared-utils.js"></script>'));
   assert.ok(calendar.includes('<script src="shared-utils.js"></script>'));
-  assert.ok(main.indexOf('shared-utils.js') < main.indexOf('<script>'));
-  assert.ok(calendar.indexOf('shared-utils.js') < calendar.indexOf('<script>'));
+  assert.ok(main.indexOf('shared-utils.js') < main.lastIndexOf('<script>'));
+  assert.ok(calendar.indexOf('shared-utils.js') < calendar.lastIndexOf('<script>'));
   assert.match(serviceWorker, /'shared-utils\.js'/);
   assert.match(serviceWorker, /var C='so-shell-36'/);
   for (const name of ['getPath','slugOf','ordinal','dayWord','kY','kO','kD','inYrs']) {
