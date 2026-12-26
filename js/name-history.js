@@ -82,10 +82,10 @@
       var item=value&&typeof value==='object'?value:{name:value};
       var label=clean(item.name||item.display||item.fullName||item.surname);
       if(!label)return;
-      entries.push(normaliseEntry({id:'legacy-previous-name-'+(i+1),
+      entries.push(normaliseEntry({id:item.id||'legacy-previous-name-'+(i+1),
         from:{display:label},to:{},year:item.year,date:item.date,
         reason:item.reason||'legacy-record',notes:item.notes,
-        kind:'former-name'},entries.length));
+        kind:item.kind||'former-name'},entries.length));
     });
     return {version:VERSION,entries:entries};
   }
