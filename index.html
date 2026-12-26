@@ -2647,34 +2647,37 @@ function familyTreeHtml(chars,focusId){
   groups.sort(function(a,b){var childX=function(g){var xs=[];g.forEach(function(p){(children[p]||[]).forEach(function(c){if(allowed[c]&&pos[c])xs.push(pos[c].x)})});return xs.length?xs.reduce(function(x,v){return x+v},0)/xs.length:Infinity};return childX(a)-childX(b)||((ids[a[0]].name||'').localeCompare(ids[b[0]].name||''))});
   var ordered=[];groups.forEach(function(g){ordered=ordered.concat(g)});ordered.forEach(function(id,i){pos[id]={x:ordered.length===1?w/2:110+(w-220)*i/Math.max(1,ordered.length-1),y:y}});
  }
+ function spreadChildGroups(list,y){
+  var groups=[],byKey={};
+  list.forEach(function(id){
+   var pids=(parents[id]||[]).filter(function(pid){return visible[pid]&&pos[pid]&&!inlawIds[pid]}).sort();
+   var key=pids.length?pids.join('|'):'_unlinked';
+   if(!byKey[key]){byKey[key]={parents:pids,children:[]};groups.push(byKey[key])}
+   byKey[key].children.push(id);
+  });
+  groups.forEach(function(g){g.children.sort(function(a,b){return (ids[a].name||'').localeCompare(ids[b].name||'')});g.target=g.parents.length?g.parents.reduce(function(sum,id){return sum+pos[id].x},0)/g.parents.length:Infinity});
+  groups.sort(function(a,b){return a.target-b.target||((ids[a.children[0]].name||'').localeCompare(ids[b.children[0]].name||''))});
+  var step=140,gap=54,total=groups.reduce(function(sum,g){return sum+Math.max(120,120+(g.children.length-1)*step)},0)+Math.max(0,groups.length-1)*gap;
+  var x=(w-total)/2;
+  groups.forEach(function(g){
+   var width=Math.max(120,120+(g.children.length-1)*step),centre=x+width/2;
+   g.children.forEach(function(id,i){pos[id]={x:centre+(i-(g.children.length-1)/2)*step,y:y}});
+   x+=width+gap;
+  });
+ }
  // Work from the focused generation upwards so every parent row has positioned children.
  spreadParentGroups(rows.a1,[focusId].concat(rows.siblings),235);
  spreadParentGroups(rows.a2,rows.a1,145);
  spreadParentGroups(rows.a3,rows.a2,55);
- spread(rows.d1,445,110,w-110);spread(rows.d2,535,110,w-110);spread(rows.d3,625,110,w-110);
- // Group children shared with a recorded spouse beneath the midpoint of the couple.
- var sharedChildGroups=[],sharedChildOwner={};
- rows.partners.forEach(function(pid,pi){
-  var shared=(children[focusId]||[]).filter(function(cid){return (children[pid]||[]).indexOf(cid)>-1&&rows.d1.indexOf(cid)>-1&&!sharedChildOwner[cid]});
-  if(!shared.length)return;
-  shared.sort(function(a,b){return (ids[a].name||'').localeCompare(ids[b].name||'')});
-  var group={partner:pid,partnerIndex:pi,children:shared,cx:(cx+pos[pid].x)/2};sharedChildGroups.push(group);
-  shared.forEach(function(cid,i){sharedChildOwner[cid]=group;pos[cid]={x:group.cx+(i-(shared.length-1)/2)*130,y:445}});
- });
- // Keep children from other relationships outside the couple-centred child clusters.
- var ungroupedDirect=rows.d1.filter(function(id){return !sharedChildOwner[id]});
- if(sharedChildGroups.length){
-  var minShared=Math.min.apply(Math,sharedChildGroups.map(function(g){return Math.min.apply(Math,g.children.map(function(id){return pos[id].x}))}));
-  var maxShared=Math.max.apply(Math,sharedChildGroups.map(function(g){return Math.max.apply(Math,g.children.map(function(id){return pos[id].x}))}));
-  ungroupedDirect.forEach(function(id,i){var step=Math.floor(i/2)+1,goLeft=i%2===0;pos[id]={x:goLeft?minShared-130*step:maxShared+130*step,y:445}});
- }
+ spreadChildGroups(rows.d1,445);spreadChildGroups(rows.d2,535);spreadChildGroups(rows.d3,625);
+ spread(inlawLinks.map(function(x){return x.partner}),710,110,w-110);
  var edges=[],edgeKeys={};
  function addEdge(a,b,kind,label){var k=[kind,a,b].join('|');if(edgeKeys[k])return;edgeKeys[k]=1;edges.push({from:a,to:b,kind:kind,label:label||kind})}
  // Route each sibling set as a shared branch instead of drawing every parent-child
  // pair separately. This keeps cousin branches from becoming a stack of crossings.
  var childGroups={};
  Object.keys(visible).forEach(function(cid){
-  if(cid===focusId||inlawIds[cid]||!pos[cid])return;
+  if(inlawIds[cid]||!pos[cid])return;
   var pids=(parents[cid]||[]).filter(function(pid){return visible[pid]&&pos[pid]});
   if(!pids.length)return;
   pids.sort();var key=pids.join('|');
