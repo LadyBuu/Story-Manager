@@ -3031,7 +3031,7 @@ function charSections(c){
     '<div class="lab" style="margin-top:10px">Show in the display name</div><div class="cks">'+dp+'</div>'+
     '<div class="cks" style="margin-top:10px">'+ccheck(c,'deceased','Deceased')+'</div>'+
     (c.deceased?'<div class="fgrid">'+cf(c,'deathYear','Death year')+cf(c,'deathAge','Age at death')+cf(c,'deathCause','Cause',{wide:true})+'</div>':'')+
-    '<div class="lab" style="margin-top:10px">Previous names</div>'+arrRows(c,'previousNames','prev','Add a previous name');
+    '<div class="lab" style="margin-top:10px">Full name history</div><p class="hint">Record former and new name snapshots here. This does not change the character’s current name.</p><button class="btn sm" data-act="name-history-open" data-id="'+c.id+'">'+ic('clock',14)+'Manage name history ('+((c.nameHistory&&c.nameHistory.entries)||[]).length+')</button>';
   var look='<div class="fgrid"><div class="span2"><label class="lab">Portrait</label><div class="actions" style="justify-content:flex-start"><button class="btn sm" data-act="char-portrait" data-id="'+c.id+'">'+(portraitOf(c)?'Replace portrait':'Upload portrait')+'</button></div>'+cf(c,'portrait','Portrait image link',{wide:true,ph:'https://… .jpg or .png'})+'<div class="fgrid" style="grid-template-columns:1fr 1fr"><label class="lab">Horizontal crop <input class="in" type="range" min="0" max="100" value="'+esc(c.portraitX==null?50:c.portraitX)+'" data-bind="characters:'+c.id+':portraitX"></label><label class="lab">Vertical crop <input class="in" type="range" min="0" max="100" value="'+esc(c.portraitY==null?50:c.portraitY)+'" data-bind="characters:'+c.id+':portraitY"></label></div></div>'+cf(c,'eyes','Eyes')+cf(c,'hair','Hair')+cf(c,'skin','Skin')+cf(c,'build','Build')+cf(c,'height','Height')+cf(c,'weight','Weight')+cf(c,'appearanceNotes','Appearance notes',{wide:true,area:true})+'</div>'+
     '<p class="hint">Upload a picture here; in the OneDrive edition it is saved in the configured portraits folder under this character’s name. Adjust the crop sliders to reposition it in the portrait frame.</p>';
   var stats='<div class="statgrid">'+STATK.map(function(k){return cf(c,'stats.'+k,k.toUpperCase(),{num:true})}).join('')+'</div>';
@@ -3359,6 +3359,31 @@ async function pdfDownload(){
   name=String(name||'Story').replace(/[\\/:*?"<>|]+/g,' ').trim()||'Story';
   try{await downloadBlob(name+'.pdf',PDFX.finalBlob);toast('PDF downloaded. It was not uploaded to OneDrive or GitHub.')}catch(e){toast('The PDF download was cancelled or failed.')}
 }
+function nameHistoryField(entry,side,key,label){
+  var value=side==='meta'?entry[key]:(entry[side]&&entry[side][key]);
+  var type=side==='meta'&&key==='date'?'date':side==='meta'&&key==='year'?'number':'text';
+  return '<label class="lab">'+label+'<input class="in" type="'+type+'" data-nh="'+esc(entry.id)+'|'+(side==='meta'?'meta':side)+'|'+key+'" value="'+esc(value==null?'':value)+'"></label>';
+}
+function nameHistoryModal(){
+  var m=S.modal,c=byId('characters',m&&m.charId);
+  if(!c)return '<h2>Name history</h2><p class="hint">Character not found.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>';
+  var H=window.CharacterNameHistory;
+  c.nameHistory=H.normalise(c.nameHistory||H.migrate(c));
+  var entries=c.nameHistory.entries;
+  var current=H.current(c), currentLabel=[current.first,current.middle,current.last].filter(Boolean).join(' ')||current.display||c.name||'Unnamed';
+  var rows=entries.map(function(entry,index){
+    var from='<div class="fgrid">'+nameHistoryField(entry,'from','first','First name')+nameHistoryField(entry,'from','middle','Middle name')+nameHistoryField(entry,'from','last','Last name')+nameHistoryField(entry,'from','display','Display name')+nameHistoryField(entry,'from','nickname','Nickname')+nameHistoryField(entry,'from','alias','Alias')+'</div>';
+    var to='<div class="fgrid">'+nameHistoryField(entry,'to','first','First name')+nameHistoryField(entry,'to','middle','Middle name')+nameHistoryField(entry,'to','last','Last name')+nameHistoryField(entry,'to','display','Display name')+nameHistoryField(entry,'to','nickname','Nickname')+nameHistoryField(entry,'to','alias','Alias')+'</div>';
+    return '<details class="sec" open><summary><b>Name change '+(index+1)+'</b><span class="hint">'+esc([entry.from.display||[entry.from.first,entry.from.middle,entry.from.last].filter(Boolean).join(' '),entry.to.display||[entry.to.first,entry.to.middle,entry.to.last].filter(Boolean).join(' ')].filter(Boolean).join(' → ')||'Unnamed transition')+'</span></summary>'+
+      '<div class="lab">Previous name</div>'+from+'<div class="lab" style="margin-top:12px">New name</div>'+to+
+      '<div class="fgrid" style="margin-top:10px">'+nameHistoryField(entry,'meta','year','Year')+nameHistoryField(entry,'meta','date','Exact date')+nameHistoryField(entry,'meta','reason','Reason')+'</div>'+
+      '<label class="lab">Notes<textarea class="in" rows="2" data-nh="'+esc(entry.id)+'|meta|notes">'+esc(entry.notes||'')+'</textarea></label>'+
+      '<div class="actions"><button class="btn sm danger" data-act="name-history-delete" data-id="'+c.id+'" data-entry="'+esc(entry.id)+'">Delete record</button></div></details>';
+  }).join('');
+  return '<h2>Full name history</h2><p class="hint">Current name: <b>'+esc(currentLabel)+'</b>. Historical records never overwrite current character fields. Add each transition with its complete before-and-after snapshots.</p>'+
+    (rows||'<p class="hint">No name changes recorded.</p>')+
+    '<div class="actions"><button class="btn" data-act="close">Done</button><button class="btn primary" data-act="name-history-add" data-id="'+c.id+'">Add name change</button></div>';
+}
 function renderModal(){
   var m=S.modal, box=$('#modal');
   if(m&&!box.firstChild)lastFocus=document.activeElement;
@@ -3367,6 +3392,7 @@ function renderModal(){
   if(m.type==='busy')inner='<h2>Reading files</h2><p>'+esc(m.msg)+'</p>';
   else if(m.type==='confirm')inner='<h2>'+esc(m.title||'Are you sure?')+'</h2><p>'+esc(m.msg)+'</p><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary'+(m.danger?' danger':'')+'" data-act="confirm-ok">'+esc(m.label||'Confirm')+'</button></div>';
   else if(m.type==='name')inner='<h2>'+esc(m.title)+'</h2><input class="in" id="nameIn" data-enter="name-ok" placeholder="'+esc(m.ph||'')+'" value="'+esc(m.val||'')+'" aria-label="'+esc(m.title)+'"><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="name-ok">Create</button></div>';
+  else if(m.type==='name-history')inner=nameHistoryModal();
   else if(m.type==='projects')inner=projectsModal();
   else if(m.type==='settings')inner=settingsModal();
   else if(m.type==='search')inner='<h2>Search</h2><input class="in" id="searchIn" type="search" data-input="search" placeholder="Documents, headings, notes, characters" aria-label="Search"><div id="searchRes" style="margin-top:10px">'+searchResults('')+'</div><div class="actions"><button class="btn" data-act="close">Close</button></div>';
@@ -4576,6 +4602,23 @@ clear:function(el){
 },
 'pref-av':function(){try{localStorage.setItem('so-av',showAv()?'0':'1')}catch(e){}renderModal();render()},
 'export-hollow':function(){closeModal();exportHollow()},
+'name-history-open':function(el){
+  var c=byId('characters',el.dataset.id);if(!c||!window.CharacterNameHistory)return;
+  c.nameHistory=window.CharacterNameHistory.normalise(c.nameHistory||window.CharacterNameHistory.migrate(c));
+  save('characters',c,true);S.modal={type:'name-history',charId:c.id};renderModal();
+},
+'name-history-add':function(el){
+  var c=byId('characters',el.dataset.id);if(!c||!window.CharacterNameHistory)return;
+  c.nameHistory=window.CharacterNameHistory.append(c.nameHistory,{id:uid(),from:window.CharacterNameHistory.current(c),to:{},reason:'unspecified',kind:'name-change'});
+  save('characters',c,true);renderModal();renderDetail();
+},
+'name-history-delete':function(el){
+  var c=byId('characters',el.dataset.id),entryId=el.dataset.entry;if(!c||!entryId)return;
+  askConfirm('Delete name-history record?','This removes only this historical record. The character’s current name will not change.','Delete',function(){
+    c.nameHistory=window.CharacterNameHistory.remove(c.nameHistory,entryId);save('characters',c,true);
+    S.modal={type:'name-history',charId:c.id};renderModal();renderDetail();
+  },true);
+},
 'arr-add':function(el){
   var c=byId('characters',el.dataset.id);if(!c)return;
   var arr=getPath(c,el.dataset.path);if(!arr){setPath(c,el.dataset.path,[]);arr=getPath(c,el.dataset.path)}
@@ -5456,6 +5499,19 @@ document.addEventListener('input',function(e){
     renderRows();return;
   }
   if(d.input==='clear'){var go=$('#clearGo');if(go)go.disabled=!(S.modal&&t.value.trim().toLowerCase()===S.modal.word);return}
+  if(d.nh){
+    var np=d.nh.split('|'),nc=byId('characters',S.modal&&S.modal.charId),ne=nc&&nc.nameHistory&&nc.nameHistory.entries.find(function(x){return x.id===np[0]});
+    if(!nc||!ne)return;
+    if(np[1]==='meta'){
+      if(np[2]==='year'){var y=t.value.trim()===''?null:Number(t.value);ne.year=Number.isInteger(y)?y:null}
+      else ne[np[2]]=t.value;
+    }else{
+      ne[np[1]]=ne[np[1]]||{};
+      ne[np[1]][np[2]]=t.value;
+    }
+    nc.nameHistory=window.CharacterNameHistory.normalise(nc.nameHistory);save('characters',nc);
+    return;
+  }
   if(d.arr){
     var ap=d.arr.split('|'), ac=byId('characters',ap[0]);if(!ac)return;
     var ai=(getPath(ac,ap[1])||[]).find(function(x){return x.id===ap[2]});if(!ai)return;
