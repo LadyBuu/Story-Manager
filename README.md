@@ -34,7 +34,7 @@ On narrow screens, the bottom navigation is intentionally icon-only. Each icon r
 
 Characters are Primary by default. In a character profile, use the Primary/Secondary control to move a character between tiers. Secondary characters appear in a smaller, subdued group at the bottom of the Characters list; existing characters remain Primary unless explicitly changed.
 
-The Characters view includes a Family tree visualiser. Add family relationships in a character profile's Relationships section using labels such as `mother`, `father`, `parent`, `child`, `son`, `daughter`, `sibling`, `brother`, `sister`, `partner`, `spouse`, `husband`, or `wife`. Parent/child labels determine the generation grouping. The focused family view expands sideways through sibling branches, so a generation can include siblings, aunts/uncles and cousins rather than only the selected character's immediate family. Each generation is aligned on its own horizontal row. A heart (♥) marks a character with a recorded spouse or partner relationship; the connecting line is also highlighted. Other relationship labels remain ordinary character relationships and are not treated as family links. Select a character in the visualiser to open their profile.
+The Characters view includes a Family tree visualiser. Parent-child links are stored in a dedicated directional `familyEdges` collection, separate from ordinary social relationships. Add or remove them in a character profile's **Family relationships** section, choosing parent type and role. Siblings are inferred from shared recorded parents; partner and explicit sibling links remain in the social relationship collection. Legacy `rels` entries labelled as parent/child are migrated conservatively to edges with an unknown parent type, while the original records remain intact. The focused family view expands sideways through sibling branches, so a generation can include siblings, aunts/uncles and cousins rather than only the selected character's immediate family. Each generation is aligned on its own horizontal row. A heart (♥) marks a character with a recorded spouse or partner relationship; the connecting line is also highlighted. Select a character in the visualiser to open their profile. See [Family relationship model](docs/FAMILY_RELATIONSHIPS.md) for the data shape and interchange behaviour.
 
 ## Tests
 
@@ -43,6 +43,7 @@ Run the regression suites from the repository root:
 ```sh
 node tests/calendar-regression.test.js
 node tests/story-workflows.test.js
+node tests/family-relationships.test.js
 ```
 
 The suites cover calendar logic and core story workflows. They do not perform live Microsoft OneDrive or GitHub network operations, Word editing, or visual browser/device checks.
