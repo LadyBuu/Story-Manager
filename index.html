@@ -5116,7 +5116,7 @@ clear:function(el){
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(fb);else fb();
   }catch(e){toast('Could not read the chapter'+(e&&e.message?' ('+e.message+')':'')+'.')}
 },
-'read-reload':function(){var k=RD.key.split('|')[0];if(RD.epubKey)rdEpubDestroy();delete RDP[k];RD.force=true;renderReader(true)},
+'read-reload':function(){var k=RD.key.split('|')[0];if(RD.epubKey)rdEpubDestroy();RD.pdfDoc=null;RD.pdfDocId='';delete RDP[k];RD.force=true;renderReader(true)},
 'read-pick':function(){$('#fileRead').click()},
 'spread':function(el){
   var d=byId('documents',el.dataset.id);if(!d)return;
@@ -5954,7 +5954,7 @@ async function renderReader(keepScroll){
   el.hidden=false;
   el.innerHTML=head+'<div class="rd-main"><div class="rd-art" tabindex="-1"><div class="rd-pg" style="font-size:'+sz+'px"><p class="hint">Reading…</p></div></div><aside class="rd-meta"'+(RD.meta?'':' hidden')+'>'+rdAside(it)+'</aside></div>'+foot;
   var art=$('#reader .rd-art'), pg=$('#reader .rd-pg');
-  if(RD.order){pg.innerHTML=rdOrderHtml(items,i);pg.style.fontSize='';art.scrollTop=top;return}
+  if(RD.order&&!isPdfSource(d)){pg.innerHTML=rdOrderHtml(items,i);pg.style.fontSize='';art.scrollTop=top;return}
   if(!it.arcPage&&isPdfSource(d)){
     pg.innerHTML='<p class="hint">Loading PDF…</p>';
     try{
