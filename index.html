@@ -88,6 +88,7 @@ var sortBy=function(a,k){return a.slice().sort(function(x,y){return (x[k]==null?
 var MAGIC=['earth','water','fire','air','metal','wood','blood','bone','mind','morphic','life','death','space','time','dimension','void','reality','transference'];
 var STATK=['str','dex','con','int','wis','cha'];
 var PERS=[['traits','Traits'],['ideals','Ideals'],['bonds','Bonds'],['flaws','Flaws'],['alignment','Alignment'],['likes','Likes'],['dislikes','Dislikes'],['habits','Habits'],['fears','Fears'],['goals','Goals'],['authority','Attitude to authority'],['conflictStyle','Conflict style'],['socialStyle','Social style'],['quirks','Quirks']];
+<script src="js/name-history.js"></script>
 function normChar(c){
   if(!c.displayParts)c.displayParts={first:true,middle:false,last:true,nickname:false,alias:false};
   c.stats=c.stats||{};STATK.forEach(function(k){if(c.stats[k]==null||c.stats[k]==='')c.stats[k]=10});
