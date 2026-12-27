@@ -1,6 +1,6 @@
 # Character and Family Relationship Integration Plan
 
-**Status:** In progress. Story's canonical family-edge collection and legacy `rels` migration are implemented. Hollow Manager 2 has shipped its `parentChildEdges` model and v36 migration. Story's Currents master-export import adapter is implemented in PR #19 and all automated regression checks pass. Live browser import verification remains outstanding.  
+**Status:** Story-side character/family foundations and both inbound adapters (Currents master exports and individual/multi-selected Hollow character JSON) are merged into `main`. Imports preserve source IDs, merge only supplied fields, and convert supported family links. The Story-to-Hollow bulk import adapter remains outstanding in Hollow Manager 2. Live browser and real-data round-trip verification remain outstanding; Currents V05 remains read-only.  
 **Scope:** Story Manager and Hollow Manager 2  
 **Reference format:** Currents V05  
 **Currents V05:** Read-only reference. No changes are planned in that repository.
