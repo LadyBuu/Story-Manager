@@ -66,11 +66,11 @@ test('tapping a family-tree character keeps focus in the tree instead of opening
   assert.match(match[1],/S\.sel=null/);
   assert.doesNotMatch(match[1],/S\.sel=el\.dataset\.id/);
 });
-console.log('\n'+passed+' family relationship tests passed.');
-
 test('family-tree character taps are handled on pointerup as well as accessible clicks',()=>{
   assert.match(source,/pointerdown',function\(e\)[\s\S]*?data-act="family-focus"/);
   assert.match(source,/pointerup',function\(e\)[\s\S]*?A\['family-focus'\]\(node,e\)/);
   assert.match(source,/if\(el\.__familyPointerHandled\)/);
   assert.match(source,/document\.addEventListener\('click',function\(e\)/);
 });
+
+console.log('\n'+passed+' family relationship tests passed.');
