@@ -52,9 +52,9 @@ test('repeated source IDs are only imported once',()=>{
  assert.equal(rows[0].status,'new');assert.equal(rows[1].status,'duplicate');
 });
 test('merges only supplied fields and preserves unrelated existing character data',()=>{
- const merged=I.mergeDefined({id:'local',name:'Old',notes:'keep',stats:{int:12},externalIds:{hollow:'h-1'}},{name:'New',externalIds:{currents:'c-1'}});
+ const merged=I.mergeDefined({id:'local',name:'Old',notes:'keep',stats:{int:12,dex:9},externalIds:{hollow:'h-1'}},{name:'New',stats:{int:15},externalIds:{currents:'c-1'}});
  assert.equal(merged.name,'New');assert.equal(merged.notes,'keep');
- assert.deepEqual(JSON.parse(JSON.stringify(merged.stats)),{int:12});
+ assert.deepEqual(JSON.parse(JSON.stringify(merged.stats)),{int:15,dex:9});
  assert.deepEqual(JSON.parse(JSON.stringify(merged.externalIds)),{hollow:'h-1',currents:'c-1'});
 });
 test('retains the complete Currents edge payload and stores its source ID separately',()=>{
