@@ -69,3 +69,10 @@ test('empty name snapshots are not treated as records just because they have che
     const history = H.normalise({ entries: [{ id: 'empty', from: {}, to: {} }] });
     assert.equal(history.entries.length, 0);
 });
+
+test('legacy display-only name snapshots remain readable', () => {
+    const H = loadModel();
+    const history = H.migrate({ previousNames: ['Former Name'] });
+    assert.equal(history.entries[0].from.display, 'Former Name');
+    assert.equal(history.entries[0].from.displayParts, undefined);
+});
