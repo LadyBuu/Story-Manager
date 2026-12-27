@@ -13,7 +13,7 @@
       display:clean(value.display),nickname:clean(value.nickname),alias:clean(value.alias),
       displayParts:{first:dp.first!==false,middle:!!dp.middle,last:dp.last!==false,nickname:!!dp.nickname,alias:!!dp.alias}};
   }
-  function hasName(p){ return Object.keys(p).some(function(k){ return !!p[k]; }); }
+  function hasName(p){ return ['first','middle','last','display','nickname','alias'].some(function(k){ return !!p[k]; }); }
   function normaliseEntry(entry, index){
     entry = entry || {};
     var from = parts(entry.from || entry.previousName || {});
