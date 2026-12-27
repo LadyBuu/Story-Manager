@@ -4424,7 +4424,7 @@ function hollowName(c){
 }
 var HOL_KNOWN=['id','firstName','middleName','lastName','nickname','alias','previousNames','nameHistory','displayParts','nameFormat','birthYear','deceased','deathYear','deathCause','deathAge','eyes','hair','skin','height','weight','build','appearanceNotes','gender','attraction','sexuality','specialty','combatNotes','hp','mp','stats','magic','weapons','specialMoves','personality','mode','notes','portrait'];
 function mapHollow(c){
-  var j=function(x){return x==null?x:JSON.parse(JSON.stringify(x))}, o={extId:c.id||''};
+  var j=function(x){return x==null?x:JSON.parse(JSON.stringify(x))}, hollowId=(c.externalIds&&c.externalIds.hollow)||(c.externalIds?'':c.id||''), o={extId:hollowId,externalIds:Object.assign({},c.externalIds||{},hollowId?{hollow:hollowId}:{})};
   HOL_KNOWN.forEach(function(k){if(k!=='id'&&c[k]!==undefined)o[k]=j(c[k])});
   o.name=hollowName(c);o.notes=c.notes||'';
   var last=(c.careerStatus||[]).filter(function(x){return x&&x.title}).slice(-1)[0];
@@ -4550,14 +4550,14 @@ function deliver(fn,json){
 }
 function exportHollow(){
   var chars=P('characters').map(function(c){
-    var o={id:c.extId||c.id};
+    var o={id:(c.externalIds&&c.externalIds.hollow)||c.extId||c.id,externalIds:JSON.parse(JSON.stringify(c.externalIds||{}))};
     HOL_KNOWN.forEach(function(k){if(k!=='id'&&c[k]!==undefined&&k!=='portrait')o[k]=JSON.parse(JSON.stringify(c[k]))});
     if(!o.firstName&&!o.lastName){var p=(c.name||'').split(/\s+/);o.firstName=p.shift()||'';o.lastName=p.join(' ')}
     if(c.portrait)o.portrait=c.portrait;
     Object.assign(o,JSON.parse(JSON.stringify(c._extra||{})));
     return o;
   });
-  var ids={};P('characters').forEach(function(c){ids[c.id]=c.extId||c.id});
+  var ids={};P('characters').forEach(function(c){ids[c.id]=(c.externalIds&&c.externalIds.hollow)||c.extId||c.id});
   var parentChildEdges=P('familyEdges').map(function(e){return Object.assign({},e,{parentId:ids[e.parentId]||e.parentId,childId:ids[e.childId]||e.childId})});
   var json=JSON.stringify({format:'hollow-blades',formatVersion:1,exportedAt:new Date().toISOString(),application:{name:'Story Organiser',version:'1'},data:{characters:chars,parentChildEdges:parentChildEdges,teams:[]}},null,2);
   deliver('hollow-characters-'+new Date().toISOString().slice(0,10)+'.json',json);
@@ -6395,11 +6395,11 @@ function toolsModal(){
   var sec=function(title,btns){btns=btns.filter(Boolean);return btns.length?'<div class="lab" style="margin-top:12px">'+title+'</div><div class="tgrid">'+btns.join('')+'</div>':''};
   return '<h2>Tools</h2><div data-hl style="max-height:62vh;overflow:auto">'+
     sec('Create',[t('new-doc','Blank document','Start a document without a Word file')]) +
-    sec('Import',[(fine||S.mode==='od')?t('add-folder','Whole folder','Bring in a folder of .docx files'):'',ghLinked()?t('gha-open','GitHub Markdown','Add Markdown files from the connected repository'):'',t('import-backup','Restore backup or import data','Restore a project, characters, calendar or world')]) +
+    sec('Import',[(fine||S.mode==='od')?t('add-folder','Whole folder','Bring in a folder of .docx files'):'',ghLinked()?t('gha-open','GitHub Markdown','Add Markdown files from the connected repository'):'',t('import-backup','Restore backup or import data','Also import character and family data from Hollow or Currents')]) +
     sec('Planning',[t('sched-all','Schedules','Manage character timetables and dates')]) +
     sec('Order',[t('routes','Routes','Add or edit alternate routes'),n?t('auto-date','Order by date','Sort the chapter list by story date'):'']) +
     sec('Review',[n?t('revnotes-open','Revision (add notes)','Add and manage document revision notes'):'',n?t('dups-open','Find repeats','Find chapters with matching names or text'):'',n?t('chk-open','Checks','Dates and POV that do not add up'):'',n?t('rev-open','Revision pass'+(rc?' · '+rc:''),'Work through outstanding notes in reading order'):'']) +
-    sec('Export',[n?t('x-open','Document export','Headings only, filtered by route, version or tag'):'',chars?t('export-hollow','Character export','Export characters in Hollow format'):'',hasProject?t('export','Export this project','Download this project’s structure and notes',' data-all="0"'):'',t('export','Export everything','Download all projects and data',' data-all="1"'),hasProject?t('kit-open','Calendar and world','Export calendar, world and painted days'):'']) +
+    sec('Export',[n?t('x-open','Document export','Headings only, filtered by route, version or tag'):'',chars?t('export-hollow','Character export','Export characters and family links for Hollow / Currents'):'',hasProject?t('export','Export this project','Download this project’s structure and notes',' data-all="0"'):'',t('export','Export everything','Download all projects and data',' data-all="1"'),hasProject?t('kit-open','Calendar and world','Export calendar, world and painted days'):'']) +
     sec('Housekeeping',[n?t('clear','Trash all documents','Undo is available straight after',' data-coll="documents"'):'',hasClear?t('restore-clear','Restore last clear','Undo the most recent bulk clear'):'']) +
     '</div><div class="actions"><button class="btn" data-act="tools-back">‹ Back to Documents</button><button class="btn primary" data-act="close">Done</button></div>';
 }
