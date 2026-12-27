@@ -2797,7 +2797,7 @@ characters:function(){
   var row=function(c){var age=characterAgeLabel(c,ageYear);return '<div class="row plain character-list-row'+(showAv()?' has-avatar':'')+(c.secondary?' character-secondary':'')+(c.mainCharacter?' is-main-character':'')+(S.sel===c.id?' sel':'')+'" role="listitem" tabindex="0" data-act="select" data-id="'+c.id+'">'+(showAv()?avatar(c,c.secondary?25:32):'')+'<div class="rb"><div class="rt">'+esc(characterListName(c))+'</div>'+(c.role?'<div class="rm">'+esc(c.role)+'</div>':'')+'</div>'+(age?'<div class="character-age">'+esc(age)+'</div>':'<div class="character-age character-age-empty"></div>')+'</div>';};
   var rows=primary.map(row).join('')+(secondary.length?'<div class="character-group-label">Secondary characters · '+secondary.length+'</div>'+secondary.map(row).join(''):'');
   if(S.charTree)rows=familyTreeHtml(P('characters').slice(),S.charTreeFocus);
-  if(!list.length)rows='<div class="empty"><h1>No characters</h1><p>Add the people in your story.</p></div>';
+  if(!list.length&&!S.charTree)rows='<div class="empty"><h1>No characters</h1><p>Add the people in your story.</p></div>';
   return {head:head,rows:rows};
 },locations:function(){
   var q=S.filter.q.trim().toLowerCase(), docs=P('documents');
