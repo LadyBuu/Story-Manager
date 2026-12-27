@@ -4434,7 +4434,7 @@ function mapHollow(c,isNew){
   if(last)o.role=last.title;
   var portrait=c.portrait||c.portraitUrl||c.image;
   if(portrait)o.portrait=portrait;
-  var ex={};Object.keys(c).forEach(function(k){if(HOL_KNOWN.indexOf(k)<0&&k!=='externalIds')ex[k]=j(c[k])});
+  var ex={};Object.keys(c).forEach(function(k){if(HOL_KNOWN.indexOf(k)<0&&k!=='externalIds'&&k!=='parentIds')ex[k]=j(c[k])});
   if(Object.keys(ex).length)o._extra=ex;
   if(isNew)o.rels=[];
   return isNew?normChar(o):o;
@@ -4510,7 +4510,7 @@ function hollowModal(){
   var m=S.modal, current=m.source==='currents';
   var nNew=m.rows.filter(function(r){return current?r.status==='new'||r.status==='ambiguous':r.status==='new'||r.ambiguous}).length;
   var nSame=m.rows.filter(function(r){return current?(r.status==='matched-id'||r.status==='matched-name'):!!r.ex}).length;
-  var nBad=m.rows.filter(function(r){return current?(r.status==='invalid'||r.status==='duplicate'):false}).length;
+  var nBad=current?m.rows.filter(function(r){return r.status==='invalid'||r.status==='duplicate'}).length:(m.dup||0);
   var nAmb=m.rows.filter(function(r){return r.ambiguous||(current&&r.status==='ambiguous')}).length;
   var nOn=m.rows.filter(function(r){return r.on&&(!current||(r.normalized&&r.status!=='duplicate'&&r.status!=='invalid'))}).length;
   var list=m.rows.map(function(r,i){
@@ -4520,7 +4520,7 @@ function hollowModal(){
   }).join('');
   var heading=current?'Import from Currents':'Import characters';
   var intro=current?'Currents characters are matched by saved Currents ID first, then by a unique exact name. Ambiguous names are left unticked. Only supported character fields and parent-child links are imported; world simulation data is ignored. Missing fields never clear existing Story data.':'Characters are matched by Hollow source ID first, then by a unique exact name. Ambiguous names are left unticked. Parent IDs are converted into family links; missing fields do not clear existing Story data.';
-  return '<h2>'+heading+'</h2><p><b>'+nNew+'</b> new'+(nAmb?' or ambiguous':'')+' · <b>'+nSame+'</b> matched'+(nBad?' · '+nBad+' invalid/duplicate skipped':'')+'</p>'+
+  return '<h2>'+heading+'</h2><p><b>'+nNew+'</b> new'+(nAmb?' or ambiguous':'')+' · <b>'+nSame+'</b> matched'+(nBad?' · '+nBad+(current?' invalid/duplicate skipped':' duplicate records skipped'):'')+'</p>'+
     (nAmb?'<p class="hint">'+nAmb+' ambiguous name match'+(nAmb===1?'':'es')+' need manual attention. They are not selected automatically.</p>':'')+
     '<p class="hint">'+intro+'</p>'+
     '<div class="actions" style="justify-content:flex-start;margin:0 0 6px"><button class="btn" data-act="hol-all" data-v="1">All</button><button class="btn" data-act="hol-all" data-v="0">None</button></div>'+
@@ -4534,7 +4534,7 @@ function holGo(){
   m.rows.forEach(function(r){var sid=m.source==='currents'?(r.normalized&&r.normalized.id):hollowSourceId(r.c);if(r.on&&sid&&r.ex)idMap[sid]=r.ex.id});
   withBulk(function(){
     m.rows.forEach(function(r){
-      if(!r.on||(m.source==='currents'&&(!r.normalized||r.status==='invalid'||r.status==='duplicate'))||m.source!=='currents'&&r.ambiguous)return;
+      if(!r.on||(m.source==='currents'&&(!r.normalized||r.status==='invalid'||r.status==='duplicate')))return;
       if(m.source==='currents'){
         var o=r.normalized.character,ex=r.ex,made;
         if(!ex){made=mk('characters',normChar(JSON.parse(JSON.stringify(o))));idMap[r.normalized.id]=made.id;added++;}
@@ -4549,6 +4549,7 @@ function holGo(){
       if(!existing){if(!m.portraits)delete hollow.portrait;var created=mk('characters',hollow);var newId=hollowSourceId(r.c);if(newId)idMap[newId]=created.id;added++;return;}
       if(!m.portraits)delete hollow.portrait;
       var mergedH=I.mergeDefined(existing,hollow),keepH={id:existing.id,pid:existing.pid,rels:existing.rels||[]};
+      if(mergedH._extra)delete mergedH._extra.parentIds;
       if(mergedH.name!==existing.name&&window.CharacterNameHistory){var HH=window.CharacterNameHistory,when=new Date();mergedH.nameHistory=HH.append(existing.nameHistory,{id:uid(),from:HH.current(existing),to:{display:mergedH.name},date:when.toISOString().slice(0,10),year:when.getFullYear(),reason:'external-import',kind:'name-change'});}
       Object.assign(existing,mergedH,keepH);save('characters',existing,true);var existingId=hollowSourceId(r.c);if(existingId)idMap[existingId]=existing.id;updated++;
     });
