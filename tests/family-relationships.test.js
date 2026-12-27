@@ -173,4 +173,22 @@ test('Hollow partial updates omit absent fields and do not import legacy parentI
   assert.equal('portrait' in mapped,false);
   assert.ok(!mapped._extra||!('parentIds' in mapped._extra));
 });
+test('centred family tree uses wider spacing and keeps partners in the shared generation layout',()=>{
+  const renderer=declaration('familyTreeHtml');
+  assert.match(renderer,/var step=190,gap=86/);
+  assert.match(renderer,/Partner of/);
+  assert.doesNotMatch(renderer,/IN-LAWS|family-inlaw-label|inlawLinks|inlawIds/);
+});
+test('blood filter highlights biological and legal adoption links without hiding other relatives',()=>{
+  const renderer=declaration('familyTreeHtml');
+  assert.match(renderer,/parentType!=='biological'&&e\.parentType!=='legal'/);
+  assert.match(renderer,/bloodOnly&&!bloodMembers\[id\]/);
+  assert.match(renderer,/family-blood-toggle/);
+  assert.match(source,/'family-blood-toggle':function\(\)\{S\.familyBloodOnly=!S\.familyBloodOnly/);
+});
+test('focused family tree remains capped at three generations above and below',()=>{
+  const renderer=declaration('familyTreeHtml');
+  assert.match(renderer,/if\(Math\.abs\(level\)>3\)return/);
+  assert.match(renderer,/if\(Math\.abs\(childLevel\)<=3/);
+});
 console.log('\n'+passed+' family relationship tests passed.');
