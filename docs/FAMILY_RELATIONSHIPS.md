@@ -34,7 +34,13 @@ Open a character profile and use **Family relationships** to add or remove a par
 
 ## Hollow Manager exchange
 
-Story Organiser's Hollow export includes `data.parentChildEdges` and maps internal character IDs to their Hollow external IDs. Hollow imports restore selected characters and map edge endpoints back to the corresponding Story character IDs. Ordinary social relationships are not exported as family edges.
+Story Organiser's Hollow-compatible export includes `data.parentChildEdges` and maps internal character IDs to their Hollow external IDs. It also carries the per-source `externalIds` map as optional metadata. Hollow imports restore selected characters and map edge endpoints back to the corresponding Story character IDs. Ordinary social relationships are not exported as family edges.
+
+## Currents V05 exchange
+
+Story can import a native Currents master export (`type: "master"`) through **Tools → Import → Restore backup or import data**. It reads only `data.characters` and `data.parentChildEdges`; unrelated simulation and world-management collections are ignored. Currents character IDs are stored in `externalIds.currents`, and family-edge IDs are stored on each Story edge in the same source-specific map. Matching uses the Currents ID first, then a unique exact name. Ambiguous names are left unchecked. Updates merge only fields actually supplied by Currents, preserve unrelated Story fields, and record imported name changes in name history.
+
+The existing Hollow-compatible export is the transfer format accepted by Currents' dedicated **Story** import action. That Currents-side action is additive, but currently matches by exact name and does not persist the source ID or update matched records. As a result, renaming a character in Story and exporting it to Currents may create a second Currents character rather than update the original. The full-world Currents importer must never be used for a character-only transfer.
 
 ## Current limitations
 
