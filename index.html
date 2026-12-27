@@ -4674,9 +4674,8 @@ clear:function(el){
   Array.prototype.forEach.call(document.querySelectorAll('[data-current-name]'),function(input){next[input.dataset.currentName]=input.value.trim()});
   Array.prototype.forEach.call(document.querySelectorAll('[data-current-name-part]'),function(input){next.displayParts[input.dataset.currentNamePart]=input.checked});
   var label=nameHistoryDisplay(next);if(!label){toast('A character needs at least one name component.');return}
-  var oldLabel=nameHistoryDisplay(old)||c.name||'';
   var changed=JSON.stringify({first:old.first,middle:old.middle,last:old.last,nickname:old.nickname,alias:old.alias,displayParts:old.displayParts||{}})!==JSON.stringify(next);
-  if(changed){c.nameHistory=H.append(c.nameHistory,{id:uid(),from:old,to:next,reason:'name-change',kind:'name-change'});}
+  if(changed){var changedAt=new Date();c.nameHistory=H.append(c.nameHistory,{id:uid(),from:old,to:next,date:changedAt.toISOString().slice(0,10),year:changedAt.getFullYear(),reason:'name-change',kind:'name-change'});}
   c.firstName=next.first;c.middleName=next.middle;c.lastName=next.last;c.nickname=next.nickname;c.alias=next.alias;c.displayParts=next.displayParts;c.name=label;
   save('characters',c,true);S.modal={type:'name-history',charId:c.id};renderModal();renderDetail();
   if(changed)toast('Current name updated and history recorded.');else toast('Current name saved.');
