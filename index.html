@@ -14,6 +14,7 @@
 <title>Story Organiser</title>
 <script src="config.js"></script>
 <script src="js/name-history.js"></script>
+<script src="js/character-interchange.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;family=Instrument+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&amp;family=Shippori+Mincho:wght@500;700&amp;family=Josefin+Sans:wght@300;400;600&amp;family=Cinzel:wght@500;700&amp;family=UnifrakturMaguntia&amp;family=Oswald:wght@500;700&amp;family=VT323&amp;family=Comic+Neue:wght@400;700&amp;display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -4458,37 +4459,85 @@ function importHollow(list,familyEdges){
   var hasPic=list.some(function(c){return c.portrait||c.portraitUrl||c.image});
   S.modal={type:'hollow',rows:rows,dup:dup,overwrite:false,portraits:true,hasPic:hasPic,familyEdges:Array.isArray(familyEdges)?familyEdges:[]};renderModal();
 }
+function importCurrents(payload){
+  var I=window.StoryCharacterInterchange,data=payload&&payload.data;
+  if(!I||I.detect(payload)!=='currents'||!data||!Array.isArray(data.characters)||!Array.isArray(data.parentChildEdges)){
+    toast('That is not a supported Currents character export. No data was changed.');return;
+  }
+  if(!proj()){toast('Create or open a project first.');return}
+  var rows=I.matchCurrentsCharacters(data.characters,P('characters')).map(function(r){
+    return {c:r.source,normalized:r.normalized,ex:r.existing||null,on:r.include,status:r.status,error:r.error||''};
+  });
+  var invalid=rows.filter(function(r){return r.status==='invalid'||r.status==='duplicate'}).length;
+  S.modal={type:'hollow',source:'currents',rows:rows,dup:invalid,overwrite:false,portraits:false,hasPic:false,familyEdges:data.parentChildEdges};
+  renderModal();
+}
 function holKeep(){var s=$('[data-hl]'),t=s?s.scrollTop:0;renderModal();s=$('[data-hl]');if(s)s.scrollTop=t}
 function hollowModal(){
-  var m=S.modal, nNew=m.rows.filter(function(r){return !r.ex}).length, nSame=m.rows.length-nNew, nOn=m.rows.filter(function(r){return r.on}).length;
+  var m=S.modal, current=m.source==='currents';
+  var nNew=m.rows.filter(function(r){return current?r.status==='new'||r.status==='ambiguous':!r.ex}).length;
+  var nSame=m.rows.filter(function(r){return current?(r.status==='matched-id'||r.status==='matched-name'):!!r.ex}).length;
+  var nBad=m.rows.filter(function(r){return current?(r.status==='invalid'||r.status==='duplicate'):false}).length;
+  var nAmb=m.rows.filter(function(r){return current&&r.status==='ambiguous'}).length;
+  var nOn=m.rows.filter(function(r){return r.on}).length;
   var list=m.rows.map(function(r,i){
-    return '<label class="chk"><input type="checkbox" data-change="hol-row" data-i="'+i+'"'+(r.on?' checked':'')+'><span><b>'+esc(hollowName(r.c))+'</b>'+(r.ex?'<small>Already here. Ticked means it is updated.</small>':'')+'</span></label>';
+    var name=current?(r.normalized&&r.normalized.name||r.error||'Invalid character'):hollowName(r.c);
+    var detail=current?(r.status==='matched-id'?'Matched by Currents ID':r.status==='matched-name'?'Matched by unique name':r.status==='ambiguous'?'Ambiguous name. Off by default.':r.status==='invalid'?'Invalid record.':r.status==='duplicate'?'Repeated source ID.':'New character'):(r.ex?'Already here. Ticked means it is updated.':'New character');
+    return '<label class="chk"><input type="checkbox" data-change="hol-row" data-i="'+i+'"'+(r.on?' checked':'')+'><span><b>'+esc(name)+'</b><small>'+esc(detail)+'</small></span></label>';
   }).join('');
-  return '<h2>Import characters</h2><p><b>'+nNew+'</b> new · <b>'+nSame+'</b> already here'+(m.dup?' · '+m.dup+' duplicate'+(m.dup>1?'s':'')+' in the file skipped':'')+'</p>'+
-    '<p class="hint">Tick the characters to import or update. Family links in the file are imported for selected characters. Teams, classes and careers are not imported.</p>'+
+  var heading=current?'Import from Currents':'Import characters';
+  var intro=current?'Currents characters are matched by saved Currents ID first, then by a unique exact name. Ambiguous names are left unticked. Only supported character fields and parent-child links are imported; world simulation data is ignored. Missing fields never clear existing Story data.':'Tick the characters to import or update. Family links in the file are imported for selected characters. Teams, classes and careers are not imported.';
+  return '<h2>'+heading+'</h2><p><b>'+nNew+'</b> new'+(current?' or ambiguous':'')+' · <b>'+nSame+'</b> matched'+(nBad?' · '+nBad+' invalid/duplicate skipped':'')+'</p>'+
+    (nAmb?'<p class="hint">'+nAmb+' ambiguous name match'+(nAmb===1?'':'es')+' need manual attention. They are not selected automatically.</p>':'')+
+    '<p class="hint">'+intro+'</p>'+
     '<div class="actions" style="justify-content:flex-start;margin:0 0 6px"><button class="btn" data-act="hol-all" data-v="1">All</button><button class="btn" data-act="hol-all" data-v="0">None</button></div>'+
     '<div data-hl style="max-height:38vh;overflow:auto;border-top:1px solid var(--line)">'+list+'</div>'+
-    (nSame?'<label class="ck"><input type="checkbox" data-change="hol-ow"'+(m.overwrite?' checked':'')+'>Tick every existing match (overwrite by id or name)</label>':'')+
+    (!current&&nSame?'<label class="ck"><input type="checkbox" data-change="hol-ow"'+(m.overwrite?' checked':'')+'>Tick every existing match (overwrite by id or name)</label>':'')+
     (m.hasPic?'<label class="ck"><input type="checkbox" data-change="hol-pt"'+(m.portraits?' checked':'')+'>Also import portrait links</label>':'')+
     '<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="hol-go"'+(nOn?'':' disabled')+'>Import '+nOn+'</button></div>';
 }
 function holGo(){
-  var m=S.modal, u=snap(), added=0, updated=0, idMap={};
-  m.rows.forEach(function(r){if(r.c&&r.c.id&&r.ex)idMap[r.c.id]=r.ex.id});
+  var m=S.modal, u=snap(), added=0, updated=0, linksAdded=0, linksUpdated=0, linksSkipped=0, idMap={}, I=window.StoryCharacterInterchange;
+  m.rows.forEach(function(r){if(r.on&&r.c&&r.c.id&&r.ex)idMap[r.c.id]=r.ex.id});
   withBulk(function(){
     m.rows.forEach(function(r){
       if(!r.on)return;
-      var o=mapHollow(r.c), ex=r.ex;
-      if(!ex){if(!m.portraits)o.portrait='';var made=mk('characters',o);if(r.c.id)idMap[r.c.id]=made.id;added++;return}
-      if(!m.portraits||!o.portrait)o.portrait=ex.portrait||'';
-      if(!o.role)o.role=ex.role||'';
-      var keep={id:ex.id,pid:ex.pid,rels:ex.rels||[]};
-      Object.assign(ex,o,keep);save('characters',ex,true);if(r.c.id)idMap[r.c.id]=ex.id;updated++;
+      if(m.source==='currents'){
+        var o=r.normalized.character,ex=r.ex,made;
+        if(!ex){made=mk('characters',normChar(JSON.parse(JSON.stringify(o))));idMap[r.normalized.id]=made.id;added++;}
+        else{
+          var merged=I.mergeDefined(ex,o),keep={id:ex.id,pid:ex.pid,rels:ex.rels||[]};
+          Object.assign(ex,merged,keep);save('characters',ex,true);idMap[r.normalized.id]=ex.id;updated++;
+        }
+        return;
+      }
+      var hollow=mapHollow(r.c),existing=r.ex;
+      if(!existing){if(!m.portraits)hollow.portrait='';var created=mk('characters',hollow);if(r.c.id)idMap[r.c.id]=created.id;added++;return;}
+      if(!m.portraits||!hollow.portrait)hollow.portrait=existing.portrait||'';
+      if(!hollow.role)hollow.role=existing.role||'';
+      var keepH={id:existing.id,pid:existing.pid,rels:existing.rels||[]};
+      Object.assign(existing,hollow,keepH);save('characters',existing,true);if(r.c.id)idMap[r.c.id]=existing.id;updated++;
     });
-    m.familyEdges.forEach(function(e){var parent=idMap[e.parentId]||(P('characters').find(function(c){return c.extId===e.parentId})||{}).id,child=idMap[e.childId]||(P('characters').find(function(c){return c.extId===e.childId})||{}).id;if(!parent||!child||parent===child)return;var old=P('familyEdges').find(function(x){return x.parentId===parent&&x.childId===child});var props=Object.assign({},e,{id:old?old.id:uid(),pid:S.pid,parentId:parent,childId:child,source:'hollow'});if(old)Object.assign(old,props);else S.familyEdges.push(props);save('familyEdges',props,true)});
+    m.familyEdges.forEach(function(e){
+      if(m.source==='currents'){
+        var incoming=I.currentsEdge(e),parent=idMap[e&&e.parentId],child=idMap[e&&e.childId];
+        if(!incoming||!parent||!child||parent===child){linksSkipped++;return;}
+        incoming.parentId=parent;incoming.childId=child;incoming.pid=S.pid;incoming.source='currents';
+        var oldEdge=P('familyEdges').find(function(x){return (x.externalIds&&x.externalIds.currents===incoming.externalIds.currents)||(x.parentId===parent&&x.childId===child);});
+        if(oldEdge){var mergedEdge=I.mergeDefined(oldEdge,incoming),keepEdge={id:oldEdge.id,pid:oldEdge.pid};Object.assign(oldEdge,mergedEdge,keepEdge);save('familyEdges',oldEdge,true);linksUpdated++;}
+        else{incoming.id=uid();S.familyEdges.push(incoming);save('familyEdges',incoming,true);linksAdded++;}
+        return;
+      }
+      var hollowParent=idMap[e.parentId]||(P('characters').find(function(c){return c.extId===e.parentId})||{}).id;
+      var hollowChild=idMap[e.childId]||(P('characters').find(function(c){return c.extId===e.childId})||{}).id;
+      if(!hollowParent||!hollowChild||hollowParent===hollowChild)return;
+      var old=P('familyEdges').find(function(x){return x.parentId===hollowParent&&x.childId===hollowChild});
+      var props=Object.assign({},e,{id:old?old.id:uid(),pid:S.pid,parentId:hollowParent,childId:hollowChild,source:'hollow'});
+      if(old)Object.assign(old,props);else S.familyEdges.push(props);save('familyEdges',props,true);
+    });
   });
   pushUndo('Imported characters and family links',u);closeModal();S.view='characters';render();
-  toast((added?added+' added':'')+(added&&updated?', ':'')+(updated?updated+' updated':''),true);
+  toast((added?added+' added':'')+(updated?(added?', ':'')+updated+' updated':'')+(m.source==='currents'?'. '+linksAdded+' family links added, '+linksUpdated+' updated, '+linksSkipped+' skipped.':''),true);
 }
 function deliver(fn,json){
   return (async function(){
@@ -4516,6 +4565,7 @@ function restoreBackup(text){
   var o;try{o=JSON.parse(text)}catch(e){toast('That file is not valid JSON.');return}
   var so=!!o&&o.app==='story-organiser';
   if(so&&o.kind==='world-kit'){kitImport(o);return}
+  if(!so&&window.StoryCharacterInterchange&&window.StoryCharacterInterchange.detect(o)==='currents'){importCurrents(o);return}
   if(so&&!Array.isArray(o.projects)&&o.data&&typeof o.data==='object')o=Object.assign({app:o.app,version:2},o.data);
   if(!so){var hl=holChars(o);if(hl){importHollow(hl,o&&o.data&&Array.isArray(o.data.parentChildEdges)?o.data.parentChildEdges:(o&&Array.isArray(o.parentChildEdges)?o.parentChildEdges:[]));return}}
   if(!so||!Array.isArray(o.projects)){toast('That file is not a Story Organiser backup.');return}
