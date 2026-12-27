@@ -95,4 +95,22 @@ test('name history derives snapshot labels from selected name-part checkboxes',(
   assert.match(source,/t\.type==='checkbox'\?t\.checked:t\.value/);
 });
 
+
+test('character profile does not expose direct name editing outside name history',()=>{
+  const section=source.match(/function charSections\(c\)\{[\s\S]*?\n\}/);
+  const card=source.match(/function charCard\(c\)\{[\s\S]*?\n\}/);
+  assert.ok(section&&card);
+  assert.doesNotMatch(section[0],/cf\(c,'(?:firstName|middleName|lastName|nickname|alias)'/);
+  assert.doesNotMatch(section[0],/ccheck\(c,'displayParts\./);
+  assert.doesNotMatch(card[0],/data-bind="characters:'\+c\.id\+':name/);
+  assert.match(card[0],/data-act="name-history-open"/);
+});
+test('saving a current name updates the character and appends a before-and-after history record',()=>{
+  assert.match(source,/'name-history-save-current':function\(el\)/);
+  assert.match(source,/H\.append\(c\.nameHistory,\{id:uid\(\),from:old,to:next/);
+  assert.match(source,/c\.firstName=next\.first;c\.middleName=next\.middle;c\.lastName=next\.last/);
+  assert.match(source,/c\.displayParts=next\.displayParts;c\.name=label/);
+  assert.match(source,/data-current-name-part/);
+});
+
 console.log('\n'+passed+' family relationship tests passed.');
