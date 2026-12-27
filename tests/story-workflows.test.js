@@ -394,6 +394,12 @@ test('OneDrive shrink protection reports backup success only when confirmed in b
     assert.doesNotMatch(fn, /a backup of it was made/);
   }
 });
+test('trashing linked OneDrive documents moves the source before hiding it and restore moves it back first', () => {
+  assert.match(source,/async function trashDocument\(d\)[\s\S]*?from=await odToDeleted\(d\);[\s\S]*?if\(!from\)return \{ok:false,moved:true\};[\s\S]*?d\.variant='trashed'/);
+  assert.match(source,/trashDocument\(d\)\.then\(function\(result\)/);
+  assert.match(source,/if\(d\.file&&d\.file\.inDel\)\{odBusy\('Moving the Word file back\.'/);
+  assert.match(source,/for\(var i=0;i<docs\.length;i\+\+\)\{[\s\S]*?await trashDocument\(docs\[i\]\)/);
+});
 test('OneDrive sync handles changed, missing, deleted, restored files and remote conflicts', () => {
   assert.match(source, /async function odCheck\(p\)/);
   assert.match(source, /if\(!f\)\{/);
