@@ -1,6 +1,6 @@
 # Character and Family Relationship Integration Plan
 
-**Status:** Story-side character/family foundations and both inbound adapters (Currents master exports and individual/multi-selected Hollow character JSON) are merged into `main`. Imports preserve source IDs, merge only supplied fields, and convert supported family links. The Story-to-Hollow bulk import adapter remains outstanding in Hollow Manager 2. Live browser and real-data round-trip verification remain outstanding; Currents V05 remains read-only.  
+**Status:** Story's canonical character/family model, Currents master-export importer, and Hollow character/family importer/exporter are merged into their respective `main` branches. Story imports are non-destructive; Hollow now recognises Story's `hollow-blades` transfer separately from full backup restore and merges selected characters and family links. Automated regression suites pass on the merged PR heads. Live browser and real-data round-trip verification remain outstanding; Currents V05 remains read-only.  
 **Scope:** Story Manager and Hollow Manager 2  
 **Reference format:** Currents V05  
 **Currents V05:** Read-only reference. No changes are planned in that repository.
