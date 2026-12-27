@@ -1450,7 +1450,13 @@ textarea.in{min-height:88px;resize:vertical;line-height:1.5}
 .stats{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 4px}
 .stats div{font:400 11px var(--f-body);color:var(--fg-3);text-transform:uppercase;letter-spacing:.08em}
 .stats b{display:block;font:500 22px/1.1 var(--f-mono);color:var(--fg);letter-spacing:0}
-.relrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.relrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);min-width:0}
+.relrow>*{min-width:0}
+.relrow>button.lkt{flex:0 1 auto;max-width:34%;overflow-wrap:anywhere;text-align:left}
+.relrow>input.in{flex:1 1 8rem;width:100%;min-width:0}
+.relrow>button.btn{flex:0 0 auto;white-space:nowrap}
+.relrow>button.nx{flex:0 0 32px;width:32px;min-width:32px;height:32px;margin-left:auto}
+.relrow>span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 .relrow .l{margin-left:auto;color:var(--fg-2);font-size:13px}
 .relform{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:10px}
 
