@@ -1,6 +1,6 @@
 # Character and Family Relationship Integration Plan
 
-**Status:** Planning document  
+**Status:** In progress. Story's canonical family-edge collection and legacy `rels` migration are implemented. Hollow Manager 2 has shipped its `parentChildEdges` model and v36 migration. Story now has a Currents master-export import adapter in this branch; it is awaiting CI and review.  
 **Scope:** Story Manager and Hollow Manager 2  
 **Reference format:** Currents V05  
 **Currents V05:** Read-only reference. No changes are planned in that repository.
@@ -87,7 +87,7 @@ Do not use names as the sole identity key. Names can change, repeat, or be forma
 
 ### 4.2 Import adapters
 
-Create separate adapters for Hollow and Currents.
+Create separate adapters for Hollow and Currents. The current branch adds Currents master-export detection and import preview/merge support; Hollow import/export remains the existing Hollow-compatible path and still needs a non-destructive merge audit.
 
 **Hollow adapter**
 - Recognise Hollow's character JSON export formats.
@@ -99,7 +99,7 @@ Create separate adapters for Hollow and Currents.
 - Recognise the Currents masterData envelope and its data.characters and data.parentChildEdges collections.
 - Import supported character profile fields and family edges.
 - Ignore simulation and world-management domains such as industries, enterprises, settlements, government, education, religion/culture, disasters, and events.
-- Preserve Currents IDs as external IDs.
+- Preserve Currents IDs as `externalIds.currents`; do not reuse Hollow's legacy `extId` field.
 
 ### 4.3 Safe merge workflow
 
@@ -160,7 +160,7 @@ The collection should be the source of truth for family links. Character records
 
 Currents V05 currently imports a full masterData envelope by replacing its current dataset. A partial Story character/family payload cannot safely be fed into that importer: missing domains could be lost.
 
-Because Currents is out of scope for code changes, Story can generate a Currents-shaped character/family payload, but safe direct import into the existing Currents application is not guaranteed until Currents has a merge-capable importer. This limitation must be visible in the UI/documentation; do not describe the exchange as fully bidirectional when it is not.
+Because Currents is out of scope for code changes, Story's existing `hollow-blades` character/family export is accepted by Currents' dedicated additive **Story** importer. That importer matches existing Currents characters by unique exact name and does not persist Story external IDs or update matched records. Consequently, a rename in Story may not match the existing Currents record on the next transfer. Do not feed this partial export into Currents' full-world importer. This limitation must be visible in the UI/documentation; do not describe the exchange as fully bidirectional when it is not.
 
 Hollow is included in the implementation scope specifically so its importer can be made merge-aware without replacing academy, mission, team, or other data.
 
@@ -200,7 +200,7 @@ Place the edge schema, migration, queries, UI integration, and import/export cha
 2. **Hollow foundation:** add the edge collection, idempotent migration from parentIds, edge queries, and tests. Keep legacy reads during transition.
 3. **Hollow UI and JSON:** edit/display edge metadata and make character/family imports merge-only.
 4. **Story foundation:** add canonical edge storage, external IDs, and legacy rels compatibility.
-5. **Story adapters:** implement Hollow and Currents import/export with preview and matching.
+5. **Story adapters:** complete the Hollow non-destructive merge path; add Currents import preview/merge and stable source IDs; retain the Hollow-compatible export contract used by Currents' additive Story import.
 6. **Round-trip validation:** test repeated imports, partial imports, changed names, duplicate names, deleted characters, ended relationships, unknown relationship values, and preservation of unrelated application data.
 7. **Documentation and release notes:** document supported formats, migration behaviour, and the Currents import limitation.
 
@@ -210,7 +210,8 @@ Place the edge schema, migration, queries, UI integration, and import/export cha
 - Migration is idempotent.
 - Hollow family relationships can carry type, role, dates, status, and notes.
 - Story can import/export Hollow character and family data without overwriting unrelated Hollow domains.
-- Story can import/export Currents character and family data while preserving edge metadata.
+- Story can import Currents character and family data from a native Currents master export, preserving Currents character and edge IDs as external identifiers.
+- Story exports a Hollow-compatible character/family transfer accepted by Currents' dedicated additive Story import; current Currents-side name matching limitations are documented.
 - Re-importing the same payload does not create duplicate characters or edges.
 - Missing fields and missing edges in partial exports do not erase existing data.
 - Legacy Story rels and Hollow parentIds remain readable during migration.
