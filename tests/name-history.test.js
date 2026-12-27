@@ -54,3 +54,25 @@ test('editing and removing history never changes current character-name fields',
     assert.equal(current.firstName, 'Ada');
     assert.equal(current.lastName, 'Lovelace');
 });
+
+test('current-name snapshots preserve display-part selections', () => {
+    const H = loadModel();
+    const current = H.current({firstName:'Ada',middleName:'Augusta',lastName:'Lovelace',nickname:'Enchantress',alias:'A',displayParts:{first:true,middle:true,last:false,nickname:false,alias:true}});
+    assert.deepEqual(JSON.parse(JSON.stringify(current.displayParts)), {first:true,middle:true,last:false,nickname:false,alias:true});
+    assert.equal(current.first, 'Ada');
+    assert.equal(current.middle, 'Augusta');
+    assert.equal(current.last, 'Lovelace');
+});
+
+test('empty name snapshots are not treated as records just because they have checkbox defaults', () => {
+    const H = loadModel();
+    const history = H.normalise({ entries: [{ id: 'empty', from: {}, to: {} }] });
+    assert.equal(history.entries.length, 0);
+});
+
+test('legacy display-only name snapshots remain readable', () => {
+    const H = loadModel();
+    const history = H.migrate({ previousNames: ['Former Name'] });
+    assert.equal(history.entries[0].from.display, 'Former Name');
+    assert.equal(history.entries[0].from.displayParts, undefined);
+});

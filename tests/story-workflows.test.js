@@ -394,6 +394,12 @@ test('OneDrive shrink protection reports backup success only when confirmed in b
     assert.doesNotMatch(fn, /a backup of it was made/);
   }
 });
+test('trashing linked OneDrive documents moves the source before hiding it and restore moves it back first', () => {
+  assert.match(source,/async function trashDocument\(d\)[\s\S]*?from=await odToDeleted\(d\);[\s\S]*?if\(!from\)return \{ok:false,moved:true\};[\s\S]*?d\.variant='trashed'/);
+  assert.match(source,/trashDocument\(d\)\.then\(function\(result\)/);
+  assert.match(source,/if\(d\.file&&d\.file\.inDel\)\{odBusy\('Moving the Word file back\.'/);
+  assert.match(source,/for\(var i=0;i<docs\.length;i\+\+\)\{[\s\S]*?await trashDocument\(docs\[i\]\)/);
+});
 test('OneDrive sync handles changed, missing, deleted, restored files and remote conflicts', () => {
   assert.match(source, /async function odCheck\(p\)/);
   assert.match(source, /if\(!f\)\{/);
@@ -665,7 +671,7 @@ test('theme picker exposes the expanded themes and their styles', () => {
   assert.match(main, /\['caligari','Caligari'/);
   assert.match(main, /\['office','Spreadsheet'/);
   assert.match(main, /\['scandal-sheet','Scandal'/);
-  assert.match(main, /\['dating-sim','Dating Sim'/);
+  assert.match(main, /\['dating-sim','Otome'/);
   assert.match(main, /discowing:'dark'/);
   assert.doesNotMatch(main, /\['discowing','Discowing'/);
   assert.match(css, /illuminated[\s\S]*?border-bottom:3px double/);
@@ -742,3 +748,21 @@ assert.match(source, /RD\.extraItems\s*=\s*directChapters\.length\s*\?/);
 assert.match(source, /function rdItems\(\)\{if\(RD\.extraItems\)return RD\.extraItems;/);
 assert.match(source, /inOrder\(d\)\|\|S\.view==='research'/);
 assert.match(source, /RD\.extraItems=null;rdEpubDestroy\(\)/);
+
+
+test('PDFs can be opened outside reading order and read without the browser PDF iframe', () => {
+  assert.match(source, /AUX_KINDS\.indexOf\(kindOf\(direct\)\)>-1\|\|isPdfSource\(direct\)/);
+  assert.match(source, /inOrder\(d\)\|\|S\.view==='research'\|\|isPdfSource\(d\)/);
+  assert.match(source, /window\.pdfjsLib\.getDocument\(\{data:await blob\.arrayBuffer\(\)\}\)\.promise/);
+  assert.match(source, /pdfPage\.render\(\{canvasContext:canvas\.getContext\('2d'\),viewport:viewport\}\)/);
+  assert.match(source, /Selectable text/);
+  assert.doesNotMatch(source, /<iframe title="'\+esc\(d\.title\|\|'PDF'\)/);
+});
+
+test('PDF reader exposes page navigation and Markdown export', () => {
+  assert.match(source, /'read-pdf-page':function\(el\)/);
+  assert.match(source, /data-act="read-pdf-page" data-v="-1"/);
+  assert.match(source, /data-act="read-pdf-page" data-v="1"/);
+  assert.match(source, /if\(isPdfSource\(d\)\)h\+='.*?data-act="doc-export-md"/);
+  assert.match(source, /function docExportMarkdown\(id\).*?if\(isPdfSource\(d\)\)/);
+});
