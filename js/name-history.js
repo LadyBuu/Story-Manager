@@ -8,8 +8,10 @@
   function clean(v){ return v == null ? '' : String(v).trim(); }
   function parts(value){
     value = value || {};
+    var dp=value.displayParts||{};
     return {first:clean(value.first),middle:clean(value.middle),last:clean(value.last),
-      display:clean(value.display),nickname:clean(value.nickname),alias:clean(value.alias)};
+      display:clean(value.display),nickname:clean(value.nickname),alias:clean(value.alias),
+      displayParts:{first:dp.first!==false,middle:!!dp.middle,last:dp.last!==false,nickname:!!dp.nickname,alias:!!dp.alias}};
   }
   function hasName(p){ return Object.keys(p).some(function(k){ return !!p[k]; }); }
   function normaliseEntry(entry, index){
@@ -60,7 +62,7 @@
   function current(character){
     character = character || {};
     return parts({first:character.firstName,middle:character.middleName,last:character.lastName,
-      display:character.displayName || character.name,nickname:character.nickname,alias:character.alias});
+      display:character.displayName || character.name,nickname:character.nickname,alias:character.alias,displayParts:character.displayParts});
   }
   function migrate(character){
     character = character || {};
