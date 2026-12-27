@@ -4567,13 +4567,13 @@ clear:function(el){
   if(coll==='documents'){
     var docs=eff('documents');if(!docs.length)return;
     askConfirm('Move all documents to trash?',docs.length+' documents move to Trash. Linked OneDrive files are moved into the project\'s Deleted folder and can be restored from here.','Move to trash',async function(){
-      var u=snap(),moved=0,failed=0;
+      var u=snap(),moved=0,failed=0,movedFiles=[];
       odBusy('Moving documents to the Deleted folder.');
       for(var i=0;i<docs.length;i++){
         var result=await trashDocument(docs[i]);
-        if(result.ok)moved++;else failed++;
+        if(result.ok){moved++;if(result.moved)movedFiles.push({d:docs[i],from:result.from})}else failed++;
       }
-      pushUndo('Moved all to trash',u,function(){});
+      pushUndo('Moved all to trash',u,function(){movedFiles.forEach(function(x){var od=x.d.file&&x.d.file.od;if(!od)return;odMoveFile(od,x.from===true?byId('projects',x.d.pid).odFolder.id:(x.from||byId('projects',x.d.pid).odFolder.id)).then(function(){var d=byId('documents',x.d.id);if(d){d.file.inDel=false;delete d.file.delFrom;save('documents',d)}}).catch(function(){toast('Could not move '+(x.d.file.name||'a Word file')+' back out of Deleted.')})})});
       S.sel=null;closeModal();render();
       toast(moved+' moved to trash'+(failed?'; '+failed+' could not be moved and were left active.':''),!failed);
     },true);
@@ -6720,7 +6720,7 @@ async function odMoveFile(od,parentId){
 }
 async function trashDocument(d){
   var p=byId('projects',d.pid),od=d.file&&d.file.od;
-  var move=!!(od&&S.mode==='od'&&delMoveOn()&&!d.file.inDel&&p&&p.odFolder),from=null;
+  var move=!!(od&&delMoveOn()&&!d.file.inDel&&p&&p.odFolder),from=null;
   if(move){
     from=await odToDeleted(d);
     if(!from)return {ok:false,moved:true};
