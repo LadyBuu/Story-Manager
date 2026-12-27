@@ -40,8 +40,10 @@
       if(external)byExternal[external]=character;
       var key=nameKey(character&&character.name);if(key){if(!byName[key])byName[key]=[];byName[key].push(character);}
     });
+    var countedIds={};
     (incoming||[]).forEach(function(source){
-      var normalized=currentsCharacter(source);if(normalized.error)return;
+      var normalized=currentsCharacter(source);if(normalized.error||countedIds[normalized.id])return;
+      countedIds[normalized.id]=1;
       var key=nameKey(normalized.name);sourceNames[key]=(sourceNames[key]||0)+1;
     });
     (incoming||[]).forEach(function(source){
