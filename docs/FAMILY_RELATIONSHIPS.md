@@ -34,7 +34,7 @@ Open a character profile and use **Family relationships** to add or remove a par
 
 ## Hollow Manager exchange
 
-Story Organiser's Hollow-compatible export includes `data.parentChildEdges` and maps internal character IDs to their Hollow external IDs. It also carries the per-source `externalIds` map as optional metadata. Hollow imports restore selected characters and map edge endpoints back to the corresponding Story character IDs. Ordinary social relationships are not exported as family edges.
+Hollow Manager currently exports individual character JSON records. Story can import those records, but the current Hollow character JSON importer is a form-level fragment workflow, not a bulk `hollow-blades` import. Story therefore does not yet have a complete Hollow round trip: bulk Story-to-Hollow import and reliable transfer of Hollow parent-child edges still need an adapter on the Hollow side and a matching Story import mapping.
 
 ## Currents V05 exchange
 
