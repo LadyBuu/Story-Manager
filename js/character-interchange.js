@@ -38,7 +38,6 @@
     (existing||[]).forEach(function(character){
       var ids=character&&character.externalIds||{},external=text(ids.currents);
       if(external)byExternal[external]=character;
-      var legacy=text(character&&character.extId);if(legacy&&!byExternal[legacy])byExternal[legacy]=character;
       var key=nameKey(character&&character.name);if(key){if(!byName[key])byName[key]=[];byName[key].push(character);}
     });
     (incoming||[]).forEach(function(source){
