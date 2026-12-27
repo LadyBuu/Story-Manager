@@ -117,4 +117,11 @@ test('saving a current name updates the character and appends a before-and-after
   assert.match(source,/data-current-name-part/);
 });
 
+test('opening the family tree clears character selection so the tree panel stays visible on mobile',()=>{
+  const match=source.match(/'char-tree-toggle':function\(\)\{([^}]*)\}/);
+  assert.ok(match,'char-tree-toggle action must exist');
+  assert.match(match[1],/S\.charTree=!S\.charTree/);
+  assert.match(match[1],/S\.sel=null/);
+  assert.ok(match[1].indexOf('S.sel=null')>match[1].indexOf('S.charTree=!S.charTree'),'selection must be cleared after toggling the tree on or off');
+});
 console.log('\n'+passed+' family relationship tests passed.');
