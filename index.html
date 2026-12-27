@@ -2548,7 +2548,7 @@ function familyTreeText(chars,focusId){
  return lines.join('\n');
 }
 function familyTreeHtml(chars,focusId){
- var ageYear=storyReferenceYear(),ids={},parents={},children={},partners={},explicitSiblings={},parentLabels={},parentTypes={};
+ var ageYear=storyReferenceYear(),ids={},parents={},children={},partners={},explicitSiblings={},parentLabels={},parentTypes={},bloodOnly=!!S.familyBloodOnly;
  chars.forEach(function(c){ids[c.id]=c;parents[c.id]=[];children[c.id]=[];partners[c.id]=[];explicitSiblings[c.id]=[]});
  familyEdgesFor(chars).forEach(function(e){if(children[e.parentId]&&parents[e.childId]){if(children[e.parentId].indexOf(e.childId)<0)children[e.parentId].push(e.childId);if(parents[e.childId].indexOf(e.parentId)<0)parents[e.childId].push(e.parentId);parentLabels[e.parentId+'|'+e.childId]=e.parentRole||'parent';parentTypes[e.parentId+'|'+e.childId]=e.parentType||'unknown'}});
  var edgeSeen={};
@@ -2577,7 +2577,7 @@ function familyTreeHtml(chars,focusId){
  if(!focusId||!ids[focusId]){
   out+='<div class="family-picker">'+chars.map(function(c){return '<button class="family-picker-node" data-act="family-focus" data-id="'+c.id+'">'+(showAv()?avatar(c,34):'')+'<span><b>'+esc(c.name||'Unnamed')+'</b>'+(c.role?'<small>'+esc(c.role)+'</small>':'')+(characterAgeLabel(c,ageYear)?'<small>'+esc(characterAgeLabel(c,storyReferenceYear()))+'</small>':'')+'</span></button>'}).join('')+'</div>';return out;
  }
- var center=ids[focusId],levels={},labels={},visible={},queue=[],seen={},bloodMembers={},bloodOnly=!!S.familyBloodOnly;
+ var center=ids[focusId],levels={},labels={},visible={},queue=[],seen={},bloodMembers={};
  levels[focusId]=0;labels[focusId]='Selected character';visible[focusId]=1;
  function walk(start,dir){
   queue=[{id:start,depth:0}];seen={};seen[start]=1;
