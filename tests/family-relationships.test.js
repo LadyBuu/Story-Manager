@@ -76,7 +76,7 @@ test('family-tree taps use the original node when mobile pointerup is retargeted
 test('long social relationship records cannot squeeze the remove control off-screen',()=>{
   const styles=fs.readFileSync('styles.css','utf8');
   assert.match(styles,/\.relrow>button\.nx\{flex:0 0 32px;width:32px;min-width:32px/);
-  assert.match(styles,/\.relrow>input\\.in\\{flex:1 1 0;width:1%;min-width:0/);
+  assert.match(styles,/\.relrow>input\.in\{flex:1 1 0;width:1%;min-width:0/);
   assert.match(styles,/\.relrow>button\.lkt\{flex:0 1 auto;max-width:34%/);
 });
 
