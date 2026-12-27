@@ -3,6 +3,8 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const source=fs.readFileSync('js/character-interchange.js','utf8');
+const html=fs.readFileSync('index.html','utf8');
+const serviceWorker=fs.readFileSync('sw.js','utf8');
 const context=vm.createContext({Object,Array,String,JSON,Date,Math});
 vm.runInContext(source,context);
 const I=context.StoryCharacterInterchange;
@@ -11,6 +13,12 @@ test('detects Currents master exports separately from Hollow character transfers
  assert.equal(I.detect({type:'master',data:{characters:[],parentChildEdges:[]}}),'currents');
  assert.equal(I.detect({format:'hollow-blades',data:{characters:[],parentChildEdges:[]}}),'hollow');
  assert.equal(I.detect({data:{characters:[],parentChildEdges:[]}}),'');
+});
+test('loads the interchange adapter before the app and includes it in the offline shell',()=>{
+ assert.ok(html.indexOf('js/character-interchange.js')<html.lastIndexOf('<script>'));
+ assert.match(html,/function importCurrents\\(payload\\)/);
+ assert.match(html,/StoryCharacterInterchange\\.detect\\(o\\)==='currents'/);
+ assert.match(serviceWorker,/js\\/character-interchange\\.js/);
 });
 test('normalises Currents identity, appearance and life fields without importing world domains',()=>{
  const result=I.currentsCharacter({id:'c-1',name:'Ada',surname:'Lovelace',gender:'female',birthYear:1815,isDeceased:true,deathYear:1852,deathCauseDetail:'Illness',appearance:{eyes:'brown',height:'tall'},religionId:'ignored'});
