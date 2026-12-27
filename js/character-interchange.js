@@ -1,0 +1,76 @@
+/* Currents character/family interchange helpers. Pure functions; no app state. */
+(function(root){
+  'use strict';
+  function clone(value){if(value===undefined)return undefined;return JSON.parse(JSON.stringify(value));}
+  function own(object,key){return Object.prototype.hasOwnProperty.call(object,key);}
+  function text(value){return value==null?'':String(value).trim();}
+  function detect(payload){
+    if(!payload||typeof payload!=='object')return '';
+    var data=payload.data;
+    if(payload.type==='master'&&data&&Array.isArray(data.characters)&&Array.isArray(data.parentChildEdges))return 'currents';
+    if(payload.format==='hollow-blades'&&data&&Array.isArray(data.characters)&&Array.isArray(data.parentChildEdges))return 'hollow';
+    return '';
+  }
+  function currentsName(source){
+    var name=text(source&&source.name),surname=text(source&&source.surname);
+    if(!name)return surname;
+    if(!surname||name.toLowerCase()===surname.toLowerCase()||name.toLowerCase().slice(-(surname.length+1))===' '+surname.toLowerCase())return name;
+    return name+' '+surname;
+  }
+  function currentsCharacter(source){
+    if(!source||typeof source!=='object'||!text(source.id))return {error:'Character is missing its Currents ID.'};
+    var name=currentsName(source);
+    if(!name)return {error:'Character '+text(source.id)+' has no usable name.'};
+    var out={name:name,externalIds:{currents:text(source.id)}};
+    ['gender','attraction','birthYear','deathYear','notes','epithet'].forEach(function(key){if(own(source,key)&&source[key]!==undefined)out[key]=clone(source[key]);});
+    if(own(source,'isDeceased'))out.deceased=source.isDeceased===true;
+    if(own(source,'deathCauseDetail'))out.deathCause=clone(source.deathCauseDetail);
+    else if(own(source,'deathCause'))out.deathCause=clone(source.deathCause);
+    var appearance=source.appearance;
+    if(appearance&&typeof appearance==='object'){
+      ['eyes','hair','skin','height','weight','build','appearanceNotes'].forEach(function(key){if(own(appearance,key)&&appearance[key]!==undefined)out[key]=clone(appearance[key]);});
+    }
+    return {id:text(source.id),name:name,character:out};
+  }
+  function nameKey(value){return text(value).toLocaleLowerCase();}
+  function matchCurrentsCharacters(incoming,existing){
+    var rows=[],byExternal={},byName={},sourceNames={},seenIds={};
+    (existing||[]).forEach(function(character){
+      var ids=character&&character.externalIds||{},external=text(ids.currents);
+      if(external)byExternal[external]=character;
+      var key=nameKey(character&&character.name);if(key){if(!byName[key])byName[key]=[];byName[key].push(character);}
+    });
+    var countedIds={};
+    (incoming||[]).forEach(function(source){
+      var normalized=currentsCharacter(source);if(normalized.error||countedIds[normalized.id])return;
+      countedIds[normalized.id]=1;
+      var key=nameKey(normalized.name);sourceNames[key]=(sourceNames[key]||0)+1;
+    });
+    (incoming||[]).forEach(function(source){
+      var normalized=currentsCharacter(source);
+      if(normalized.error){rows.push({source:source,error:normalized.error,status:'invalid',include:false});return;}
+      if(seenIds[normalized.id]){rows.push({source:source,normalized:normalized,status:'duplicate',include:false});return;}
+      seenIds[normalized.id]=1;
+      var existingMatch=byExternal[normalized.id]||null;
+      if(existingMatch){rows.push({source:source,normalized:normalized,existing:existingMatch,status:'matched-id',include:true});return;}
+      var key=nameKey(normalized.name),matches=byName[key]||[];
+      if(sourceNames[key]>1||matches.length>1){rows.push({source:source,normalized:normalized,status:'ambiguous',include:false});return;}
+      if(matches.length===1){rows.push({source:source,normalized:normalized,existing:matches[0],status:'matched-name',include:true});return;}
+      rows.push({source:source,normalized:normalized,status:'new',include:true});
+    });
+    return rows;
+  }
+  function mergeDefined(existing,incoming){
+    var target=clone(existing||{});
+    Object.keys(incoming||{}).forEach(function(key){
+      if(key==='externalIds')target.externalIds=Object.assign({},target.externalIds||{},clone(incoming.externalIds||{}));
+      else if(incoming[key]!==undefined)target[key]=clone(incoming[key]);
+    });
+    return target;
+  }
+  function currentsEdge(edge){
+    if(!edge||typeof edge!=='object'||!text(edge.id)||!text(edge.parentId)||!text(edge.childId)||text(edge.parentId)===text(edge.childId))return null;
+    var out=clone(edge);out.externalIds=Object.assign({},out.externalIds||{},{currents:text(edge.id)});delete out.id;return out;
+  }
+  root.StoryCharacterInterchange=Object.freeze({detect:detect,currentsName:currentsName,currentsCharacter:currentsCharacter,matchCurrentsCharacters:matchCurrentsCharacters,mergeDefined:mergeDefined,currentsEdge:currentsEdge});
+})(typeof window!=='undefined'?window:globalThis);
