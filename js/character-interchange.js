@@ -60,13 +60,21 @@
     });
     return rows;
   }
-  function mergeDefined(existing,incoming){
-    var target=clone(existing||{});
+  function mergeObject(target,incoming){
+    var out=target&&typeof target==='object'&&!Array.isArray(target)?clone(target):{};
     Object.keys(incoming||{}).forEach(function(key){
-      if(key==='externalIds')target.externalIds=Object.assign({},target.externalIds||{},clone(incoming.externalIds||{}));
-      else if(incoming[key]!==undefined)target[key]=clone(incoming[key]);
+      var value=incoming[key];
+      if(value===undefined)return;
+      if(value&&typeof value==='object'&&!Array.isArray(value)){
+        out[key]=mergeObject(out[key],value);
+      }else{
+        out[key]=clone(value);
+      }
     });
-    return target;
+    return out;
+  }
+  function mergeDefined(existing,incoming){
+    return mergeObject(existing||{},incoming||{});
   }
   function currentsEdge(edge){
     if(!edge||typeof edge!=='object'||!text(edge.id)||!text(edge.parentId)||!text(edge.childId)||text(edge.parentId)===text(edge.childId))return null;

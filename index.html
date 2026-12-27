@@ -4423,16 +4423,21 @@ function hollowName(c){
   return parts.join(' ')||[c.firstName,c.lastName].filter(Boolean).join(' ')||c.nickname||c.alias||'';
 }
 var HOL_KNOWN=['id','firstName','middleName','lastName','nickname','alias','previousNames','nameHistory','displayParts','nameFormat','birthYear','deceased','deathYear','deathCause','deathAge','eyes','hair','skin','height','weight','build','appearanceNotes','gender','attraction','sexuality','specialty','combatNotes','hp','mp','stats','magic','weapons','specialMoves','personality','mode','notes','portrait'];
-function mapHollow(c){
-  var j=function(x){return x==null?x:JSON.parse(JSON.stringify(x))}, hollowId=(c.externalIds&&c.externalIds.hollow)||(c.externalIds?'':c.id||''), o={extId:hollowId,externalIds:Object.assign({},c.externalIds||{},hollowId?{hollow:hollowId}:{})};
-  HOL_KNOWN.forEach(function(k){if(k!=='id'&&c[k]!==undefined)o[k]=j(c[k])});
-  o.name=hollowName(c);o.notes=c.notes||'';
+function hollowSourceId(c){return c&&c.externalIds?String(c.externalIds.hollow||'').trim():String(c&&c.id||'').trim()}
+function mapHollow(c,isNew){
+  var j=function(x){return x==null?x:JSON.parse(JSON.stringify(x))}, hollowId=hollowSourceId(c), o={externalIds:Object.assign({},c.externalIds||{})};
+  if(hollowId){o.extId=hollowId;o.externalIds.hollow=hollowId}
+  HOL_KNOWN.forEach(function(k){if(k!=='id'&&k!=='externalIds'&&c[k]!==undefined)o[k]=j(c[k])});
+  o.name=hollowName(c);
+  if(Object.prototype.hasOwnProperty.call(c,'notes'))o.notes=j(c.notes);
   var last=(c.careerStatus||[]).filter(function(x){return x&&x.title}).slice(-1)[0];
-  o.role=last?last.title:'';
-  o.portrait=c.portrait||c.portraitUrl||c.image||'';
-  var ex={};Object.keys(c).forEach(function(k){if(HOL_KNOWN.indexOf(k)<0)ex[k]=j(c[k])});
-  o._extra=ex;o.rels=[];
-  return normChar(o);
+  if(last)o.role=last.title;
+  var portrait=c.portrait||c.portraitUrl||c.image;
+  if(portrait)o.portrait=portrait;
+  var ex={};Object.keys(c).forEach(function(k){if(HOL_KNOWN.indexOf(k)<0&&k!=='externalIds'&&k!=='parentIds')ex[k]=j(c[k])});
+  if(Object.keys(ex).length)o._extra=ex;
+  if(isNew)o.rels=[];
+  return isNew?normChar(o):o;
 }
 function holChars(o){
   if(Array.isArray(o)){var l=o.filter(function(c){return c&&typeof c==='object'&&(c.firstName||c.lastName||c.nickname)});return l.length?l:null}
@@ -4448,16 +4453,44 @@ function importHollow(list,familyEdges){
   if(!proj()){toast('Create or open a project first.');return}
   list=(list||[]).filter(function(c){return c&&hollowName(c)});
   if(!list.length){toast('No characters found in that file.');return}
-  var have=P('characters'), seen={}, rows=[], dup=0;
+  var have=P('characters'),byId={},byName={},sourceNames={},seenIds={},rows=[],dup=0;
+  have.forEach(function(c){
+    var id=String(c.externalIds&&c.externalIds.hollow||c.extId||'').trim();
+    if(id){if(!byId[id])byId[id]=[];byId[id].push(c)}
+    var key=String(c.name||'').trim().toLowerCase();
+    if(key){if(!byName[key])byName[key]=[];byName[key].push(c)}
+  });
   list.forEach(function(c){
-    var low=hollowName(c).toLowerCase();
-    if(seen[low]||(c.id&&seen[c.id])){dup++;return}
-    seen[low]=1;if(c.id)seen[c.id]=1;
-    var ex=have.find(function(x){return (c.id&&x.extId===c.id)||(x.name||'').toLowerCase()===low})||null;
-    rows.push({c:c,ex:ex,on:!ex});
+    var id=hollowSourceId(c),key=hollowName(c).toLowerCase();
+    if(id&&seenIds[id])return;
+    if(id)seenIds[id]=1;
+    sourceNames[key]=(sourceNames[key]||0)+1;
+  });
+  var counted={};
+  list.forEach(function(c){
+    var id=hollowSourceId(c),key=hollowName(c).toLowerCase();
+    if(id&&counted[id]){dup++;return}
+    if(id)counted[id]=1;
+    var idMatches=id?byId[id]||[]:[],nameMatches=byName[key]||[],ex=null,ambiguous=false;
+    if(idMatches.length===1)ex=idMatches[0];
+    else if(idMatches.length>1)ambiguous=true;
+    else if(sourceNames[key]>1||nameMatches.length>1)ambiguous=true;
+    else if(nameMatches.length===1)ex=nameMatches[0];
+    rows.push({c:c,ex:ex,on:!ex&&!ambiguous,ambiguous:ambiguous,status:ambiguous?'ambiguous':ex?(idMatches.length?'matched-id':'matched-name'):'new'});
   });
   var hasPic=list.some(function(c){return c.portrait||c.portraitUrl||c.image});
-  S.modal={type:'hollow',rows:rows,dup:dup,overwrite:false,portraits:true,hasPic:hasPic,familyEdges:Array.isArray(familyEdges)?familyEdges:[]};renderModal();
+  var edges=Array.isArray(familyEdges)?familyEdges.slice():[],edgePairs={};
+  edges.forEach(function(e){if(e&&e.parentId&&e.childId)edgePairs[String(e.parentId)+'|'+String(e.childId)]=1});
+  list.forEach(function(c){
+    var childId=hollowSourceId(c);
+    (Array.isArray(c.parentIds)?c.parentIds:[]).forEach(function(parentId){
+      parentId=String(parentId||'').trim();
+      var key=parentId+'|'+childId;
+      if(!parentId||!childId||parentId===childId||edgePairs[key])return;
+      edgePairs[key]=1;edges.push({parentId:parentId,childId:childId,parentType:'unknown',parentRole:'parent',status:'ongoing',source:'hollow'});
+    });
+  });
+  S.modal={type:'hollow',source:'hollow',rows:rows,dup:dup,overwrite:false,portraits:true,hasPic:hasPic,familyEdges:edges};renderModal();
 }
 function importCurrents(payload){
   var I=window.StoryCharacterInterchange,data=payload&&payload.data;
@@ -4475,30 +4508,30 @@ function importCurrents(payload){
 function holKeep(){var s=$('[data-hl]'),t=s?s.scrollTop:0;renderModal();s=$('[data-hl]');if(s)s.scrollTop=t}
 function hollowModal(){
   var m=S.modal, current=m.source==='currents';
-  var nNew=m.rows.filter(function(r){return current?r.status==='new'||r.status==='ambiguous':!r.ex}).length;
+  var nNew=m.rows.filter(function(r){return current?r.status==='new'||r.status==='ambiguous':r.status==='new'||r.ambiguous}).length;
   var nSame=m.rows.filter(function(r){return current?(r.status==='matched-id'||r.status==='matched-name'):!!r.ex}).length;
-  var nBad=m.rows.filter(function(r){return current?(r.status==='invalid'||r.status==='duplicate'):false}).length;
-  var nAmb=m.rows.filter(function(r){return current&&r.status==='ambiguous'}).length;
+  var nBad=current?m.rows.filter(function(r){return r.status==='invalid'||r.status==='duplicate'}).length:(m.dup||0);
+  var nAmb=m.rows.filter(function(r){return r.ambiguous||(current&&r.status==='ambiguous')}).length;
   var nOn=m.rows.filter(function(r){return r.on&&(!current||(r.normalized&&r.status!=='duplicate'&&r.status!=='invalid'))}).length;
   var list=m.rows.map(function(r,i){
     var name=current?(r.normalized&&r.normalized.name||r.error||'Invalid character'):hollowName(r.c);
-    var detail=current?(r.status==='matched-id'?'Matched by Currents ID':r.status==='matched-name'?'Matched by unique name':r.status==='ambiguous'?'Ambiguous name. Off by default.':r.status==='invalid'?'Invalid record.':r.status==='duplicate'?'Repeated source ID.':'New character'):(r.ex?'Already here. Ticked means it is updated.':'New character');
+    var detail=current?(r.status==='matched-id'?'Matched by Currents ID':r.status==='matched-name'?'Matched by unique name':r.status==='ambiguous'?'Ambiguous name. Off by default.':r.status==='invalid'?'Invalid record.':r.status==='duplicate'?'Repeated source ID.':'New character'):(r.ambiguous?'Ambiguous name. Off by default.':r.ex?'Already here. Ticked means it is updated.':'New character');
     return '<label class="chk"><input type="checkbox" data-change="hol-row" data-i="'+i+'"'+(r.on?' checked':'')+(current&&(!r.normalized||r.status==='duplicate')?' disabled':'')+'><span><b>'+esc(name)+'</b><small>'+esc(detail)+'</small></span></label>';
   }).join('');
   var heading=current?'Import from Currents':'Import characters';
-  var intro=current?'Currents characters are matched by saved Currents ID first, then by a unique exact name. Ambiguous names are left unticked. Only supported character fields and parent-child links are imported; world simulation data is ignored. Missing fields never clear existing Story data.':'Tick the characters to import or update. Family links in the file are imported for selected characters. Teams, classes and careers are not imported.';
-  return '<h2>'+heading+'</h2><p><b>'+nNew+'</b> new'+(current?' or ambiguous':'')+' · <b>'+nSame+'</b> matched'+(nBad?' · '+nBad+' invalid/duplicate skipped':'')+'</p>'+
+  var intro=current?'Currents characters are matched by saved Currents ID first, then by a unique exact name. Ambiguous names are left unticked. Only supported character fields and parent-child links are imported; world simulation data is ignored. Missing fields never clear existing Story data.':'Characters are matched by Hollow source ID first, then by a unique exact name. Ambiguous names are left unticked. Parent IDs are converted into family links; missing fields do not clear existing Story data.';
+  return '<h2>'+heading+'</h2><p><b>'+nNew+'</b> new'+(nAmb?' or ambiguous':'')+' · <b>'+nSame+'</b> matched'+(nBad?' · '+nBad+(current?' invalid/duplicate skipped':' duplicate records skipped'):'')+'</p>'+
     (nAmb?'<p class="hint">'+nAmb+' ambiguous name match'+(nAmb===1?'':'es')+' need manual attention. They are not selected automatically.</p>':'')+
     '<p class="hint">'+intro+'</p>'+
     '<div class="actions" style="justify-content:flex-start;margin:0 0 6px"><button class="btn" data-act="hol-all" data-v="1">All</button><button class="btn" data-act="hol-all" data-v="0">None</button></div>'+
     '<div data-hl style="max-height:38vh;overflow:auto;border-top:1px solid var(--line)">'+list+'</div>'+
-    (!current&&nSame?'<label class="ck"><input type="checkbox" data-change="hol-ow"'+(m.overwrite?' checked':'')+'>Tick every existing match (overwrite by id or name)</label>':'')+
+    (!current&&nSame?'<label class="ck"><input type="checkbox" data-change="hol-ow"'+(m.overwrite?' checked':'')+'>Tick every existing match (merge supplied fields)</label>':'')+
     (m.hasPic?'<label class="ck"><input type="checkbox" data-change="hol-pt"'+(m.portraits?' checked':'')+'>Also import portrait links</label>':'')+
     '<div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="hol-go"'+(nOn?'':' disabled')+'>Import '+nOn+'</button></div>';
 }
 function holGo(){
-  var m=S.modal, u=snap(), added=0, updated=0, linksAdded=0, linksUpdated=0, linksSkipped=0, idMap={}, I=window.StoryCharacterInterchange;
-  m.rows.forEach(function(r){if(r.on&&r.c&&r.c.id&&r.ex)idMap[r.c.id]=r.ex.id});
+  var m=S.modal,u=snap(),added=0,updated=0,linksAdded=0,linksUpdated=0,linksSkipped=0,idMap={},I=window.StoryCharacterInterchange;
+  m.rows.forEach(function(r){var sid=m.source==='currents'?(r.normalized&&r.normalized.id):hollowSourceId(r.c);if(r.on&&sid&&r.ex)idMap[sid]=r.ex.id});
   withBulk(function(){
     m.rows.forEach(function(r){
       if(!r.on||(m.source==='currents'&&(!r.normalized||r.status==='invalid'||r.status==='duplicate')))return;
@@ -4512,12 +4545,13 @@ function holGo(){
         }
         return;
       }
-      var hollow=mapHollow(r.c),existing=r.ex;
-      if(!existing){if(!m.portraits)hollow.portrait='';var created=mk('characters',hollow);if(r.c.id)idMap[r.c.id]=created.id;added++;return;}
-      if(!m.portraits||!hollow.portrait)hollow.portrait=existing.portrait||'';
-      if(!hollow.role)hollow.role=existing.role||'';
-      var keepH={id:existing.id,pid:existing.pid,rels:existing.rels||[]};
-      Object.assign(existing,hollow,keepH);save('characters',existing,true);if(r.c.id)idMap[r.c.id]=existing.id;updated++;
+      var hollow=mapHollow(r.c,!r.ex),existing=r.ex;
+      if(!existing){if(!m.portraits)delete hollow.portrait;var created=mk('characters',hollow);var newId=hollowSourceId(r.c);if(newId)idMap[newId]=created.id;added++;return;}
+      if(!m.portraits)delete hollow.portrait;
+      var mergedH=I.mergeDefined(existing,hollow),keepH={id:existing.id,pid:existing.pid,rels:existing.rels||[]};
+      if(mergedH._extra)delete mergedH._extra.parentIds;
+      if(mergedH.name!==existing.name&&window.CharacterNameHistory){var HH=window.CharacterNameHistory,when=new Date();mergedH.nameHistory=HH.append(existing.nameHistory,{id:uid(),from:HH.current(existing),to:{display:mergedH.name},date:when.toISOString().slice(0,10),year:when.getFullYear(),reason:'external-import',kind:'name-change'});}
+      Object.assign(existing,mergedH,keepH);save('characters',existing,true);var existingId=hollowSourceId(r.c);if(existingId)idMap[existingId]=existing.id;updated++;
     });
     m.familyEdges.forEach(function(e){
       if(m.source==='currents'){
@@ -4529,16 +4563,18 @@ function holGo(){
         else{incoming.id=uid();S.familyEdges.push(incoming);save('familyEdges',incoming,true);linksAdded++;}
         return;
       }
-      var hollowParent=idMap[e.parentId]||(P('characters').find(function(c){return c.extId===e.parentId})||{}).id;
-      var hollowChild=idMap[e.childId]||(P('characters').find(function(c){return c.extId===e.childId})||{}).id;
-      if(!hollowParent||!hollowChild||hollowParent===hollowChild)return;
+      var hollowParent=idMap[e.parentId]||(P('characters').find(function(c){return (c.externalIds&&c.externalIds.hollow)===e.parentId||c.extId===e.parentId})||{}).id;
+      var hollowChild=idMap[e.childId]||(P('characters').find(function(c){return (c.externalIds&&c.externalIds.hollow)===e.childId||c.extId===e.childId})||{}).id;
+      if(!hollowParent||!hollowChild||hollowParent===hollowChild){linksSkipped++;return}
       var old=P('familyEdges').find(function(x){return x.parentId===hollowParent&&x.childId===hollowChild});
       var props=Object.assign({},e,{id:old?old.id:uid(),pid:S.pid,parentId:hollowParent,childId:hollowChild,source:'hollow'});
-      if(old)Object.assign(old,props);else S.familyEdges.push(props);save('familyEdges',props,true);
+      if(e.id)props.externalIds=Object.assign({},old&&old.externalIds||{},e.externalIds||{},{hollow:String(e.id)});
+      if(old){var mergedHedge=I.mergeDefined(old,props),keepHedge={id:old.id,pid:old.pid};Object.assign(old,mergedHedge,keepHedge);save('familyEdges',old,true);linksUpdated++;}
+      else{S.familyEdges.push(props);save('familyEdges',props,true);linksAdded++;}
     });
   });
   pushUndo('Imported characters and family links',u);closeModal();S.view='characters';render();
-  toast((added?added+' added':'')+(updated?(added?', ':'')+updated+' updated':'')+(m.source==='currents'?'. '+linksAdded+' family links added, '+linksUpdated+' updated, '+linksSkipped+' skipped.':''),true);
+  toast((added?added+' added':'')+(updated?(added?', ':'')+updated+' updated':'')+'. '+linksAdded+' family links added, '+linksUpdated+' updated, '+linksSkipped+' skipped.',true);
 }
 function deliver(fn,json){
   return (async function(){
