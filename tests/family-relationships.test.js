@@ -68,7 +68,7 @@ test('tapping a family-tree character keeps focus in the tree instead of opening
 });
 test('family-tree taps use the original node when mobile pointerup is retargeted',()=>{
   assert.match(source,/pointerdown',function\(e\)[\s\S]*?pointerId:e\.pointerId/);
-  assert.match(source,/pointerup',function\\(e\\)[\\s\\S]*?familyNodePress\\.pointerId!==e\\.pointerId[\\s\\S]*?press\\.node\\.__familyPointerHandled=true[\\s\\S]*?A\\['family-focus'\\]\\(press\\.node,e\\)/);
+  assert.match(source,/pointerup',function\(e\)[\s\S]*?familyNodePress\.pointerId!==e\.pointerId[\s\S]*?press\.node\.__familyPointerHandled=true[\s\S]*?A\['family-focus'\]\(press\.node,e\)/);
   assert.doesNotMatch(source,/node!==press\.node/);
   assert.match(source,/if\(el\.__familyPointerHandled\)/);
   assert.match(source,/document\.addEventListener\('click',function\(e\)/);
