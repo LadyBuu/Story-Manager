@@ -80,4 +80,19 @@ test('long social relationship records cannot squeeze the remove control off-scr
   assert.match(styles,/\.relrow>button\.lkt\{flex:0 1 auto;max-width:34%/);
 });
 
+test('relationship rows keep the name left, input flexible, and save/remove controls right',()=>{
+  const styles=fs.readFileSync('styles.css','utf8');
+  assert.match(styles,/\.relrow>button\.lkt\{flex:0 1 34%/);
+  assert.match(styles,/\.relrow>input\.in\{flex:1 1 0/);
+  assert.match(styles,/\.relrow>button\.btn\{flex:0 0 auto;white-space:nowrap;margin-left:auto/);
+  assert.match(styles,/\.relrow>button\.nx\{flex:0 0 32px/);
+  assert.doesNotMatch(source,/Relationship label for [^\n]*max-width:180px/);
+});
+test('name history derives snapshot labels from selected name-part checkboxes',()=>{
+  assert.match(source,/function nameHistoryDisplay\(p\)/);
+  assert.match(source,/displayParts\.'\+x\[0\]/);
+  assert.doesNotMatch(source,/nameHistoryField\(entry,'(?:from|to)','display','Display name'\)/);
+  assert.match(source,/t\.type==='checkbox'\?t\.checked:t\.value/);
+});
+
 console.log('\n'+passed+' family relationship tests passed.');
