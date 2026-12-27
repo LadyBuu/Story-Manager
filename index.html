@@ -5795,7 +5795,8 @@ $('#fileBackup').addEventListener('change',function(){
   var files=[].slice.call(this.files||[]);this.value='';if(!files.length)return;
   Promise.all(files.map(function(f){return new Promise(function(ok){var r=new FileReader();r.onload=function(){ok(String(r.result))};r.onerror=function(){ok('')};r.readAsText(f)})})).then(function(ts){
     if(ts.length===1){restoreBackup(ts[0]);return}
-    var all=[],allEdges=[],full=0;ts.forEach(function(t){try{var j=JSON.parse(t);if(j&&j.app==='story-organiser'){full++;return}var l=holChars(j);if(l){all=all.concat(l);var es=j&&j.data&&Array.isArray(j.data.parentChildEdges)?j.data.parentChildEdges:(j&&Array.isArray(j.parentChildEdges)?j.parentChildEdges:[]);allEdges=allEdges.concat(es)}}catch(e){}});
+    var all=[],allEdges=[],full=0,currents=0;ts.forEach(function(t){try{var j=JSON.parse(t);if(j&&j.app==='story-organiser'){full++;return}if(window.StoryCharacterInterchange&&window.StoryCharacterInterchange.detect(j)==='currents'){currents++;return}var l=holChars(j);if(l){all=all.concat(l);var es=j&&j.data&&Array.isArray(j.data.parentChildEdges)?j.data.parentChildEdges:(j&&Array.isArray(j.parentChildEdges)?j.parentChildEdges:[]);allEdges=allEdges.concat(es)}}catch(e){}});
+    if(currents){toast('Import a Currents master export on its own so its character and family IDs stay together.');return}
     if(full&&!all.length){toast('Restore one backup at a time.');return}
     if(!all.length){toast('No characters found in those files.');return}
     importHollow(all,allEdges);
