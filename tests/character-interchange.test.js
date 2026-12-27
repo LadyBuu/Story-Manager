@@ -29,6 +29,10 @@ test('matches by persisted Currents ID before considering names',()=>{
  const rows=I.matchCurrentsCharacters([{id:'c-1',name:'Old Name'}],existing);
  assert.equal(rows[0].status,'matched-id');assert.equal(rows[0].existing.id,'local-1');
 });
+test('does not confuse legacy Hollow extId values with Currents IDs',()=>{
+ const rows=I.matchCurrentsCharacters([{id:'shared-id',name:'Different Person'}],[{id:'local',name:'Someone Else',extId:'shared-id'}]);
+ assert.equal(rows[0].status,'new');
+});
 test('matches a unique name but refuses ambiguous duplicate names',()=>{
  const unique=I.matchCurrentsCharacters([{id:'c-1',name:'Ada'}],[{id:'local',name:'Ada'}]);
  assert.equal(unique[0].status,'matched-name');
