@@ -2701,15 +2701,8 @@ function familyTreeHtml(chars,focusId){
   var parentType=parentTypes[ps[0]+'|'+cs[0]]||'unknown';
   edges.push({path:d,kind:'parent '+parentType,label:'Shared parent branch'});
  });
- // One shared branch for each couple, rather than two crossing parent-to-child diagonals.
- sharedChildGroups.forEach(function(g){
-  var y=cy+42,branchY=405,xs=g.children.map(function(id){return pos[id].x}),left=Math.min.apply(Math,xs),right=Math.max.apply(Math,xs);
-  var d='M '+cx+' '+y+' L '+pos[g.partner].x+' '+y+' M '+g.cx+' '+y+' L '+g.cx+' '+branchY;
-  if(g.children.length>1)d+=' M '+left+' '+branchY+' L '+right+' '+branchY;
-  g.children.forEach(function(id){d+=' M '+pos[id].x+' '+branchY+' L '+pos[id].x+' '+415});
-  edges.push({path:d,kind:'couple',label:'children shared by spouse / partner'});
- });
- // Siblings are represented by their shared parent branch, not a dense mesh of pairwise lines.
+ // Parent-child branches above already group children by their recorded parents.
+  // Siblings are represented by their shared parent branch, not a dense mesh of pairwise lines.
 
  Object.keys(visible).forEach(function(id){(partners[id]||[]).forEach(function(pid){if(visible[pid]&&id<pid)addEdge(id,pid,'partner','married / partnered')})});
  var paths=edges.map(function(e){
