@@ -66,4 +66,4 @@ test('tapping a family-tree character keeps focus in the tree instead of opening
   assert.match(match[1],/S\.sel=null/);
   assert.doesNotMatch(match[1],/S\.sel=el\.dataset\.id/);
 });
-console.log('\n'+passed+' family relationship tests passed.');
+test('opening the family tree clears character selection so the tree panel stays visible on mobile',()=>{\n  const match=source.match(/'char-tree-toggle':function\\(\\)\\{([^}]*)\\}/);\n  assert.ok(match,'char-tree-toggle action must exist');\n  assert.match(match[1],/S\\.charTree=!S\\.charTree/);\n  assert.match(match[1],/S\\.sel=null/);\n  assert.ok(match[1].indexOf('S.sel=null')>match[1].indexOf('S.charTree=!S.charTree'),'selection must be cleared after toggling the tree on or off');\n});\nconsole.log('\n'+passed+' family relationship tests passed.');
