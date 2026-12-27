@@ -66,11 +66,18 @@ test('tapping a family-tree character keeps focus in the tree instead of opening
   assert.match(match[1],/S\.sel=null/);
   assert.doesNotMatch(match[1],/S\.sel=el\.dataset\.id/);
 });
-test('family-tree character taps are handled on pointerup as well as accessible clicks',()=>{
-  assert.match(source,/pointerdown',function\(e\)[\s\S]*?data-act="family-focus"/);
-  assert.match(source,/pointerup',function\(e\)[\s\S]*?A\['family-focus'\]\(node,e\)/);
+test('family-tree taps use the original node when mobile pointerup is retargeted',()=>{
+  assert.match(source,/pointerdown',function\(e\)[\s\S]*?pointerId:e\.pointerId/);
+  assert.match(source,/pointerup',function\(e\)[\s\S]*?press\.pointerId!==e\.pointerId[\s\S]*?press\.node\.__familyPointerHandled=true[\s\S]*?A\['family-focus'\]\(press\.node,e\)/);
+  assert.doesNotMatch(source,/node!==press\.node/);
   assert.match(source,/if\(el\.__familyPointerHandled\)/);
   assert.match(source,/document\.addEventListener\('click',function\(e\)/);
+});
+test('long social relationship records cannot squeeze the remove control off-screen',()=>{
+  const styles=fs.readFileSync('styles.css','utf8');
+  assert.match(styles,/\.relrow>button\.nx\{flex:0 0 32px;width:32px;min-width:32px/);
+  assert.match(styles,/\.relrow>input\.in\{flex:1 1 8rem;width:100%;min-width:0/);
+  assert.match(styles,/\.relrow>button\.lkt\{flex:0 1 auto;max-width:34%/);
 });
 
 console.log('\n'+passed+' family relationship tests passed.');
