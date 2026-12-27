@@ -3071,13 +3071,9 @@ function arrRows(c,path,kind,addLabel){
 }
 function charSections(c){
   normChar(c);
-  var dp=['first','middle','last','nickname','alias'].map(function(k){return ccheck(c,'displayParts.'+k,k.charAt(0).toUpperCase()+k.slice(1))}).join('');
-  var ident='<div class="fgrid">'+cf(c,'firstName','First name')+cf(c,'middleName','Middle name')+cf(c,'lastName','Last name')+cf(c,'nickname','Nickname')+cf(c,'alias','Alias')+
-    cf(c,'gender','Gender')+cf(c,'attraction','Attracted to')+cf(c,'sexuality','Sexuality')+cf(c,'birthYear','Birth year')+'</div>'+'<div class="cks" style="margin-top:10px">'+ccheck(c,'mainCharacter','Main character')+'</div>'+
-    '<div class="lab" style="margin-top:10px">Show in the display name</div><div class="cks">'+dp+'</div>'+
+  var ident='<div class="fgrid">'+cf(c,'gender','Gender')+cf(c,'attraction','Attracted to')+cf(c,'sexuality','Sexuality')+cf(c,'birthYear','Birth year')+'</div>'+'<div class="cks" style="margin-top:10px">'+ccheck(c,'mainCharacter','Main character')+'</div>'+
     '<div class="cks" style="margin-top:10px">'+ccheck(c,'deceased','Deceased')+'</div>'+
-    (c.deceased?'<div class="fgrid">'+cf(c,'deathYear','Death year')+cf(c,'deathAge','Age at death')+cf(c,'deathCause','Cause',{wide:true})+'</div>':'')+
-    '<div class="lab" style="margin-top:10px">Full name history</div><p class="hint">Record former and new name snapshots here. This does not change the character’s current name.</p><button class="btn sm" data-act="name-history-open" data-id="'+c.id+'">'+ic('clock',14)+'Manage name history ('+((c.nameHistory&&c.nameHistory.entries)||[]).length+')</button>';
+    (c.deceased?'<div class="fgrid">'+cf(c,'deathYear','Death year')+cf(c,'deathAge','Age at death')+cf(c,'deathCause','Cause',{wide:true})+'</div>':'');
   var look='<div class="fgrid"><div class="span2"><label class="lab">Portrait</label><div class="actions" style="justify-content:flex-start"><button class="btn sm" data-act="char-portrait" data-id="'+c.id+'">'+(portraitOf(c)?'Replace portrait':'Upload portrait')+'</button></div>'+cf(c,'portrait','Portrait image link',{wide:true,ph:'https://… .jpg or .png'})+'<div class="fgrid" style="grid-template-columns:1fr 1fr"><label class="lab">Horizontal crop <input class="in" type="range" min="0" max="100" value="'+esc(c.portraitX==null?50:c.portraitX)+'" data-bind="characters:'+c.id+':portraitX"></label><label class="lab">Vertical crop <input class="in" type="range" min="0" max="100" value="'+esc(c.portraitY==null?50:c.portraitY)+'" data-bind="characters:'+c.id+':portraitY"></label></div></div>'+cf(c,'eyes','Eyes')+cf(c,'hair','Hair')+cf(c,'skin','Skin')+cf(c,'build','Build')+cf(c,'height','Height')+cf(c,'weight','Weight')+cf(c,'appearanceNotes','Appearance notes',{wide:true,area:true})+'</div>'+
     '<p class="hint">Upload a picture here; in the OneDrive edition it is saved in the configured portraits folder under this character’s name. Adjust the crop sliders to reposition it in the portrait frame.</p>';
   var stats='<div class="statgrid">'+STATK.map(function(k){return cf(c,'stats.'+k,k.toUpperCase(),{num:true})}).join('')+'</div>';
@@ -3159,7 +3155,8 @@ function charCard(c){
   var others=P('characters').filter(function(o){return o.id!==c.id}).sort(function(a,b){return (a.name||'').localeCompare(b.name||'')});
   var inferredRels=inferredFamilyRelationships(c,P('characters'));
   var h=dbar('Character','characters',c.id);
-  h+='<div class="chead">'+avatar(c,64)+'<input class="title-in" data-bind="characters:'+c.id+':name" value="'+esc(c.name)+'" aria-label="Name" placeholder="Name"></div>';
+  h+='<div class="chead">'+avatar(c,64)+'<div class="title-in" aria-label="Character name">'+esc(hollowName(c)||c.name||'Unnamed')+'</div></div>';
+  h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="name-history-open" data-id="'+c.id+'">'+ic('clock',14)+'Edit name & history</button></div>';
   h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="char-tier-toggle" data-id="'+c.id+'">'+(c.secondary?'Mark as primary':'Mark as secondary')+'</button><button class="btn sm" data-act="char-sched-import" data-id="'+c.id+'">Import timetable JSON</button></div>'+(c.schedules&&c.schedules.length?'<div class="sec"><h3>Schedules</h3>'+c.schedules.map(function(x){return '<div class="actions" style="justify-content:space-between"><b>'+esc(x.name)+'</b><span><button class="btn sm" data-act="char-sched-view" data-id="'+c.id+'" data-sid="'+x.id+'">Visualise</button> <button class="btn sm danger" data-act="char-sched-del" data-id="'+c.id+'" data-sid="'+x.id+'">Delete</button></span></div>'}).join('')+'</div>':'');
   h+='<div class="stats"><div><b>'+charScenes(c).length+'</b>Chapters</div><div><b>'+pov.length+'</b>POV</div><div><b>'+men.length+'</b>Mentions</div><div><b>'+evs.length+'</b>Events</div></div>';
   h+='<div class="fgrid"><div class="span2"><label class="lab" for="bd-'+c.id+'">Birthday</label>'+dateField('b:'+c.id,c.birthday||'','bd-'+c.id)+'</div></div>';
@@ -3172,8 +3169,8 @@ function charCard(c){
     familyLinks.map(function(e){var parent=byId('characters',e.parentId),child=byId('characters',e.childId);return '<div class="relrow"><span>'+esc(parent&&parent.name||'Unknown parent')+' → '+esc(child&&child.name||'Unknown child')+' <small>'+esc((e.parentType||'unknown')+' · '+(e.parentRole||'parent'))+'</small></span><button class="nx" data-act="family-edge-del" data-id="'+e.id+'" aria-label="Remove family link">'+ic('x',14)+'</button></div>'}).join('')+
     (others.length?'<div class="relform"><select class="in" id="familyParent" aria-label="Parent">'+optList('characters',c.id,'Choose parent')+'</select><select class="in" id="familyChild" aria-label="Child">'+optList('characters','','Choose child')+'</select><select class="in" id="familyType" aria-label="Parent type"><option value="biological">Biological</option><option value="legal">Legal / adoptive</option><option value="social">Social / step / foster</option><option value="unknown">Unknown</option></select><select class="in" id="familyRole" aria-label="Parent role"><option value="parent">Parent</option><option value="mother">Mother</option><option value="father">Father</option></select><input class="in" id="familyStartYear" type="number" step="1" placeholder="Start year (optional)" aria-label="Start year"><input class="in" id="familyEndYear" type="number" step="1" placeholder="End year (optional)" aria-label="End year"><select class="in" id="familyStatus" aria-label="Relationship status"><option value="ongoing">Ongoing</option><option value="ended">Ended</option></select><input class="in" id="familyNotes" placeholder="Notes (optional)" aria-label="Family link notes"><button class="btn" data-act="family-edge-add">Add parent-child link</button></div>':'')+'</div>';
   h+='<div class="sec"><h3>Relationships</h3>'+
-    outs.map(function(r){return '<div class="relrow"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.other+'">'+esc(nameOf('characters',r.other))+'</button><input class="in" style="min-width:90px;max-width:180px" aria-label="Relationship label for '+esc(nameOf('characters',r.other))+'" value="'+esc(r.label||'')+'" data-rel-label="'+c.id+'" data-rid="'+r.id+'"><button class="btn sm" data-act="rel-update" data-id="'+c.id+'" data-rid="'+r.id+'">Save label</button><button class="nx" data-act="rel-del" data-id="'+c.id+'" data-rid="'+r.id+'" aria-label="Remove relationship">'+ic('x',14)+'</button></div>'}).join('')+
-    ins.map(function(r){return '<div class="relrow"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.from.id+'">'+esc(r.from.name)+'</button><input class="in" style="min-width:90px;max-width:180px" aria-label="Relationship label from '+esc(r.from.name)+'" value="'+esc(r.label||'')+'" data-rel-label="'+r.from.id+'" data-rid="'+r.id+'"><button class="btn sm" data-act="rel-update" data-id="'+r.from.id+'" data-rid="'+r.id+'">Save label</button></div>'}).join('')+
+    outs.map(function(r){return '<div class="relrow"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.other+'">'+esc(nameOf('characters',r.other))+'</button><input class="in"  aria-label="Relationship label for '+esc(nameOf('characters',r.other))+'" value="'+esc(r.label||'')+'" data-rel-label="'+c.id+'" data-rid="'+r.id+'"><button class="btn sm" data-act="rel-update" data-id="'+c.id+'" data-rid="'+r.id+'">Save label</button><button class="nx" data-act="rel-del" data-id="'+c.id+'" data-rid="'+r.id+'" aria-label="Remove relationship">'+ic('x',14)+'</button></div>'}).join('')+
+    ins.map(function(r){return '<div class="relrow"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.from.id+'">'+esc(r.from.name)+'</button><input class="in"  aria-label="Relationship label from '+esc(r.from.name)+'" value="'+esc(r.label||'')+'" data-rel-label="'+r.from.id+'" data-rid="'+r.id+'"><button class="btn sm" data-act="rel-update" data-id="'+r.from.id+'" data-rid="'+r.id+'">Save label</button></div>'}).join('')+
     (inferredRels.length?'<div class="rel-inferred"><h4>Automatically inferred</h4>'+inferredRels.map(function(r){return '<div class="relrow inferred"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.id+'">'+esc(nameOf('characters',r.id))+'</button><span class="chip">'+esc(r.label)+'</span></div>'}).join('')+'<small class="hint">Based on recorded parent-child links and shared parents. These are display-only and are not saved as separate relationship records.</small></div>':'')+
     (!outs.length&&!ins.length&&!inferredRels.length?'<p class="hint">No relationships yet.</p>':'')+
     (others.length?'<div class="relform"><select class="in" id="relOther" aria-label="Other character">'+others.map(function(o){return '<option value="'+o.id+'">'+esc(o.name)+'</option>'}).join('')+'</select><input class="in" id="relLabel" data-enter="rel-add" data-id="'+c.id+'" placeholder="mother, father, child, sibling, partner, rival" aria-label="Other character’s relationship to '+esc(c.name||'this character')+'"><button class="btn" data-act="rel-add" data-id="'+c.id+'">Add</button><small class="hint" style="grid-column:1/-1">Enter how the selected character relates to '+esc(c.name||'this character')+'. For example, choose Eve and enter “mother” if Eve is Danielle’s mother.</small></div>':'')+'</div>';
@@ -3405,31 +3402,41 @@ async function pdfDownload(){
   name=String(name||'Story').replace(/[\\/:*?"<>|]+/g,' ').trim()||'Story';
   try{await downloadBlob(name+'.pdf',PDFX.finalBlob);toast('PDF downloaded. It was not uploaded to OneDrive or GitHub.')}catch(e){toast('The PDF download was cancelled or failed.')}
 }
+function nameHistoryDisplay(p){p=p||{};if(p.displayParts){var dp=p.displayParts,out=[];if(dp.first!==false&&p.first)out.push(p.first);if(dp.middle&&p.middle)out.push(p.middle);if(dp.last!==false&&p.last)out.push(p.last);if(dp.nickname&&p.nickname)out.push(p.nickname);if(dp.alias&&p.alias)out.push('('+p.alias+')');return out.join(' ')}return [p.first,p.middle,p.last].filter(Boolean).join(' ')||p.nickname||p.alias||p.display||'';}
+function nameHistoryChecks(entry,side){var dp=entry[side].displayParts||{first:true,middle:false,last:true,nickname:false,alias:false};return '<div class="cks name-history-parts">'+[['first','First'],['middle','Middle'],['last','Surname'],['nickname','Nickname'],['alias','Alias']].map(function(x){return '<label class="chk"><input type="checkbox" data-nh="'+esc(entry.id)+'|'+side+'|displayParts.'+x[0]+'"'+(dp[x[0]]?' checked':'')+'><span>'+x[1]+'</span></label>'}).join('')+'</div>';}
 function nameHistoryField(entry,side,key,label){
   var value=side==='meta'?entry[key]:(entry[side]&&entry[side][key]);
   var isoDate=!value||/^\d{4}-\d{2}-\d{2}$/.test(String(value));
   var type=side==='meta'&&key==='date'?(isoDate?'date':'text'):side==='meta'&&key==='year'?'number':'text';
   return '<label class="lab">'+label+'<input class="in" type="'+type+'" data-nh="'+esc(entry.id)+'|'+(side==='meta'?'meta':side)+'|'+key+'" value="'+esc(value==null?'':value)+'"></label>';
 }
+function nameHistoryCurrentField(key,label,value){return '<label class="lab">'+label+'<input class="in" data-current-name="'+key+'" value="'+esc(value||'')+'"></label>';}
+function nameHistoryCurrentCheck(key,label,checked){return '<label class="ck"><input type="checkbox" data-current-name-part="'+key+'"'+(checked?' checked':'')+'>'+label+'</label>';}
 function nameHistoryModal(){
   var m=S.modal,c=byId('characters',m&&m.charId);
   if(!c)return '<h2>Name history</h2><p class="hint">Character not found.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>';
   var H=window.CharacterNameHistory;
   c.nameHistory=H.normalise(c.nameHistory||H.migrate(c));
-  var entries=c.nameHistory.entries;
-  var current=H.current(c), currentLabel=current.display||[current.first,current.middle,current.last].filter(Boolean).join(' ')||c.name||'Unnamed';
-  var rows=entries.map(function(entry,index){
-    var from='<div class="fgrid">'+nameHistoryField(entry,'from','first','First name')+nameHistoryField(entry,'from','middle','Middle name')+nameHistoryField(entry,'from','last','Last name')+nameHistoryField(entry,'from','display','Display name')+nameHistoryField(entry,'from','nickname','Nickname')+nameHistoryField(entry,'from','alias','Alias')+'</div>';
-    var to='<div class="fgrid">'+nameHistoryField(entry,'to','first','First name')+nameHistoryField(entry,'to','middle','Middle name')+nameHistoryField(entry,'to','last','Last name')+nameHistoryField(entry,'to','display','Display name')+nameHistoryField(entry,'to','nickname','Nickname')+nameHistoryField(entry,'to','alias','Alias')+'</div>';
-    return '<details class="sec" open><summary><b>Name change '+(index+1)+'</b><span class="hint">'+esc([entry.from.display||[entry.from.first,entry.from.middle,entry.from.last].filter(Boolean).join(' '),entry.to.display||[entry.to.first,entry.to.middle,entry.to.last].filter(Boolean).join(' ')].filter(Boolean).join(' → ')||'Unnamed transition')+'</span></summary>'+
+  var current=H.current(c),dp=current.displayParts||{first:true,middle:false,last:true,nickname:false,alias:false};
+  var currentFirst=current.first||(!current.middle&&!current.last&&!current.nickname&&!current.alias?c.name:'');
+  var currentLabel=nameHistoryDisplay(current)||c.name||'Unnamed';
+  var currentEditor='<section class="sec"><h3>Current name</h3><p class="hint">Edit the character’s name here. Saving a change updates the character profile and adds a before-and-after record below.</p>'+
+    '<div class="fgrid">'+nameHistoryCurrentField('first','First name',currentFirst)+nameHistoryCurrentField('middle','Middle name',current.middle)+nameHistoryCurrentField('last','Surname',current.last)+nameHistoryCurrentField('nickname','Nickname',current.nickname)+nameHistoryCurrentField('alias','Alias',current.alias)+'</div>'+
+    '<div class="lab" style="margin-top:10px">Include in displayed name</div><div class="cks">'+
+    nameHistoryCurrentCheck('first','First name',dp.first!==false)+nameHistoryCurrentCheck('middle','Middle name',!!dp.middle)+nameHistoryCurrentCheck('last','Surname',dp.last!==false)+nameHistoryCurrentCheck('nickname','Nickname',!!dp.nickname)+nameHistoryCurrentCheck('alias','Alias',!!dp.alias)+'</div>'+
+    '<div class="actions"><button class="btn primary" data-act="name-history-save-current" data-id="'+c.id+'">Save current name</button></div></section>';
+  var rows=c.nameHistory.entries.map(function(entry,index){
+    var from='<div class="fgrid">'+nameHistoryField(entry,'from','first','First name')+nameHistoryField(entry,'from','middle','Middle name')+nameHistoryField(entry,'from','last','Surname')+nameHistoryField(entry,'from','nickname','Nickname')+nameHistoryField(entry,'from','alias','Alias')+'</div>'+nameHistoryChecks(entry,'from');
+    var to='<div class="fgrid">'+nameHistoryField(entry,'to','first','First name')+nameHistoryField(entry,'to','middle','Middle name')+nameHistoryField(entry,'to','last','Surname')+nameHistoryField(entry,'to','nickname','Nickname')+nameHistoryField(entry,'to','alias','Alias')+'</div>'+nameHistoryChecks(entry,'to');
+    return '<details class="sec" open><summary><b>Name change '+(index+1)+'</b><span class="hint">'+esc([nameHistoryDisplay(entry.from),nameHistoryDisplay(entry.to)].filter(Boolean).join(' → ')||'Unnamed transition')+'</span></summary>'+
       '<div class="lab">Previous name</div>'+from+'<div class="lab" style="margin-top:12px">New name</div>'+to+
       '<div class="fgrid" style="margin-top:10px">'+nameHistoryField(entry,'meta','year','Year')+nameHistoryField(entry,'meta','date','Exact date')+nameHistoryField(entry,'meta','reason','Reason')+'</div>'+
       '<label class="lab">Notes<textarea class="in" rows="2" data-nh="'+esc(entry.id)+'|meta|notes">'+esc(entry.notes||'')+'</textarea></label>'+
       '<div class="actions"><button class="btn sm danger" data-act="name-history-delete" data-id="'+c.id+'" data-entry="'+esc(entry.id)+'">Delete record</button></div></details>';
   }).join('');
-  return '<h2>Full name history</h2><p class="hint">Current name: <b>'+esc(currentLabel)+'</b>. Historical records never overwrite current character fields. Add each transition with its complete before-and-after snapshots. Records are shown oldest to newest; undated records appear last.</p>'+
-    (rows||'<p class="hint">No name changes recorded.</p>')+
-    '<div class="actions"><button class="btn" data-act="close">Done</button><button class="btn primary" data-act="name-history-add" data-id="'+c.id+'">Add name change</button></div>';
+  return '<h2>Full name history</h2><p class="hint">Current displayed name: <b>'+esc(currentLabel)+'</b>. Changes to the current name are saved as dated history records. Older records can be reviewed and corrected below.</p>'+
+    currentEditor+(rows||'<p class="hint">No name changes recorded.</p>')+
+    '<div class="actions"><button class="btn" data-act="close">Done</button><button class="btn" data-act="name-history-add" data-id="'+c.id+'">Add historical record</button></div>';
 }
 function renderModal(){
   var m=S.modal, box=$('#modal');
@@ -4661,6 +4668,18 @@ clear:function(el){
   c.nameHistory=window.CharacterNameHistory.normalise(c.nameHistory||window.CharacterNameHistory.migrate(c));
   save('characters',c,true);S.modal={type:'name-history',charId:c.id};renderModal();
 },
+ 'name-history-save-current':function(el){
+  var c=byId('characters',el.dataset.id),H=window.CharacterNameHistory;if(!c||!H)return;
+  var old=H.current(c),next={first:'',middle:'',last:'',nickname:'',alias:'',displayParts:{}};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-current-name]'),function(input){next[input.dataset.currentName]=input.value.trim()});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-current-name-part]'),function(input){next.displayParts[input.dataset.currentNamePart]=input.checked});
+  var label=nameHistoryDisplay(next);if(!label){toast('A character needs at least one name component.');return}
+  var changed=JSON.stringify({first:old.first,middle:old.middle,last:old.last,nickname:old.nickname,alias:old.alias,displayParts:old.displayParts||{}})!==JSON.stringify(next);
+  if(changed){var changedAt=new Date();c.nameHistory=H.append(c.nameHistory,{id:uid(),from:old,to:next,date:changedAt.toISOString().slice(0,10),year:changedAt.getFullYear(),reason:'name-change',kind:'name-change'});}
+  c.firstName=next.first;c.middleName=next.middle;c.lastName=next.last;c.nickname=next.nickname;c.alias=next.alias;c.displayParts=next.displayParts;c.name=label;
+  save('characters',c,true);S.modal={type:'name-history',charId:c.id};renderModal();renderDetail();
+  if(changed)toast('Current name updated and history recorded.');else toast('Current name saved.');
+ },
 'name-history-add':function(el){
   var c=byId('characters',el.dataset.id);if(!c||!window.CharacterNameHistory)return;
   c.nameHistory=window.CharacterNameHistory.append(c.nameHistory,{id:uid(),from:window.CharacterNameHistory.current(c),to:{},reason:'unspecified',kind:'name-change'});
@@ -5583,7 +5602,7 @@ document.addEventListener('input',function(e){
       else ne[np[2]]=t.value;
     }else{
       ne[np[1]]=ne[np[1]]||{};
-      ne[np[1]][np[2]]=t.value;
+      var nk=np[2].split('.'),nv=ne[np[1]];for(var ni=0;ni<nk.length-1;ni++){nv[nk[ni]]=nv[nk[ni]]||{};nv=nv[nk[ni]]}nv[nk[nk.length-1]]=t.type==='checkbox'?t.checked:t.value;
     }
     nc.nameHistory=window.CharacterNameHistory.normalise(nc.nameHistory);save('characters',nc);
     return;
