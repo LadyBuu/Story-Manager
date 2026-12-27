@@ -4566,9 +4566,16 @@ clear:function(el){
   var coll=el.dataset.coll;
   if(coll==='documents'){
     var docs=eff('documents');if(!docs.length)return;
-    askConfirm('Move all documents to trash?',docs.length+' documents move to Trash and can be restored from there. Your Word files are not touched.','Move to trash',function(){
-      var u=snap();withBulk(function(){docs.forEach(function(d){d.prevVariant=d.variant||'canon';d.variant='trashed';save('documents',d,true)})});
-      pushUndo('Moved all to trash',u);S.sel=null;closeModal();render();toast(docs.length+' moved to trash',true);
+    askConfirm('Move all documents to trash?',docs.length+' documents move to Trash. Linked OneDrive files are moved into the project\'s Deleted folder and can be restored from here.','Move to trash',async function(){
+      var u=snap(),moved=0,failed=0;
+      odBusy('Moving documents to the Deleted folder.');
+      for(var i=0;i<docs.length;i++){
+        var result=await trashDocument(docs[i]);
+        if(result.ok)moved++;else failed++;
+      }
+      pushUndo('Moved all to trash',u,function(){});
+      S.sel=null;closeModal();render();
+      toast(moved+' moved to trash'+(failed?'; '+failed+' could not be moved and were left active.':''),!failed);
     },true);
     return;
   }
@@ -5291,20 +5298,21 @@ export:function(el){closeModal();exportData(el.dataset.all==='1')},
 'imp-go':function(){confirmImport()},
 trash:function(el){
   var d=byId('documents',el.dataset.id);if(!d)return;
-  var u=snap(),id=d.id,od=d.file&&d.file.od,doMove=!!(od&&S.mode==='od'&&delMoveOn()&&!d.file.inDel&&byId('projects',d.pid)&&byId('projects',d.pid).odFolder);
-  d.prevVariant=d.variant||'canon';d.variant='trashed';save('documents',d);
-  var undone=false,back=null;
-  pushUndo('Moved to trash',u,function(){undone=true;if(back&&od)odMoveFile(od,back).then(function(){toast('Word file moved back.')}).catch(function(){toast('Could not move the Word file back out of Deleted.')})});
-  S.sel=null;render();toast(doMove?'Moved to trash. Moving the Word file to the Deleted folder.':'Moved to trash',true);
-  if(doMove)odToDeleted(d).then(function(from){
-    if(!from)return;
-    if(undone){odMoveFile(od,from===true?byId('projects',d.pid).odFolder.id:from).then(function(){var x=byId('documents',id);if(x){x.file.inDel=false;delete x.file.delFrom;save('documents',x)}}).catch(function(){});return}
-    back=from===true?null:from;toast('Word file moved to the Deleted folder.');render();
+  var u=snap(),id=d.id;
+  trashDocument(d).then(function(result){
+    if(!result.ok){render();toast('The OneDrive file could not be moved to the Deleted folder. The document was left active.');return}
+    var back=result.from===true?null:result.from,od=d.file&&d.file.od;
+    pushUndo('Moved to trash',u,function(){
+      if(result.moved&&od)odMoveFile(od,back||byId('projects',d.pid).odFolder.id).then(function(){
+        var x=byId('documents',id);if(x){x.file.inDel=false;delete x.file.delFrom;save('documents',x)}
+      }).catch(function(){toast('Could not move the Word file back out of Deleted.')});
+    });
+    S.sel=null;render();toast(result.moved?'Moved to trash and moved the Word file into Deleted.':'Moved to trash',true);
   });
 },
 restore:function(el){
   var d=byId('documents',el.dataset.id);if(!d)return;
-  if(d.file&&d.file.inDel&&S.mode==='od'){odBusy('Moving the Word file back.');odFromDeleted(d).then(function(ok){closeModal();if(!ok){toast('Could not move the Word file back out of the Deleted folder, so the document stays in the trash.');return}A.restore(el)});return}
+  if(d.file&&d.file.inDel){odBusy('Moving the Word file back.');odFromDeleted(d).then(function(ok){closeModal();if(!ok){toast('Could not move the Word file back out of the Deleted folder, so the document stays in the trash.');return}A.restore(el)});return}
   var u=snap();d.variant=(d.prevVariant&&d.prevVariant!=='trashed')?d.prevVariant:'canon';d.prevVariant='';save('documents',d);pushUndo('Restored',u);render();toast('Restored',true);
 },
 'auto-date':function(){
@@ -6709,6 +6717,16 @@ async function odMoveFile(od,parentId){
   var r=await gfetch(odPath(od),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:parentId},'@microsoft.graph.conflictBehavior':'rename'})});
   if(!r.ok)throw new Error('move '+r.status);
   return r.json();
+}
+async function trashDocument(d){
+  var p=byId('projects',d.pid),od=d.file&&d.file.od;
+  var move=!!(od&&S.mode==='od'&&delMoveOn()&&!d.file.inDel&&p&&p.odFolder),from=null;
+  if(move){
+    from=await odToDeleted(d);
+    if(!from)return {ok:false,moved:true};
+  }
+  d.prevVariant=d.variant||'canon';d.variant='trashed';save('documents',d);
+  return {ok:true,moved:move,from:from};
 }
 async function odToDeleted(d){
   var p=byId('projects',d.pid);if(!p||!p.odFolder||!d.file||!d.file.od)return false;
