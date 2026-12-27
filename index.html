@@ -2796,8 +2796,8 @@ characters:function(){
   var ageYear=storyReferenceYear();
   var row=function(c){var age=characterAgeLabel(c,ageYear);return '<div class="row plain character-list-row'+(showAv()?' has-avatar':'')+(c.secondary?' character-secondary':'')+(c.mainCharacter?' is-main-character':'')+(S.sel===c.id?' sel':'')+'" role="listitem" tabindex="0" data-act="select" data-id="'+c.id+'">'+(showAv()?avatar(c,c.secondary?25:32):'')+'<div class="rb"><div class="rt">'+esc(characterListName(c))+'</div>'+(c.role?'<div class="rm">'+esc(c.role)+'</div>':'')+'</div>'+(age?'<div class="character-age">'+esc(age)+'</div>':'<div class="character-age character-age-empty"></div>')+'</div>';};
   var rows=primary.map(row).join('')+(secondary.length?'<div class="character-group-label">Secondary characters · '+secondary.length+'</div>'+secondary.map(row).join(''):'');
-  if(S.charTree)rows=familyTreeHtml(list,S.charTreeFocus);
-  if(!list.length)rows='<div class="empty"><h1>No characters</h1><p>Add the people in your story.</p></div>';
+  if(S.charTree)rows=familyTreeHtml(P('characters').slice(),S.charTreeFocus);
+  if(!list.length&&!S.charTree)rows='<div class="empty"><h1>No characters</h1><p>Add the people in your story.</p></div>';
   return {head:head,rows:rows};
 },locations:function(){
   var q=S.filter.q.trim().toLowerCase(), docs=P('documents');
@@ -3013,8 +3013,8 @@ function docCard(d){
   h+='<div class="seg" role="group" aria-label="Status">'+STATUSES.map(function(s){return '<button data-act="status" data-id="'+d.id+'" data-v="'+s+'" aria-pressed="'+((d.status||'Idea')===s)+'">'+s+'</button>'}).join('')+'</div>';
   h+=typeGrid(d);
   h+='<label class="ck"><input type="checkbox" data-change="in-order" data-id="'+d.id+'"'+(inOrder(d)?' checked':'')+'>Include in reading order and timeline'+(AUX_KINDS.indexOf(kindOf(d))>-1&&d.inOrder==null?' <small>(left out by default for '+esc(kindLabel(d.kind)).toLowerCase()+')</small>':'')+'</label>';
-  if(S.view!=='research'&&f.sourceType!=='epub'&&f.sourceType!=='pdf')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="doc-export-word" data-id="'+d.id+'">Word export</button><button class="btn sm" data-act="doc-export-md" data-id="'+d.id+'">Markdown export</button><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">PDF export</button></div>';else if(S.view!=='research'&&isPdfSource(d))h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="doc-export-md" data-id="'+d.id+'">Markdown export</button><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">Export all PDF pages</button></div>';else if(S.view!=='research'&&f.sourceType==='epub')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">PDF export</button></div>';
-  h+='<div class="openrow">'+(f.sourceType==='epub'||f.sourceType==='pdf'?'<span class="hint">Read-only '+(f.sourceType==='pdf'?'PDF':'EPUB')+' source</span>'+(inOrder(d)||S.view==='research'?'<button class="btn primary" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''):(url?'<a class="btn primary wide" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+ic('open')+'Open in Word</a><button class="btn" data-act="copy-link" data-id="'+d.id+'">Copy link</button>':'<button class="btn primary wide" disabled>'+ic('open')+'Open in Word</button>')+(inOrder(d)||S.view==='research'?'<button class="btn" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''))+'</div>';
+  if(isPdfSource(d))h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="doc-export-md" data-id="'+d.id+'">Export as MD</button><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">Export all PDF pages</button></div>';else if(S.view!=='research'&&f.sourceType!=='epub'&&f.sourceType!=='pdf')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="doc-export-word" data-id="'+d.id+'">Word export</button><button class="btn sm" data-act="doc-export-md" data-id="'+d.id+'">Markdown export</button><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">PDF export</button></div>';else if(S.view!=='research'&&f.sourceType==='epub')h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="pdf-export-doc" data-id="'+d.id+'">PDF export</button></div>';
+  h+='<div class="openrow">'+(f.sourceType==='epub'||f.sourceType==='pdf'?'<span class="hint">Read-only '+(f.sourceType==='pdf'?'PDF':'EPUB')+' source</span>'+(inOrder(d)||S.view==='research'||isPdfSource(d)?'<button class="btn primary" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''):(url?'<a class="btn primary wide" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+ic('open')+'Open in Word</a><button class="btn" data-act="copy-link" data-id="'+d.id+'">Copy link</button>':'<button class="btn primary wide" disabled>'+ic('open')+'Open in Word</button>')+(inOrder(d)||S.view==='research'?'<button class="btn" data-act="read-open" data-id="'+d.id+'">'+ic('book-open')+'Read</button>':''))+'</div>';
   h+='<label class="lab" for="u-'+d.id+'">'+(f.sourceType==='epub'||f.sourceType==='pdf'?'Source link':'Word link')+'</label><input class="in" id="u-'+d.id+'" data-bind="documents:'+d.id+':file.url" value="'+esc(f.url||'')+'" placeholder="Paste the OneDrive link to this file" inputmode="url">';
   h+='<div class="fgrid">'+
     posInput(d,'order','rp-','Reading order',rp,n)+
@@ -3071,13 +3071,9 @@ function arrRows(c,path,kind,addLabel){
 }
 function charSections(c){
   normChar(c);
-  var dp=['first','middle','last','nickname','alias'].map(function(k){return ccheck(c,'displayParts.'+k,k.charAt(0).toUpperCase()+k.slice(1))}).join('');
-  var ident='<div class="fgrid">'+cf(c,'firstName','First name')+cf(c,'middleName','Middle name')+cf(c,'lastName','Last name')+cf(c,'nickname','Nickname')+cf(c,'alias','Alias')+
-    cf(c,'gender','Gender')+cf(c,'attraction','Attracted to')+cf(c,'sexuality','Sexuality')+cf(c,'birthYear','Birth year')+'</div>'+'<div class="cks" style="margin-top:10px">'+ccheck(c,'mainCharacter','Main character')+'</div>'+
-    '<div class="lab" style="margin-top:10px">Show in the display name</div><div class="cks">'+dp+'</div>'+
+  var ident='<div class="fgrid">'+cf(c,'gender','Gender')+cf(c,'attraction','Attracted to')+cf(c,'sexuality','Sexuality')+cf(c,'birthYear','Birth year')+'</div>'+'<div class="cks" style="margin-top:10px">'+ccheck(c,'mainCharacter','Main character')+'</div>'+
     '<div class="cks" style="margin-top:10px">'+ccheck(c,'deceased','Deceased')+'</div>'+
-    (c.deceased?'<div class="fgrid">'+cf(c,'deathYear','Death year')+cf(c,'deathAge','Age at death')+cf(c,'deathCause','Cause',{wide:true})+'</div>':'')+
-    '<div class="lab" style="margin-top:10px">Full name history</div><p class="hint">Record former and new name snapshots here. This does not change the character’s current name.</p><button class="btn sm" data-act="name-history-open" data-id="'+c.id+'">'+ic('clock',14)+'Manage name history ('+((c.nameHistory&&c.nameHistory.entries)||[]).length+')</button>';
+    (c.deceased?'<div class="fgrid">'+cf(c,'deathYear','Death year')+cf(c,'deathAge','Age at death')+cf(c,'deathCause','Cause',{wide:true})+'</div>':'');
   var look='<div class="fgrid"><div class="span2"><label class="lab">Portrait</label><div class="actions" style="justify-content:flex-start"><button class="btn sm" data-act="char-portrait" data-id="'+c.id+'">'+(portraitOf(c)?'Replace portrait':'Upload portrait')+'</button></div>'+cf(c,'portrait','Portrait image link',{wide:true,ph:'https://… .jpg or .png'})+'<div class="fgrid" style="grid-template-columns:1fr 1fr"><label class="lab">Horizontal crop <input class="in" type="range" min="0" max="100" value="'+esc(c.portraitX==null?50:c.portraitX)+'" data-bind="characters:'+c.id+':portraitX"></label><label class="lab">Vertical crop <input class="in" type="range" min="0" max="100" value="'+esc(c.portraitY==null?50:c.portraitY)+'" data-bind="characters:'+c.id+':portraitY"></label></div></div>'+cf(c,'eyes','Eyes')+cf(c,'hair','Hair')+cf(c,'skin','Skin')+cf(c,'build','Build')+cf(c,'height','Height')+cf(c,'weight','Weight')+cf(c,'appearanceNotes','Appearance notes',{wide:true,area:true})+'</div>'+
     '<p class="hint">Upload a picture here; in the OneDrive edition it is saved in the configured portraits folder under this character’s name. Adjust the crop sliders to reposition it in the portrait frame.</p>';
   var stats='<div class="statgrid">'+STATK.map(function(k){return cf(c,'stats.'+k,k.toUpperCase(),{num:true})}).join('')+'</div>';
@@ -3159,7 +3155,8 @@ function charCard(c){
   var others=P('characters').filter(function(o){return o.id!==c.id}).sort(function(a,b){return (a.name||'').localeCompare(b.name||'')});
   var inferredRels=inferredFamilyRelationships(c,P('characters'));
   var h=dbar('Character','characters',c.id);
-  h+='<div class="chead">'+avatar(c,64)+'<input class="title-in" data-bind="characters:'+c.id+':name" value="'+esc(c.name)+'" aria-label="Name" placeholder="Name"></div>';
+  h+='<div class="chead">'+avatar(c,64)+'<div class="title-in" aria-label="Character name">'+esc(hollowName(c)||c.name||'Unnamed')+'</div></div>';
+  h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="name-history-open" data-id="'+c.id+'">'+ic('clock',14)+'Edit name & history</button></div>';
   h+='<div class="actions" style="margin:8px 0"><button class="btn sm" data-act="char-tier-toggle" data-id="'+c.id+'">'+(c.secondary?'Mark as primary':'Mark as secondary')+'</button><button class="btn sm" data-act="char-sched-import" data-id="'+c.id+'">Import timetable JSON</button></div>'+(c.schedules&&c.schedules.length?'<div class="sec"><h3>Schedules</h3>'+c.schedules.map(function(x){return '<div class="actions" style="justify-content:space-between"><b>'+esc(x.name)+'</b><span><button class="btn sm" data-act="char-sched-view" data-id="'+c.id+'" data-sid="'+x.id+'">Visualise</button> <button class="btn sm danger" data-act="char-sched-del" data-id="'+c.id+'" data-sid="'+x.id+'">Delete</button></span></div>'}).join('')+'</div>':'');
   h+='<div class="stats"><div><b>'+charScenes(c).length+'</b>Chapters</div><div><b>'+pov.length+'</b>POV</div><div><b>'+men.length+'</b>Mentions</div><div><b>'+evs.length+'</b>Events</div></div>';
   h+='<div class="fgrid"><div class="span2"><label class="lab" for="bd-'+c.id+'">Birthday</label>'+dateField('b:'+c.id,c.birthday||'','bd-'+c.id)+'</div></div>';
@@ -3172,8 +3169,8 @@ function charCard(c){
     familyLinks.map(function(e){var parent=byId('characters',e.parentId),child=byId('characters',e.childId);return '<div class="relrow"><span>'+esc(parent&&parent.name||'Unknown parent')+' → '+esc(child&&child.name||'Unknown child')+' <small>'+esc((e.parentType||'unknown')+' · '+(e.parentRole||'parent'))+'</small></span><button class="nx" data-act="family-edge-del" data-id="'+e.id+'" aria-label="Remove family link">'+ic('x',14)+'</button></div>'}).join('')+
     (others.length?'<div class="relform"><select class="in" id="familyParent" aria-label="Parent">'+optList('characters',c.id,'Choose parent')+'</select><select class="in" id="familyChild" aria-label="Child">'+optList('characters','','Choose child')+'</select><select class="in" id="familyType" aria-label="Parent type"><option value="biological">Biological</option><option value="legal">Legal / adoptive</option><option value="social">Social / step / foster</option><option value="unknown">Unknown</option></select><select class="in" id="familyRole" aria-label="Parent role"><option value="parent">Parent</option><option value="mother">Mother</option><option value="father">Father</option></select><input class="in" id="familyStartYear" type="number" step="1" placeholder="Start year (optional)" aria-label="Start year"><input class="in" id="familyEndYear" type="number" step="1" placeholder="End year (optional)" aria-label="End year"><select class="in" id="familyStatus" aria-label="Relationship status"><option value="ongoing">Ongoing</option><option value="ended">Ended</option></select><input class="in" id="familyNotes" placeholder="Notes (optional)" aria-label="Family link notes"><button class="btn" data-act="family-edge-add">Add parent-child link</button></div>':'')+'</div>';
   h+='<div class="sec"><h3>Relationships</h3>'+
-    outs.map(function(r){return '<div class="relrow"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.other+'">'+esc(nameOf('characters',r.other))+'</button><input class="in" style="min-width:90px;max-width:180px" aria-label="Relationship label for '+esc(nameOf('characters',r.other))+'" value="'+esc(r.label||'')+'" data-rel-label="'+c.id+'" data-rid="'+r.id+'"><button class="btn sm" data-act="rel-update" data-id="'+c.id+'" data-rid="'+r.id+'">Save label</button><button class="nx" data-act="rel-del" data-id="'+c.id+'" data-rid="'+r.id+'" aria-label="Remove relationship">'+ic('x',14)+'</button></div>'}).join('')+
-    ins.map(function(r){return '<div class="relrow"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.from.id+'">'+esc(r.from.name)+'</button><input class="in" style="min-width:90px;max-width:180px" aria-label="Relationship label from '+esc(r.from.name)+'" value="'+esc(r.label||'')+'" data-rel-label="'+r.from.id+'" data-rid="'+r.id+'"><button class="btn sm" data-act="rel-update" data-id="'+r.from.id+'" data-rid="'+r.id+'">Save label</button></div>'}).join('')+
+    outs.map(function(r){return '<div class="relrow"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.other+'">'+esc(nameOf('characters',r.other))+'</button><input class="in"  aria-label="Relationship label for '+esc(nameOf('characters',r.other))+'" value="'+esc(r.label||'')+'" data-rel-label="'+c.id+'" data-rid="'+r.id+'"><button class="btn sm" data-act="rel-update" data-id="'+c.id+'" data-rid="'+r.id+'">Save label</button><button class="nx" data-act="rel-del" data-id="'+c.id+'" data-rid="'+r.id+'" aria-label="Remove relationship">'+ic('x',14)+'</button></div>'}).join('')+
+    ins.map(function(r){return '<div class="relrow"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.from.id+'">'+esc(r.from.name)+'</button><input class="in"  aria-label="Relationship label from '+esc(r.from.name)+'" value="'+esc(r.label||'')+'" data-rel-label="'+r.from.id+'" data-rid="'+r.id+'"><button class="btn sm" data-act="rel-update" data-id="'+r.from.id+'" data-rid="'+r.id+'">Save label</button></div>'}).join('')+
     (inferredRels.length?'<div class="rel-inferred"><h4>Automatically inferred</h4>'+inferredRels.map(function(r){return '<div class="relrow inferred"><button class="lkt" style="background:none;border:0;padding:0;color:inherit" data-act="goto" data-view="characters" data-id="'+r.id+'">'+esc(nameOf('characters',r.id))+'</button><span class="chip">'+esc(r.label)+'</span></div>'}).join('')+'<small class="hint">Based on recorded parent-child links and shared parents. These are display-only and are not saved as separate relationship records.</small></div>':'')+
     (!outs.length&&!ins.length&&!inferredRels.length?'<p class="hint">No relationships yet.</p>':'')+
     (others.length?'<div class="relform"><select class="in" id="relOther" aria-label="Other character">'+others.map(function(o){return '<option value="'+o.id+'">'+esc(o.name)+'</option>'}).join('')+'</select><input class="in" id="relLabel" data-enter="rel-add" data-id="'+c.id+'" placeholder="mother, father, child, sibling, partner, rival" aria-label="Other character’s relationship to '+esc(c.name||'this character')+'"><button class="btn" data-act="rel-add" data-id="'+c.id+'">Add</button><small class="hint" style="grid-column:1/-1">Enter how the selected character relates to '+esc(c.name||'this character')+'. For example, choose Eve and enter “mother” if Eve is Danielle’s mother.</small></div>':'')+'</div>';
@@ -3405,31 +3402,41 @@ async function pdfDownload(){
   name=String(name||'Story').replace(/[\\/:*?"<>|]+/g,' ').trim()||'Story';
   try{await downloadBlob(name+'.pdf',PDFX.finalBlob);toast('PDF downloaded. It was not uploaded to OneDrive or GitHub.')}catch(e){toast('The PDF download was cancelled or failed.')}
 }
+function nameHistoryDisplay(p){p=p||{};if(p.displayParts){var dp=p.displayParts,out=[];if(dp.first!==false&&p.first)out.push(p.first);if(dp.middle&&p.middle)out.push(p.middle);if(dp.last!==false&&p.last)out.push(p.last);if(dp.nickname&&p.nickname)out.push(p.nickname);if(dp.alias&&p.alias)out.push('('+p.alias+')');return out.join(' ')}return [p.first,p.middle,p.last].filter(Boolean).join(' ')||p.nickname||p.alias||p.display||'';}
+function nameHistoryChecks(entry,side){var dp=entry[side].displayParts||{first:true,middle:false,last:true,nickname:false,alias:false};return '<div class="cks name-history-parts">'+[['first','First'],['middle','Middle'],['last','Surname'],['nickname','Nickname'],['alias','Alias']].map(function(x){return '<label class="chk"><input type="checkbox" data-nh="'+esc(entry.id)+'|'+side+'|displayParts.'+x[0]+'"'+(dp[x[0]]?' checked':'')+'><span>'+x[1]+'</span></label>'}).join('')+'</div>';}
 function nameHistoryField(entry,side,key,label){
   var value=side==='meta'?entry[key]:(entry[side]&&entry[side][key]);
   var isoDate=!value||/^\d{4}-\d{2}-\d{2}$/.test(String(value));
   var type=side==='meta'&&key==='date'?(isoDate?'date':'text'):side==='meta'&&key==='year'?'number':'text';
   return '<label class="lab">'+label+'<input class="in" type="'+type+'" data-nh="'+esc(entry.id)+'|'+(side==='meta'?'meta':side)+'|'+key+'" value="'+esc(value==null?'':value)+'"></label>';
 }
+function nameHistoryCurrentField(key,label,value){return '<label class="lab">'+label+'<input class="in" data-current-name="'+key+'" value="'+esc(value||'')+'"></label>';}
+function nameHistoryCurrentCheck(key,label,checked){return '<label class="ck"><input type="checkbox" data-current-name-part="'+key+'"'+(checked?' checked':'')+'>'+label+'</label>';}
 function nameHistoryModal(){
   var m=S.modal,c=byId('characters',m&&m.charId);
   if(!c)return '<h2>Name history</h2><p class="hint">Character not found.</p><div class="actions"><button class="btn" data-act="close">Close</button></div>';
   var H=window.CharacterNameHistory;
   c.nameHistory=H.normalise(c.nameHistory||H.migrate(c));
-  var entries=c.nameHistory.entries;
-  var current=H.current(c), currentLabel=current.display||[current.first,current.middle,current.last].filter(Boolean).join(' ')||c.name||'Unnamed';
-  var rows=entries.map(function(entry,index){
-    var from='<div class="fgrid">'+nameHistoryField(entry,'from','first','First name')+nameHistoryField(entry,'from','middle','Middle name')+nameHistoryField(entry,'from','last','Last name')+nameHistoryField(entry,'from','display','Display name')+nameHistoryField(entry,'from','nickname','Nickname')+nameHistoryField(entry,'from','alias','Alias')+'</div>';
-    var to='<div class="fgrid">'+nameHistoryField(entry,'to','first','First name')+nameHistoryField(entry,'to','middle','Middle name')+nameHistoryField(entry,'to','last','Last name')+nameHistoryField(entry,'to','display','Display name')+nameHistoryField(entry,'to','nickname','Nickname')+nameHistoryField(entry,'to','alias','Alias')+'</div>';
-    return '<details class="sec" open><summary><b>Name change '+(index+1)+'</b><span class="hint">'+esc([entry.from.display||[entry.from.first,entry.from.middle,entry.from.last].filter(Boolean).join(' '),entry.to.display||[entry.to.first,entry.to.middle,entry.to.last].filter(Boolean).join(' ')].filter(Boolean).join(' → ')||'Unnamed transition')+'</span></summary>'+
+  var current=H.current(c),dp=current.displayParts||{first:true,middle:false,last:true,nickname:false,alias:false};
+  var currentFirst=current.first||(!current.middle&&!current.last&&!current.nickname&&!current.alias?c.name:'');
+  var currentLabel=nameHistoryDisplay(current)||c.name||'Unnamed';
+  var currentEditor='<section class="sec"><h3>Current name</h3><p class="hint">Edit the character’s name here. Saving a change updates the character profile and adds a before-and-after record below.</p>'+
+    '<div class="fgrid">'+nameHistoryCurrentField('first','First name',currentFirst)+nameHistoryCurrentField('middle','Middle name',current.middle)+nameHistoryCurrentField('last','Surname',current.last)+nameHistoryCurrentField('nickname','Nickname',current.nickname)+nameHistoryCurrentField('alias','Alias',current.alias)+'</div>'+
+    '<div class="lab" style="margin-top:10px">Include in displayed name</div><div class="cks">'+
+    nameHistoryCurrentCheck('first','First name',dp.first!==false)+nameHistoryCurrentCheck('middle','Middle name',!!dp.middle)+nameHistoryCurrentCheck('last','Surname',dp.last!==false)+nameHistoryCurrentCheck('nickname','Nickname',!!dp.nickname)+nameHistoryCurrentCheck('alias','Alias',!!dp.alias)+'</div>'+
+    '<div class="actions"><button class="btn primary" data-act="name-history-save-current" data-id="'+c.id+'">Save current name</button></div></section>';
+  var rows=c.nameHistory.entries.map(function(entry,index){
+    var from='<div class="fgrid">'+nameHistoryField(entry,'from','first','First name')+nameHistoryField(entry,'from','middle','Middle name')+nameHistoryField(entry,'from','last','Surname')+nameHistoryField(entry,'from','nickname','Nickname')+nameHistoryField(entry,'from','alias','Alias')+'</div>'+nameHistoryChecks(entry,'from');
+    var to='<div class="fgrid">'+nameHistoryField(entry,'to','first','First name')+nameHistoryField(entry,'to','middle','Middle name')+nameHistoryField(entry,'to','last','Surname')+nameHistoryField(entry,'to','nickname','Nickname')+nameHistoryField(entry,'to','alias','Alias')+'</div>'+nameHistoryChecks(entry,'to');
+    return '<details class="sec" open><summary><b>Name change '+(index+1)+'</b><span class="hint">'+esc([nameHistoryDisplay(entry.from),nameHistoryDisplay(entry.to)].filter(Boolean).join(' → ')||'Unnamed transition')+'</span></summary>'+
       '<div class="lab">Previous name</div>'+from+'<div class="lab" style="margin-top:12px">New name</div>'+to+
       '<div class="fgrid" style="margin-top:10px">'+nameHistoryField(entry,'meta','year','Year')+nameHistoryField(entry,'meta','date','Exact date')+nameHistoryField(entry,'meta','reason','Reason')+'</div>'+
       '<label class="lab">Notes<textarea class="in" rows="2" data-nh="'+esc(entry.id)+'|meta|notes">'+esc(entry.notes||'')+'</textarea></label>'+
       '<div class="actions"><button class="btn sm danger" data-act="name-history-delete" data-id="'+c.id+'" data-entry="'+esc(entry.id)+'">Delete record</button></div></details>';
   }).join('');
-  return '<h2>Full name history</h2><p class="hint">Current name: <b>'+esc(currentLabel)+'</b>. Historical records never overwrite current character fields. Add each transition with its complete before-and-after snapshots. Records are shown oldest to newest; undated records appear last.</p>'+
-    (rows||'<p class="hint">No name changes recorded.</p>')+
-    '<div class="actions"><button class="btn" data-act="close">Done</button><button class="btn primary" data-act="name-history-add" data-id="'+c.id+'">Add name change</button></div>';
+  return '<h2>Full name history</h2><p class="hint">Current displayed name: <b>'+esc(currentLabel)+'</b>. Changes to the current name are saved as dated history records. Older records can be reviewed and corrected below.</p>'+
+    currentEditor+(rows||'<p class="hint">No name changes recorded.</p>')+
+    '<div class="actions"><button class="btn" data-act="close">Done</button><button class="btn" data-act="name-history-add" data-id="'+c.id+'">Add historical record</button></div>';
 }
 function renderModal(){
   var m=S.modal, box=$('#modal');
@@ -4566,9 +4573,16 @@ clear:function(el){
   var coll=el.dataset.coll;
   if(coll==='documents'){
     var docs=eff('documents');if(!docs.length)return;
-    askConfirm('Move all documents to trash?',docs.length+' documents move to Trash and can be restored from there. Your Word files are not touched.','Move to trash',function(){
-      var u=snap();withBulk(function(){docs.forEach(function(d){d.prevVariant=d.variant||'canon';d.variant='trashed';save('documents',d,true)})});
-      pushUndo('Moved all to trash',u);S.sel=null;closeModal();render();toast(docs.length+' moved to trash',true);
+    askConfirm('Move all documents to trash?',docs.length+' documents move to Trash. Linked OneDrive files are moved into the project\'s Deleted folder and can be restored from here.','Move to trash',async function(){
+      var u=snap(),moved=0,failed=0,movedFiles=[];
+      odBusy('Moving documents to the Deleted folder.');
+      for(var i=0;i<docs.length;i++){
+        var result=await trashDocument(docs[i]);
+        if(result.ok){moved++;if(result.moved)movedFiles.push({d:docs[i],from:result.from})}else failed++;
+      }
+      pushUndo('Moved all to trash',u,function(){movedFiles.forEach(function(x){var od=x.d.file&&x.d.file.od;if(!od)return;odMoveFile(od,x.from===true?byId('projects',x.d.pid).odFolder.id:(x.from||byId('projects',x.d.pid).odFolder.id)).then(function(){var d=byId('documents',x.d.id);if(d){d.file.inDel=false;delete d.file.delFrom;save('documents',d)}}).catch(function(){toast('Could not move '+(x.d.file.name||'a Word file')+' back out of Deleted.')})})});
+      S.sel=null;closeModal();render();
+      toast(moved+' moved to trash'+(failed?'; '+failed+' could not be moved and were left active.':''),!failed);
     },true);
     return;
   }
@@ -4654,6 +4668,18 @@ clear:function(el){
   c.nameHistory=window.CharacterNameHistory.normalise(c.nameHistory||window.CharacterNameHistory.migrate(c));
   save('characters',c,true);S.modal={type:'name-history',charId:c.id};renderModal();
 },
+ 'name-history-save-current':function(el){
+  var c=byId('characters',el.dataset.id),H=window.CharacterNameHistory;if(!c||!H)return;
+  var old=H.current(c),next={first:'',middle:'',last:'',nickname:'',alias:'',displayParts:{}};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-current-name]'),function(input){next[input.dataset.currentName]=input.value.trim()});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-current-name-part]'),function(input){next.displayParts[input.dataset.currentNamePart]=input.checked});
+  var label=nameHistoryDisplay(next);if(!label){toast('A character needs at least one name component.');return}
+  var changed=JSON.stringify({first:old.first,middle:old.middle,last:old.last,nickname:old.nickname,alias:old.alias,displayParts:old.displayParts||{}})!==JSON.stringify(next);
+  if(changed){var changedAt=new Date();c.nameHistory=H.append(c.nameHistory,{id:uid(),from:old,to:next,date:changedAt.toISOString().slice(0,10),year:changedAt.getFullYear(),reason:'name-change',kind:'name-change'});}
+  c.firstName=next.first;c.middleName=next.middle;c.lastName=next.last;c.nickname=next.nickname;c.alias=next.alias;c.displayParts=next.displayParts;c.name=label;
+  save('characters',c,true);S.modal={type:'name-history',charId:c.id};renderModal();renderDetail();
+  if(changed)toast('Current name updated and history recorded.');else toast('Current name saved.');
+ },
 'name-history-add':function(el){
   var c=byId('characters',el.dataset.id);if(!c||!window.CharacterNameHistory)return;
   c.nameHistory=window.CharacterNameHistory.append(c.nameHistory,{id:uid(),from:window.CharacterNameHistory.current(c),to:{},reason:'unspecified',kind:'name-change'});
@@ -4681,12 +4707,13 @@ clear:function(el){
   var data=el&&el.dataset||{},ref=data.id?(data.hid?itemRef('chapter',data.hid,data.id):itemRef('document',data.id)):null;
   var resolved=resolveItemRef(ref),items=rdItems(),key=ref?(data.id+'|'+(data.hid||'')):'';
   var hit=resolved&&items.find(function(x){return rdKey(x)===key})||items.find(function(x){return x.d.id===data.id&&(!data.hid||(x.h&&kin(x.d,x.h).some(function(k){return k.id===data.hid})))});
-  if(!hit&&data.id){var direct=byId('documents',data.id);if(direct&&!isTrashed(direct)&&AUX_KINDS.indexOf(kindOf(direct))>-1){var directChapters=chapters(direct);RD.extraItems=directChapters.length?directChapters.map(function(h){return {d:direct,h:h}}):[{d:direct,h:null}];items=RD.extraItems;hit=items.find(function(x){return rdKey(x)===key})||items[0]}}else if(hit)RD.extraItems=null;
+  if(!hit&&data.id){var direct=byId('documents',data.id);if(direct&&!isTrashed(direct)&&(AUX_KINDS.indexOf(kindOf(direct))>-1||isPdfSource(direct))){var directChapters=chapters(direct);RD.extraItems=directChapters.length?directChapters.map(function(h){return {d:direct,h:h}}):[{d:direct,h:null}];items=RD.extraItems;hit=items.find(function(x){return rdKey(x)===key})||items[0]}}else if(hit)RD.extraItems=null;
   if(!hit&&!items.length){toast('Nothing in the reading order yet.');return}
   if(data.first&&items.length){RD.key=rdKey(items[0]);RD.open=true;if(S.modal)closeModal();renderReader();return}
   RD.key=hit?rdKey(hit):(RD.key&&items.some(function(x){return rdKey(x)===RD.key})?RD.key:rdKey(items[0]));RD.open=true;closeModal&&S.modal&&closeModal();renderReader();
 },
 'read-close':function(){RD.order=false;rdClose()},
+'read-pdf-page':function(el){RD.pdfPage=Math.max(1,Math.min(RD.pdfDoc&&RD.pdfDoc.numPages||1,(Number(RD.pdfPage)||1)+(Number(el.dataset.v)||0)));renderReader();},
 'read-epub-prev':function(){if(RD.epubRendition)RD.epubRendition.prev().catch(function(){toast('Could not turn to the previous EPUB section.')})},
 'read-epub-next':function(){if(RD.epubRendition)RD.epubRendition.next().catch(function(){toast('Could not turn to the next EPUB section.')})},
 'read-order':function(){RD.order=!RD.order;renderReader(true)},
@@ -5115,7 +5142,7 @@ clear:function(el){
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done).catch(fb);else fb();
   }catch(e){toast('Could not read the chapter'+(e&&e.message?' ('+e.message+')':'')+'.')}
 },
-'read-reload':function(){var k=RD.key.split('|')[0];if(RD.epubKey)rdEpubDestroy();delete RDP[k];RD.force=true;renderReader(true)},
+'read-reload':function(){var k=RD.key.split('|')[0];if(RD.epubKey)rdEpubDestroy();RD.pdfDoc=null;RD.pdfDocId='';delete RDP[k];RD.force=true;renderReader(true)},
 'read-pick':function(){$('#fileRead').click()},
 'spread':function(el){
   var d=byId('documents',el.dataset.id);if(!d)return;
@@ -5290,20 +5317,21 @@ export:function(el){closeModal();exportData(el.dataset.all==='1')},
 'imp-go':function(){confirmImport()},
 trash:function(el){
   var d=byId('documents',el.dataset.id);if(!d)return;
-  var u=snap(),id=d.id,od=d.file&&d.file.od,doMove=!!(od&&S.mode==='od'&&delMoveOn()&&!d.file.inDel&&byId('projects',d.pid)&&byId('projects',d.pid).odFolder);
-  d.prevVariant=d.variant||'canon';d.variant='trashed';save('documents',d);
-  var undone=false,back=null;
-  pushUndo('Moved to trash',u,function(){undone=true;if(back&&od)odMoveFile(od,back).then(function(){toast('Word file moved back.')}).catch(function(){toast('Could not move the Word file back out of Deleted.')})});
-  S.sel=null;render();toast(doMove?'Moved to trash. Moving the Word file to the Deleted folder.':'Moved to trash',true);
-  if(doMove)odToDeleted(d).then(function(from){
-    if(!from)return;
-    if(undone){odMoveFile(od,from===true?byId('projects',d.pid).odFolder.id:from).then(function(){var x=byId('documents',id);if(x){x.file.inDel=false;delete x.file.delFrom;save('documents',x)}}).catch(function(){});return}
-    back=from===true?null:from;toast('Word file moved to the Deleted folder.');render();
+  var u=snap(),id=d.id;
+  trashDocument(d).then(function(result){
+    if(!result.ok){render();toast('The OneDrive file could not be moved to the Deleted folder. The document was left active.');return}
+    var back=result.from===true?null:result.from,od=d.file&&d.file.od;
+    pushUndo('Moved to trash',u,function(){
+      if(result.moved&&od)odMoveFile(od,back||byId('projects',d.pid).odFolder.id).then(function(){
+        var x=byId('documents',id);if(x){x.file.inDel=false;delete x.file.delFrom;save('documents',x)}
+      }).catch(function(){toast('Could not move the Word file back out of Deleted.')});
+    });
+    S.sel=null;render();toast(result.moved?'Moved to trash and moved the Word file into Deleted.':'Moved to trash',true);
   });
 },
 restore:function(el){
   var d=byId('documents',el.dataset.id);if(!d)return;
-  if(d.file&&d.file.inDel&&S.mode==='od'){odBusy('Moving the Word file back.');odFromDeleted(d).then(function(ok){closeModal();if(!ok){toast('Could not move the Word file back out of the Deleted folder, so the document stays in the trash.');return}A.restore(el)});return}
+  if(d.file&&d.file.inDel){odBusy('Moving the Word file back.');odFromDeleted(d).then(function(ok){closeModal();if(!ok){toast('Could not move the Word file back out of the Deleted folder, so the document stays in the trash.');return}A.restore(el)});return}
   var u=snap();d.variant=(d.prevVariant&&d.prevVariant!=='trashed')?d.prevVariant:'canon';d.prevVariant='';save('documents',d);pushUndo('Restored',u);render();toast('Restored',true);
 },
 'auto-date':function(){
@@ -5476,11 +5504,31 @@ function endFamilyPan(){
   familyPan.area.classList.remove('is-panning');
   familyPan=null;
 }
+// Some mobile browsers with touch-action:none on the canvas do not reliably
+// synthesise a click for a tapped node. Handle a short node press on pointerup;
+// retain click as the keyboard/accessibility fallback.
+var familyNodePress=null;
+document.addEventListener('pointerdown',function(e){
+  var node=e.target.closest&&e.target.closest('[data-act="family-focus"]');
+  familyNodePress=node&&(e.button===0||e.pointerType==='touch')?{node:node,x:e.clientX,y:e.clientY,pointerId:e.pointerId}:null;
+},true);
+document.addEventListener('pointerup',function(e){
+  if(!familyNodePress||familyNodePress.pointerId!==e.pointerId)return;
+  var press=familyNodePress;familyNodePress=null;
+  // Touch pointerup can be retargeted by mobile browsers. The original node is
+  // still the correct target for a short press; requiring an identical release
+  // target silently drops perfectly ordinary taps.
+  if(Math.abs(e.clientX-press.x)+Math.abs(e.clientY-press.y)>18)return;
+  press.node.__familyPointerHandled=true;
+  if(A['family-focus'])A['family-focus'](press.node,e);
+},true);
+document.addEventListener('pointercancel',function(){familyNodePress=null},true);
 document.addEventListener('pointerup',endFamilyPan);
 document.addEventListener('pointercancel',endFamilyPan);
 document.addEventListener('click',function(e){
   if(e.target.closest('[data-handle]')||e.target.closest('.ixck'))return;
   var el=e.target.closest('[data-act]');if(!el)return;
+  if(el.__familyPointerHandled){el.__familyPointerHandled=false;return}
   var f=A[el.dataset.act];if(f)f(el,e);
 });
 document.addEventListener('change',function(e){
@@ -5554,7 +5602,7 @@ document.addEventListener('input',function(e){
       else ne[np[2]]=t.value;
     }else{
       ne[np[1]]=ne[np[1]]||{};
-      ne[np[1]][np[2]]=t.value;
+      var nk=np[2].split('.'),nv=ne[np[1]];for(var ni=0;ni<nk.length-1;ni++){nv[nk[ni]]=nv[nk[ni]]||{};nv=nv[nk[ni]]}nv[nk[nk.length-1]]=t.type==='checkbox'?t.checked:t.value;
     }
     nc.nameHistory=window.CharacterNameHistory.normalise(nc.nameHistory);save('characters',nc);
     return;
@@ -5724,7 +5772,7 @@ $('#fileExtract').addEventListener('change',function(){
 
 
 /* ---------- live reader: text is read on demand and never stored ---------- */
-var RDP={}, RDF={}, RD={pdfUrl:'',open:false,key:'',meta:false,tok:0,err:'',target:'',tkey:'',kind:'Revision',epubKey:'',epubBook:null,epubRendition:null,epubToc:[],extraItems:null};
+var RDP={}, RDF={}, RD={pdfUrl:'',pdfDoc:null,pdfDocId:'',pdfPage:1,open:false,key:'',meta:false,tok:0,err:'',target:'',tkey:'',kind:'Revision',epubKey:'',epubBook:null,epubRendition:null,epubToc:[],extraItems:null};
 function rdEpubDestroy(){try{if(RD.epubRendition&&RD.epubRendition.destroy)RD.epubRendition.destroy()}catch(e){}try{if(RD.epubBook&&RD.epubBook.destroy)RD.epubBook.destroy()}catch(e){}RD.epubBook=null;RD.epubRendition=null;RD.epubKey='';RD.epubToc=[]}
 function rdEpubTocRows(rows,depth,out){(rows||[]).forEach(function(x){out.push({label:Array(depth+1).join('　')+(x.label||x.title||x.href||'Section'),href:x.href});if(x.subitems)rdEpubTocRows(x.subitems,depth+1,out)})}
 async function rdEpubRender(d,pg,tok){
@@ -5941,21 +5989,45 @@ async function renderReader(keepScroll){
   if(!items.length){el.hidden=false;el.innerHTML='<div class="rd-top"><button class="icb" data-act="read-close" aria-label="Close reader">'+ic('x')+'</button><div class="rd-t"><b>Nothing to read yet</b></div></div><div class="rd-art"><div class="rd-pg"><p>Add Word files that are in the reading order, then come back.</p></div></div>';return}
   var i=rdPos(items), it=items[i], d=it.d, tok=++RD.tok, sz=rdSize();
   if(RD.epubKey&&(it.arcPage||!d.file||d.file.sourceType!=='epub'||RD.epubKey!==d.id))rdEpubDestroy();
-  if(RD.tkey!==rdKey(it)){RD.tkey=rdKey(it);RD.target=''}
+  if(RD.tkey!==rdKey(it)){RD.tkey=rdKey(it);RD.target='';RD.pdfPage=1;}
   RD.key=rdKey(it);
   var sel='<select class="in" data-change="read-sel" aria-label="Jump to a chapter">';
   var lastD=null, gk=function(x){return rdChron()?String(x.ek==null?'none':x.ek):x.d.id};items.forEach(function(x,j){if(gk(x)!==lastD){if(lastD!==null)sel+='</optgroup>';sel+='<optgroup label="'+esc(rdChron()?(x.ek!=null?keyLong(x.ek):'No date'):(x.d.title||'Untitled'))+'">';lastD=gk(x)}sel+='<option value="'+esc(rdKey(x))+'"'+(j===i?' selected':'')+'>'+esc(x.arcPage?(x.arcPage.title||x.arcPage.arcName||'Arc page'):(x.h?x.h.title:(x.d.title||'Whole file')))+'</option>'});sel+='</optgroup></select>';
   var head='<div class="rd-top"><button class="icb" data-act="read-close" aria-label="Close reader">'+ic('x')+'</button><div class="rd-t"><b>'+esc(it.arcPage?(it.arcPage.title||it.arcPage.arcName||'Arc page'):(it.h?it.h.title:d.title))+'</b><small>'+(rdChron()&&it.ek!=null?esc(keyLong(it.ek))+' · ':'')+esc(it.arcPage?(it.arcPage.arcName||'Arc page'):(d.title||''))+' · '+(i+1)+' of '+items.length+'</small></div>'+
     '<button class="btn sm" data-act="read-size" data-v="-1" aria-label="Smaller text">A−</button><button class="btn sm" data-act="read-size" data-v="1" aria-label="Larger text">A+</button>'+(d.file&&d.file.sourceType==='epub'?'<button class="btn sm" data-act="read-epub-prev" aria-label="Previous EPUB section">Book ←</button><button class="btn sm" data-act="read-epub-next" aria-label="Next EPUB section">Book →</button>':'')+
-    '<button class="btn sm" data-act="read-canon" aria-pressed="'+rdCanonOnly()+'">Canon only</button><button class="btn sm" data-act="read-order" aria-pressed="'+!!RD.order+'">Order</button><button class="btn sm" data-act="read-reload" aria-label="Read the file again">'+ic('refresh',14)+'</button><button class="btn sm" data-act="read-copy" aria-label="Copy the whole page text">'+(it.arcPage?'Copy title page':'Copy chapter')+'</button>'+(safeUrl(d.file&&d.file.url)?'<a class="btn sm" href="'+esc(safeUrl(d.file.url))+'" target="_blank" rel="noopener noreferrer" aria-label="Open this file in Word">Open in Word</a>':'')+'<button class="btn sm" data-act="read-meta" aria-pressed="'+RD.meta+'">Comments'+(rdOpenCount(it)?' · '+rdOpenCount(it):'')+'</button></div>';
+    '<button class="btn sm" data-act="read-canon" aria-pressed="'+rdCanonOnly()+'">Canon only</button><button class="btn sm" data-act="read-order" aria-pressed="'+!!RD.order+'">Order</button><button class="btn sm" data-act="read-reload" aria-label="Read the file again">'+ic('refresh',14)+'</button><button class="btn sm" data-act="read-copy" aria-label="Copy the whole page text">'+(it.arcPage?'Copy title page':'Copy chapter')+'</button>'+(isPdfSource(d)?'<button class="btn sm" data-act="doc-export-md" data-id="'+d.id+'">Export as MD</button>':'')+(safeUrl(d.file&&d.file.url)?'<a class="btn sm" href="'+esc(safeUrl(d.file.url))+'" target="_blank" rel="noopener noreferrer" aria-label="Open this file in Word">Open in Word</a>':'')+'<button class="btn sm" data-act="read-meta" aria-pressed="'+RD.meta+'">Comments'+(rdOpenCount(it)?' · '+rdOpenCount(it):'')+'</button></div>';
   var foot='<div class="rd-foot"><button class="btn" data-act="read-go" data-v="-1"'+(i?'':' disabled')+' aria-label="Previous item">←</button>'+sel+'<button class="btn" data-act="read-go" data-v="1"'+(i<items.length-1?'':' disabled')+' aria-label="Next item">→</button></div>';
   var prev=$('#reader .rd-art'), top=keepScroll&&prev?prev.scrollTop:0;
   el.hidden=false;
   el.innerHTML=head+'<div class="rd-main"><div class="rd-art" tabindex="-1"><div class="rd-pg" style="font-size:'+sz+'px"><p class="hint">Reading…</p></div></div><aside class="rd-meta"'+(RD.meta?'':' hidden')+'>'+rdAside(it)+'</aside></div>'+foot;
   var art=$('#reader .rd-art'), pg=$('#reader .rd-pg');
-  if(RD.order){pg.innerHTML=rdOrderHtml(items,i);pg.style.fontSize='';art.scrollTop=top;return}
-  if(!it.arcPage&&d.file&&d.file.sourceType==='pdf'){
-    pg.innerHTML='<p class="hint">Loading PDF…</p>';try{var odPdf=d.file.od,storedPdf=odPdf?null:await sourceGet(d.id),pdfBlob;if(odPdf){var pdfRes=await gfetch(odPath(odPdf)+'/content');if(!pdfRes.ok)throw new Error('OneDrive could not provide this PDF.');pdfBlob=await pdfRes.blob()}else pdfBlob=storedPdf&&storedPdf.blob;if(!pdfBlob)throw new Error('PDF is unavailable. Re-import it to restore the file.');if(RD.pdfUrl)URL.revokeObjectURL(RD.pdfUrl);RD.pdfUrl=URL.createObjectURL(pdfBlob);pg.innerHTML='<iframe title="'+esc(d.title||'PDF')+'" src="'+esc(RD.pdfUrl)+'#toolbar=1&navpanes=0" style="width:100%;height:78vh;border:0;background:#fff"></iframe>'}catch(e){pg.innerHTML='<p class="hint">'+esc(e.message||'Could not open PDF.')+'</p>'}art.scrollTop=0;return;
+  if(RD.order&&!isPdfSource(d)){pg.innerHTML=rdOrderHtml(items,i);pg.style.fontSize='';art.scrollTop=top;return}
+  if(!it.arcPage&&isPdfSource(d)){
+    pg.innerHTML='<p class="hint">Loading PDF…</p>';
+    try{
+      if(!window.pdfjsLib)throw new Error('The PDF reader library did not load. Check your connection and refresh.');
+      if(!RD.pdfDoc||RD.pdfDocId!==d.id){
+        var odPdf=d.file&&d.file.od,pdfBlob=null;
+        if(odPdf&&odPdf.id){var pdfRes=await gfetch(odPath(odPdf)+'/content');if(!pdfRes.ok)throw new Error('OneDrive could not provide this PDF (HTTP '+pdfRes.status+').');pdfBlob=await pdfRes.blob()}
+        else{var storedPdf=await sourceGet(d.id);pdfBlob=storedPdf&&storedPdf.blob}
+        if(!pdfBlob)throw new Error('PDF is unavailable. Re-import it to restore the file.');
+        RD.pdfDoc=await window.pdfjsLib.getDocument({data:await pdfBlob.arrayBuffer()}).promise;RD.pdfDocId=d.id;
+      }
+      var pageNo=Math.max(1,Math.min(RD.pdfDoc.numPages,Number(RD.pdfPage)||1));RD.pdfPage=pageNo;
+      var pdfPage=await RD.pdfDoc.getPage(pageNo),viewport=pdfPage.getViewport({scale:1.35}),canvas=document.createElement('canvas');
+      canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);canvas.style.cssText='display:block;width:100%;height:auto;background:#fff;margin:0 auto 14px;box-shadow:0 2px 12px rgba(0,0,0,.12)';
+      pg.innerHTML='<div class="actions" style="justify-content:space-between;margin-bottom:12px"><button class="btn sm" data-act="read-pdf-page" data-v="-1"'+(pageNo<=1?' disabled':'')+'>Previous page</button><span class="hint">Page '+pageNo+' of '+RD.pdfDoc.numPages+'</span><button class="btn sm" data-act="read-pdf-page" data-v="1"'+(pageNo>=RD.pdfDoc.numPages?' disabled':'')+'>Next page</button></div><div class="pdf-reader-page"></div><div class="pdf-reader-text"><h3>Selectable text</h3><p class="hint">Text extracted from this page for comfortable reading and copying.</p></div>';
+      pg.querySelector('.pdf-reader-page').appendChild(canvas);
+      await pdfPage.render({canvasContext:canvas.getContext('2d'),viewport:viewport}).promise;
+      var tc=await pdfPage.getTextContent(),rows=[],line=null,lastY=null;
+      (tc.items||[]).forEach(function(item){var txt=String(item.str||'').trim();if(!txt)return;var y=item.transform&&item.transform[5]||0;if(lastY!==null&&Math.abs(y-lastY)>2){if(line)rows.push(line);line=''}line=(line?line+' ':'')+txt;lastY=y});
+      if(line)rows.push(line);
+      var textWrap=pg.querySelector('.pdf-reader-text');
+      if(rows.length){var body=document.createElement('div');body.className='pdf-reader-copy';rows.forEach(function(txt){var para=document.createElement('p');para.textContent=txt;body.appendChild(para)});textWrap.appendChild(body)}
+      else{var noText=document.createElement('p');noText.className='hint';noText.textContent='No selectable text was found on this page. The rendered page above is still available; scanned PDFs may need OCR for searchable text.';textWrap.appendChild(noText)}
+      pdfPage.cleanup();
+    }catch(e){pg.innerHTML='<p class="hint">'+esc(e.message||'Could not open PDF.')+'</p><button class="btn" data-act="read-reload">Try again</button>'}
+    art.scrollTop=0;return;
   }
   if(!it.arcPage&&d.file&&d.file.sourceType==='epub'){
     pg.innerHTML='<div class="rd-epub-status" id="rdEpubStatus" role="status">Loading EPUB from OneDrive…</div><select class="in" id="rdEpubToc" data-change="read-epub-toc" aria-label="EPUB table of contents" hidden></select><div id="rdEpubViewport" class="rd-epub-viewport" aria-label="EPUB book contents"></div>';
@@ -6666,6 +6738,16 @@ async function odMoveFile(od,parentId){
   var r=await gfetch(odPath(od),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parentReference:{id:parentId},'@microsoft.graph.conflictBehavior':'rename'})});
   if(!r.ok)throw new Error('move '+r.status);
   return r.json();
+}
+async function trashDocument(d){
+  var p=byId('projects',d.pid),od=d.file&&d.file.od;
+  var move=!!(od&&delMoveOn()&&!d.file.inDel&&p&&p.odFolder),from=null;
+  if(move){
+    from=await odToDeleted(d);
+    if(!from)return {ok:false,moved:true};
+  }
+  d.prevVariant=d.variant||'canon';d.variant='trashed';save('documents',d);
+  return {ok:true,moved:move,from:from};
 }
 async function odToDeleted(d){
   var p=byId('projects',d.pid);if(!p||!p.odFolder||!d.file||!d.file.od)return false;
