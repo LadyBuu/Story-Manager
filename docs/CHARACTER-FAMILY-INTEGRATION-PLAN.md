@@ -87,7 +87,7 @@ Do not use names as the sole identity key. Names can change, repeat, or be forma
 
 ### 4.2 Import adapters
 
-Create separate adapters for Hollow and Currents. The current branch adds Currents master-export detection and import preview/merge support. Hollow still needs a true bulk interchange adapter: its current character JSON import is a form-level fragment workflow, not a bulk `hollow-blades` import.
+Create separate adapters for Hollow and Currents. The current branch adds Currents master-export detection and import preview/merge support. Story now imports individual Hollow character JSON records, merges only supplied fields, and converts legacy `parentIds` into family edges. Hollow still needs a bulk import adapter because its current character JSON import is a form-level fragment workflow, not a bulk `hollow-blades` import.
 
 **Hollow adapter**
 - Recognise Hollow's character JSON export formats.
@@ -209,7 +209,7 @@ Place the edge schema, migration, queries, UI integration, and import/export cha
 - Existing Hollow backups migrate without losing parent links or unrelated data.
 - Migration is idempotent.
 - Hollow family relationships can carry type, role, dates, status, and notes.
-- Story can ingest individual Hollow character JSON records, but a full bulk Story-to-Hollow transfer and a reliable Hollow family-edge round trip remain outstanding.
+- Story can ingest individual or multi-selected Hollow character JSON records and migrate their `parentIds` into Story family edges. A full bulk Story-to-Hollow transfer remains outstanding until Hollow accepts the `hollow-blades` envelope.
 - Story can import Currents character and family data from a native Currents master export, preserving Currents character and edge IDs as external identifiers.
 - Story exports a Hollow-compatible character/family transfer accepted by Currents' dedicated additive Story import; current Currents-side name matching limitations are documented.
 - Re-importing the same payload does not create duplicate characters or edges.
