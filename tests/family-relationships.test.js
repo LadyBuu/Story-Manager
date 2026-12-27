@@ -96,6 +96,10 @@ test('name history derives snapshot labels from selected name-part checkboxes',(
 });
 
 
+test('family tree uses all characters and is not replaced by an empty filtered-list state',()=>{
+  assert.match(source,/if\(S\.charTree\)rows=familyTreeHtml\(P\('characters'\)\.slice\(\),S\.charTreeFocus\)/);
+  assert.match(source,/if\(!list\.length&&!S\.charTree\)rows=/);
+});
 test('character profile does not expose direct name editing outside name history',()=>{
   const section=source.match(/function charSections\(c\)\{[\s\S]*?\n\}/);
   const card=source.match(/function charCard\(c\)\{[\s\S]*?\n\}/);
