@@ -124,4 +124,48 @@ test('opening the family tree clears character selection so the tree panel stays
   assert.match(match[1],/S\.sel=null/);
   assert.ok(match[1].indexOf('S.sel=null')>match[1].indexOf('S.charTree=!S.charTree'),'selection must be cleared after toggling the tree on or off');
 });
+test('Hollow imports match stable source IDs and leave ambiguous names unselected',()=>{
+  const existing=[{id:'local-1',name:'Renamed Character',extId:'h-1'},{id:'local-2',name:'Duplicate'},{id:'local-3',name:'Duplicate'}];
+  const state={};
+  const c=sandbox(['hollowSourceId','importHollow'],{
+    S:state,proj:()=>true,P:()=>existing,
+    hollowName:x=>x.name||[x.firstName,x.lastName].filter(Boolean).join(' '),
+    renderModal:()=>{},toast:()=>{}
+  });
+  c.importHollow([{id:'h-1',firstName:'Old',lastName:'Name'},{id:'h-2',name:'Duplicate'},{id:'h-3',name:'New Character'}],[]);
+  assert.equal(state.modal.rows[0].status,'matched-id');
+  assert.equal(state.modal.rows[0].ex.id,'local-1');
+  assert.equal(state.modal.rows[1].ambiguous,true);
+  assert.equal(state.modal.rows[1].on,false);
+  assert.equal(state.modal.rows[2].status,'new');
+  assert.equal(state.modal.rows[2].on,true);
+});
+test('Hollow legacy parentIds become directional family edges without duplicate pairs',()=>{
+  const state={};
+  const c=sandbox(['hollowSourceId','importHollow'],{
+    S:state,proj:()=>true,P:()=>[],
+    hollowName:x=>x.name||[x.firstName,x.lastName].filter(Boolean).join(' '),
+    renderModal:()=>{},toast:()=>{}
+  });
+  c.importHollow([
+    {id:'h-parent',firstName:'Parent'},
+    {id:'h-child',firstName:'Child',parentIds:['h-parent']}
+  ],[{parentId:'h-parent',childId:'h-child'}]);
+  assert.equal(state.modal.familyEdges.length,1);
+  assert.equal(state.modal.familyEdges[0].parentId,'h-parent');
+  assert.equal(state.modal.familyEdges[0].childId,'h-child');
+});
+test('Hollow partial updates omit absent fields and do not import legacy parentIds as character metadata',()=>{
+  const c=sandbox(['hollowSourceId','mapHollow'],{
+    HOL_KNOWN:['id','firstName','lastName','notes','portrait','externalIds'],
+    hollowName:x=>[x.firstName,x.lastName].filter(Boolean).join(' '),
+    normChar:x=>x
+  });
+  const mapped=c.mapHollow({id:'h-1',firstName:'Ada',lastName:'Lovelace',parentIds:['h-parent']},false);
+  assert.equal(mapped.extId,'h-1');
+  assert.equal(mapped.name,'Ada Lovelace');
+  assert.equal('notes' in mapped,false);
+  assert.equal('portrait' in mapped,false);
+  assert.equal('parentIds' in mapped._extra,false);
+});
 console.log('\n'+passed+' family relationship tests passed.');
