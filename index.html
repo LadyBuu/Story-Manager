@@ -5477,11 +5477,29 @@ function endFamilyPan(){
   familyPan.area.classList.remove('is-panning');
   familyPan=null;
 }
+// Some mobile browsers with touch-action:none on the canvas do not reliably
+// synthesise a click for a tapped node. Handle a short node press on pointerup;
+// retain click as the keyboard/accessibility fallback.
+var familyNodePress=null;
+document.addEventListener('pointerdown',function(e){
+  var node=e.target.closest&&e.target.closest('[data-act="family-focus"]');
+  familyNodePress=node&&e.button===0?{node:node,x:e.clientX,y:e.clientY}:null;
+},true);
+document.addEventListener('pointerup',function(e){
+  if(!familyNodePress)return;
+  var press=familyNodePress;familyNodePress=null;
+  var node=e.target.closest&&e.target.closest('[data-act="family-focus"]');
+  if(node!==press.node||Math.abs(e.clientX-press.x)+Math.abs(e.clientY-press.y)>12)return;
+  node.__familyPointerHandled=true;
+  if(A['family-focus'])A['family-focus'](node,e);
+},true);
+document.addEventListener('pointercancel',function(){familyNodePress=null},true);
 document.addEventListener('pointerup',endFamilyPan);
 document.addEventListener('pointercancel',endFamilyPan);
 document.addEventListener('click',function(e){
   if(e.target.closest('[data-handle]')||e.target.closest('.ixck'))return;
   var el=e.target.closest('[data-act]');if(!el)return;
+  if(el.__familyPointerHandled){el.__familyPointerHandled=false;return}
   var f=A[el.dataset.act];if(f)f(el,e);
 });
 document.addEventListener('change',function(e){
