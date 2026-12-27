@@ -54,3 +54,12 @@ test('editing and removing history never changes current character-name fields',
     assert.equal(current.firstName, 'Ada');
     assert.equal(current.lastName, 'Lovelace');
 });
+
+test('current-name snapshots preserve display-part selections', () => {
+    const H = loadModel();
+    const current = H.current({firstName:'Ada',middleName:'Augusta',lastName:'Lovelace',nickname:'Enchantress',alias:'A',displayParts:{first:true,middle:true,last:false,nickname:false,alias:true}});
+    assert.deepEqual(JSON.parse(JSON.stringify(current.displayParts)), {first:true,middle:true,last:false,nickname:false,alias:true});
+    assert.equal(current.first, 'Ada');
+    assert.equal(current.middle, 'Augusta');
+    assert.equal(current.last, 'Lovelace');
+});
