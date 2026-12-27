@@ -5250,7 +5250,7 @@ refresh:function(el){S.refreshId=el.dataset.id;$('#fileRefresh').click()},
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){toast('Link copied')}).catch(function(){selectLink(d)});
   else selectLink(d);
 },
-'char-tree-toggle':function(){S.charTree=!S.charTree;S.charTreeFocus=null;if(!S.charTree)S.sel=null;render()},
+'char-tree-toggle':function(){S.charTree=!S.charTree;S.charTreeFocus=null;S.sel=null;render()},
 'family-export':function(){
  var chars=P('characters'),focus=S.charTreeFocus&&chars.some(function(c){return c.id===S.charTreeFocus})?S.charTreeFocus:null;
  if(!chars.length){toast('There are no characters to export.');return}
