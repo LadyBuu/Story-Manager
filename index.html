@@ -4479,7 +4479,7 @@ function hollowModal(){
   var nSame=m.rows.filter(function(r){return current?(r.status==='matched-id'||r.status==='matched-name'):!!r.ex}).length;
   var nBad=m.rows.filter(function(r){return current?(r.status==='invalid'||r.status==='duplicate'):false}).length;
   var nAmb=m.rows.filter(function(r){return current&&r.status==='ambiguous'}).length;
-  var nOn=m.rows.filter(function(r){return r.on}).length;
+  var nOn=m.rows.filter(function(r){return r.on&&(!current||(r.normalized&&r.status!=='duplicate'&&r.status!=='invalid'))}).length;
   var list=m.rows.map(function(r,i){
     var name=current?(r.normalized&&r.normalized.name||r.error||'Invalid character'):hollowName(r.c);
     var detail=current?(r.status==='matched-id'?'Matched by Currents ID':r.status==='matched-name'?'Matched by unique name':r.status==='ambiguous'?'Ambiguous name. Off by default.':r.status==='invalid'?'Invalid record.':r.status==='duplicate'?'Repeated source ID.':'New character'):(r.ex?'Already here. Ticked means it is updated.':'New character');
