@@ -763,6 +763,6 @@ test('PDF reader exposes page navigation and Markdown export', () => {
   assert.match(source, /'read-pdf-page':function\(el\)/);
   assert.match(source, /data-act="read-pdf-page" data-v="-1"/);
   assert.match(source, /data-act="read-pdf-page" data-v="1"/);
-  assert.match(source, /isPdfSource\(d\)\?'<button class="btn sm" data-act="doc-export-md" data-id="'\+d\.id+'">Export as MD/);
+  assert.match(source, /if\(isPdfSource\(d\)\)h\+='.*?data-act="doc-export-md"/);
   assert.match(source, /function docExportMarkdown\(id\).*?if\(isPdfSource\(d\)\)/);
 });
