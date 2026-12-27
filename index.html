@@ -2692,7 +2692,7 @@ var partnerIds={};
   if(cs.length>1)d+=' M '+Math.min.apply(Math,cxList)+' '+lane+' L '+Math.max.apply(Math,cxList)+' '+lane;
   cs.forEach(function(id){d+=' M '+pos[id].x+' '+lane+' L '+pos[id].x+' '+(pos[id].y-32)});
   var parentType=parentTypes[ps[0]+'|'+cs[0]]||'unknown';
-  var bloodBranch=ps.every(function(pid){return cs.some(function(cid){var t=parentTypes[pid+'|'+cid];return t==='biological'||t==='legal'})});
+  var bloodBranch=ps.every(function(pid){return cs.every(function(cid){var t=parentTypes[pid+'|'+cid];return t==='biological'||t==='legal'})});
   edges.push({path:d,kind:'parent '+parentType+(bloodOnly&&!bloodBranch?' is-muted':''),label:'Shared parent branch'});
  });
  // Parent-child branches above already group children by their recorded parents.
