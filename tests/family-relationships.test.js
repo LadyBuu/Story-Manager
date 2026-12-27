@@ -69,7 +69,7 @@ test('tapping a family-tree character keeps focus in the tree instead of opening
 test('focused family-tree renderer has no orphaned shared-child branch reference',()=>{
   const renderer=declaration('familyTreeHtml');
   assert.doesNotMatch(renderer,/sharedChildGroups/,'the renderer must not reference an undeclared collection');
-  assert.match(renderer,/var childGroups=\\{\\}/,'parent-child branches are built from the actual relationship graph');
+  assert.ok(renderer.includes('var childGroups={}'),'parent-child branches are built from the actual relationship graph');
 });
 test('family-tree taps use the original node when mobile pointerup is retargeted',()=>{
   assert.match(source,/pointerdown',function\(e\)[\s\S]*?pointerId:e\.pointerId/);
