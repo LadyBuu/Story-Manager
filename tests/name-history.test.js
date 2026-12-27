@@ -63,3 +63,9 @@ test('current-name snapshots preserve display-part selections', () => {
     assert.equal(current.middle, 'Augusta');
     assert.equal(current.last, 'Lovelace');
 });
+
+test('empty name snapshots are not treated as records just because they have checkbox defaults', () => {
+    const H = loadModel();
+    const history = H.normalise({ entries: [{ id: 'empty', from: {}, to: {} }] });
+    assert.equal(history.entries.length, 0);
+});
