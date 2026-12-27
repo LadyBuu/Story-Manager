@@ -4483,7 +4483,7 @@ function hollowModal(){
   var list=m.rows.map(function(r,i){
     var name=current?(r.normalized&&r.normalized.name||r.error||'Invalid character'):hollowName(r.c);
     var detail=current?(r.status==='matched-id'?'Matched by Currents ID':r.status==='matched-name'?'Matched by unique name':r.status==='ambiguous'?'Ambiguous name. Off by default.':r.status==='invalid'?'Invalid record.':r.status==='duplicate'?'Repeated source ID.':'New character'):(r.ex?'Already here. Ticked means it is updated.':'New character');
-    return '<label class="chk"><input type="checkbox" data-change="hol-row" data-i="'+i+'"'+(r.on?' checked':'')+'><span><b>'+esc(name)+'</b><small>'+esc(detail)+'</small></span></label>';
+    return '<label class="chk"><input type="checkbox" data-change="hol-row" data-i="'+i+'"'+(r.on?' checked':'')+(current&&(!r.normalized||r.status==='duplicate')?' disabled':'')+'><span><b>'+esc(name)+'</b><small>'+esc(detail)+'</small></span></label>';
   }).join('');
   var heading=current?'Import from Currents':'Import characters';
   var intro=current?'Currents characters are matched by saved Currents ID first, then by a unique exact name. Ambiguous names are left unticked. Only supported character fields and parent-child links are imported; world simulation data is ignored. Missing fields never clear existing Story data.':'Tick the characters to import or update. Family links in the file are imported for selected characters. Teams, classes and careers are not imported.';
@@ -4501,12 +4501,13 @@ function holGo(){
   m.rows.forEach(function(r){if(r.on&&r.c&&r.c.id&&r.ex)idMap[r.c.id]=r.ex.id});
   withBulk(function(){
     m.rows.forEach(function(r){
-      if(!r.on)return;
+      if(!r.on||(m.source==='currents'&&(!r.normalized||r.status==='invalid'||r.status==='duplicate')))return;
       if(m.source==='currents'){
         var o=r.normalized.character,ex=r.ex,made;
         if(!ex){made=mk('characters',normChar(JSON.parse(JSON.stringify(o))));idMap[r.normalized.id]=made.id;added++;}
         else{
           var merged=I.mergeDefined(ex,o),keep={id:ex.id,pid:ex.pid,rels:ex.rels||[]};
+          if(merged.name!==ex.name&&window.CharacterNameHistory){var H=window.CharacterNameHistory,now=new Date();merged.nameHistory=H.append(ex.nameHistory,{id:uid(),from:H.current(ex),to:{display:merged.name},date:now.toISOString().slice(0,10),year:now.getFullYear(),reason:'external-import',kind:'name-change'});}
           Object.assign(ex,merged,keep);save('characters',ex,true);idMap[r.normalized.id]=ex.id;updated++;
         }
         return;
