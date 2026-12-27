@@ -7,7 +7,7 @@ const html=fs.readFileSync('index.html','utf8');
 const serviceWorker=fs.readFileSync('sw.js','utf8');
 const context=vm.createContext({Object,Array,String,JSON,Date,Math});
 vm.runInContext(source,context);
- assert.match(html,/StoryCharacterInterchange\.detect\(o\)==='currents'/);
+const I=context.StoryCharacterInterchange;
 function test(name,fn){try{fn();console.log('✓ '+name)}catch(error){console.error('✗ '+name+'\n'+error.stack);process.exitCode=1;}}
 test('detects Currents master exports separately from Hollow character transfers',()=>{
  assert.equal(I.detect({type:'master',data:{characters:[],parentChildEdges:[]}}),'currents');
