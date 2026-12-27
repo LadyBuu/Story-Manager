@@ -671,12 +671,12 @@ test('theme picker exposes the expanded themes and their styles', () => {
   assert.match(main, /\['caligari','Caligari'/);
   assert.match(main, /\['office','Spreadsheet'/);
   assert.match(main, /\['scandal-sheet','Scandal'/);
-  assert.match(main, /\['dating-sim','Dating Sim'/);
+  assert.match(main, /\['otome','Otome'/);
   assert.match(main, /discowing:'dark'/);
   assert.doesNotMatch(main, /\['discowing','Discowing'/);
   assert.match(css, /illuminated[\s\S]*?border-bottom:3px double/);
   assert.match(css, /\[data-theme="caligari"\]\s*\{[^}]*color-scheme:dark/s);
-  for (const theme of ['office','scandal-sheet','dating-sim','gumball']) {
+  for (const theme of ['office','scandal-sheet','otome','gumball']) {
     assert.ok(css.includes('[data-theme="' + theme + '"]'), theme + ' theme CSS is missing');
   }
   assert.match(css, /html\[data-theme="gumball"\] body[^}]*radial-gradient/s);
@@ -753,7 +753,7 @@ assert.match(source, /RD\.extraItems=null;rdEpubDestroy\(\)/);
 test('PDFs can be opened outside reading order and read without the browser PDF iframe', () => {
   assert.match(source, /AUX_KINDS\.indexOf\(kindOf\(direct\)\)>-1\|\|isPdfSource\(direct\)/);
   assert.match(source, /inOrder\(d\)\|\|S\.view==='research'\|\|isPdfSource\(d\)/);
-  assert.match(source, /window\.pdfjsLib\.getDocument\(\{data:await pdfBlob\.arrayBuffer\}\)/);
+  assert.match(source, /window\.pdfjsLib\.getDocument\(\{data:await blob\.arrayBuffer\(\)\}\)\.promise/);
   assert.match(source, /pdfPage\.render\(\{canvasContext:canvas\.getContext\('2d'\),viewport:viewport\}\)/);
   assert.match(source, /Selectable text/);
   assert.doesNotMatch(source, /<iframe title="'\+esc\(d\.title\|\|'PDF'\)/);
