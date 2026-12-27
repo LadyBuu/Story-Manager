@@ -36,7 +36,9 @@ Open a character profile and use **Family relationships** to add or remove a par
 
 Story can import one or multiple individual Hollow character JSON records. It matches by the saved Hollow source ID first, then by a unique exact name; ambiguous names are left unchecked. Legacy `parentIds` on imported child records are converted into directional Story family edges with `parentType: 'unknown'`, and only fields actually present in the source are merged into existing characters. This preserves Story-only fields and the other source IDs.
 
-The reverse direction is still incomplete. Story's bulk `hollow-blades` export is not accepted by Hollow Manager's current form-level character JSON importer. Hollow needs a bulk import adapter for characters and `parentChildEdges` before Story ↔ Hollow can be called a full round trip.
+Hollow Manager now recognises Story's `hollow-blades` export as a character/family transfer and routes it through a dedicated additive preview, not the full-dataset restore flow. Selected characters are matched by Hollow ID, saved Story ID, then unique exact name. Source IDs are retained in `externalIds.story`, and family edges are imported only when both endpoint characters were selected and resolved. Hollow-only domains remain untouched.
+
+The application-level adapter is implemented in both directions. A real browser/data round trip is still required before calling the exchange fully verified.
 
 ## Currents V05 exchange
 
