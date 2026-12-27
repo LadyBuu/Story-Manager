@@ -2615,7 +2615,7 @@ while(bloodQueue.length){var bloodId=bloodQueue.shift();familyEdgesFor(chars).fo
   });
  }
 var partnerIds={};
- Object.keys(visible).forEach(function(id){(partners[id]||[]).forEach(function(pid){if(!ids[pid])return;partnerIds[pid]=1;if(!visible[pid]){visible[pid]=1;levels[pid]=levels[id]||0;labels[pid]='Partner of '+(ids[id].name||'relative')}})});
+ Object.keys(visible).forEach(function(id){(partners[id]||[]).forEach(function(pid){if(!ids[pid])return;if(!visible[pid]){partnerIds[pid]=1;visible[pid]=1;levels[pid]=levels[id]||0;labels[pid]='Partner of '+(ids[id].name||'relative')}})});
  var rows={a3:[],a2:[],a1:[],siblings:[],d1:[],d2:[],d3:[]};
  Object.keys(visible).forEach(function(id){
   if(id===focusId)return;
