@@ -77,7 +77,7 @@ test('long social relationship records cannot squeeze the remove control off-scr
   const styles=fs.readFileSync('styles.css','utf8');
   assert.match(styles,/\.relrow>button\.nx\{flex:0 0 32px;width:32px;min-width:32px/);
   assert.match(styles,/\.relrow>input\.in\{flex:1 1 0;width:1%;min-width:0/);
-  assert.match(styles,/\.relrow>button\.lkt\{flex:0 1 auto;max-width:34%/);
+  assert.match(styles,/\.relrow>button\.lkt\{flex:0 1 34%;max-width:34%/);
 });
 
 test('relationship rows keep the name left, input flexible, and save/remove controls right',()=>{
@@ -96,6 +96,10 @@ test('name history derives snapshot labels from selected name-part checkboxes',(
 });
 
 
+test('family tree uses all characters and is not replaced by an empty filtered-list state',()=>{
+  assert.match(source,/if\(S\.charTree\)rows=familyTreeHtml\(P\('characters'\)\.slice\(\),S\.charTreeFocus\)/);
+  assert.match(source,/if\(!list\.length&&!S\.charTree\)rows=/);
+});
 test('character profile does not expose direct name editing outside name history',()=>{
   const section=source.match(/function charSections\(c\)\{[\s\S]*?\n\}/);
   const card=source.match(/function charCard\(c\)\{[\s\S]*?\n\}/);
