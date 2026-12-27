@@ -2573,11 +2573,11 @@ function familyTreeHtml(chars,focusId){
   parents[c.id].forEach(function(pid){(children[pid]||[]).forEach(function(cid){if(cid!==c.id)sibs[cid]=1})});
   Object.keys(sibs).forEach(function(id){if(siblings[c.id].indexOf(id)<0)siblings[c.id].push(id);if(siblings[id].indexOf(c.id)<0)siblings[id].push(c.id)});
  });
- var out='<div class="family-tree-intro"><b>Family tree</b><span>Select any connected character to centre the view on them. Only their recorded or inferred family network is shown; unrelated characters stay out. Co-parents are grouped together. ♥ marks a married or partnered character.</span></div>';
+ var out='<div class="family-tree-intro"><b>Family tree</b><span>Select any connected character to centre the view on them. Up to three generations are shown in each direction. Biological links use solid lines; legal adoption uses dashed blue lines. ♥ marks a married or partnered character.</span><button class="btn sm family-blood-toggle" data-act="family-blood-toggle" aria-pressed="'+(bloodOnly?'true':'false')+'">'+(bloodOnly?'Show all family connections':'Highlight blood &amp; legal adoption')+'</button></div>';
  if(!focusId||!ids[focusId]){
   out+='<div class="family-picker">'+chars.map(function(c){return '<button class="family-picker-node" data-act="family-focus" data-id="'+c.id+'">'+(showAv()?avatar(c,34):'')+'<span><b>'+esc(c.name||'Unnamed')+'</b>'+(c.role?'<small>'+esc(c.role)+'</small>':'')+(characterAgeLabel(c,ageYear)?'<small>'+esc(characterAgeLabel(c,storyReferenceYear()))+'</small>':'')+'</span></button>'}).join('')+'</div>';return out;
  }
- var center=ids[focusId],levels={},labels={},visible={},queue=[],seen={};
+ var center=ids[focusId],levels={},labels={},visible={},queue=[],seen={},bloodMembers={},bloodOnly=!!S.familyBloodOnly;
  levels[focusId]=0;labels[focusId]='Selected character';visible[focusId]=1;
  function walk(start,dir){
   queue=[{id:start,depth:0}];seen={};seen[start]=1;
@@ -2596,6 +2596,8 @@ function familyTreeHtml(chars,focusId){
   }
  }
  walk(focusId,'up');walk(focusId,'down');
+var bloodQueue=[focusId];bloodMembers[focusId]=1;
+while(bloodQueue.length){var bloodId=bloodQueue.shift();familyEdgesFor(chars).forEach(function(e){if(e.parentType!=='biological'&&e.parentType!=='legal')return;var other=e.parentId===bloodId?e.childId:e.childId===bloodId?e.parentId:null;if(other&&!bloodMembers[other]){bloodMembers[other]=1;bloodQueue.push(other)}})}
  // Expand sideways through each visible family branch so a generation includes siblings,
  // aunts/uncles and cousins, not just the selected character's immediate siblings.
  var generationQueue=[focusId],generationSeen={};generationSeen[focusId]=1;
@@ -2612,32 +2614,24 @@ function familyTreeHtml(chars,focusId){
    });
   });
  }
- // Direct partners of the focused character share the selected character's row.
- partners[focusId].forEach(function(id){visible[id]=1;if(levels[id]==null){levels[id]=0;labels[id]='Spouse / partner'}});
- // Include partners of every visible relative, not just the selected character.
- // A dedicated lane keeps affinal relatives visible without cramming cousins into their rows.
- var inlawLinks=[],inlawIds={};
- Object.keys(visible).forEach(function(id){(partners[id]||[]).forEach(function(pid){
-  if(!ids[pid]||visible[pid])return;
-  visible[pid]=1;inlawIds[pid]=1;levels[pid]=levels[id]||0;labels[pid]='In-law';
-  inlawLinks.push({relative:id,partner:pid});
- })});
- var rows={a3:[],a2:[],a1:[],siblings:[],partners:[],d1:[],d2:[],d3:[]};
+var partnerIds={};
+ Object.keys(visible).forEach(function(id){(partners[id]||[]).forEach(function(pid){if(!ids[pid])return;partnerIds[pid]=1;if(!visible[pid]){visible[pid]=1;levels[pid]=levels[id]||0;labels[pid]='Partner of '+(ids[id].name||'relative')}})});
+ var rows={a3:[],a2:[],a1:[],siblings:[],d1:[],d2:[],d3:[]};
  Object.keys(visible).forEach(function(id){
-  if(id===focusId||inlawIds[id])return;
+  if(id===focusId)return;
   var lv=levels[id]||0;
   if(lv<=-3)rows.a3.push(id);else if(lv===-2)rows.a2.push(id);else if(lv===-1)rows.a1.push(id);
-  else if(lv===0){if(partners[focusId].indexOf(id)>-1)rows.partners.push(id);else rows.siblings.push(id)}
+  else if(lv===0)rows.siblings.push(id);
   else if(lv===1)rows.d1.push(id);else if(lv===2)rows.d2.push(id);else rows.d3.push(id);
  });
- var maxRow=Math.max(rows.a3.length,rows.a2.length,rows.a1.length,rows.d1.length,rows.d2.length,rows.d3.length,rows.siblings.length+rows.partners.length,inlawLinks.length,1);
- var sideMax=Math.max(rows.siblings.length,rows.partners.length);
- var w=Math.max(520,(maxRow-1)*190+260,sideMax*260+160,(rows.d1.length-1)*150+260,(inlawLinks.length-1)*150+260),h=inlawLinks.length?790:680,cx=w/2,cy=340,pos={};pos[focusId]={x:cx,y:cy};
+ var maxRow=Math.max(rows.a3.length,rows.a2.length,rows.a1.length,rows.d1.length,rows.d2.length,rows.d3.length,rows.siblings.length,1);
+ var sideMax=rows.siblings.length;
+ var w=Math.max(640,(maxRow-1)*220+360,sideMax*220+260,(rows.d1.length-1)*180+320),h=830,cx=w/2,cy=415,pos={};pos[focusId]={x:cx,y:cy};
  function spread(list,y,left,right){list.sort(function(a,b){return (ids[a].name||'').localeCompare(ids[b].name||'')});list.forEach(function(id,i){pos[id]={x:list.length===1?(left+right)/2:left+(right-left)*i/Math.max(1,list.length-1),y:y}})}
  // Partners and siblings need positions before ancestor groups are ordered.
  // This lets each parent group sit above the centre of its recorded children.
- rows.partners.forEach(function(id,i){pos[id]={x:cx+150+130*i,y:cy}});
- rows.siblings.forEach(function(id,i){pos[id]={x:cx-150-130*i,y:cy}});
+ rows.siblings.sort(function(a,b){return (ids[a].name||'').localeCompare(ids[b].name||'')});
+ rows.siblings.forEach(function(id,i){var offset=(Math.floor(i/2)+1)*190;pos[id]={x:cx+(i%2===0?-offset:offset),y:cy}});
  // Keep co-parents together and order each family group over its children.
  function spreadParentGroups(list,childList,y){
   var allowed={};childList.forEach(function(id){allowed[id]=1});var groups=[],used={};
@@ -2651,34 +2645,33 @@ function familyTreeHtml(chars,focusId){
  function spreadChildGroups(list,y){
   var groups=[],byKey={};
   list.forEach(function(id){
-   var pids=(parents[id]||[]).filter(function(pid){return visible[pid]&&pos[pid]&&!inlawIds[pid]}).sort();
+   var pids=(parents[id]||[]).filter(function(pid){return visible[pid]&&pos[pid]&&!partnerIds[pid]}).sort();
    var key=pids.length?pids.join('|'):'_unlinked';
    if(!byKey[key]){byKey[key]={parents:pids,children:[]};groups.push(byKey[key])}
    byKey[key].children.push(id);
   });
   groups.forEach(function(g){g.children.sort(function(a,b){return (ids[a].name||'').localeCompare(ids[b].name||'')});g.target=g.parents.length?g.parents.reduce(function(sum,id){return sum+pos[id].x},0)/g.parents.length:Infinity});
   groups.sort(function(a,b){return a.target-b.target||((ids[a.children[0]].name||'').localeCompare(ids[b.children[0]].name||''))});
-  var step=140,gap=54,total=groups.reduce(function(sum,g){return sum+Math.max(120,120+(g.children.length-1)*step)},0)+Math.max(0,groups.length-1)*gap;
+  var step=190,gap=86,total=groups.reduce(function(sum,g){return sum+Math.max(150,150+(g.children.length-1)*step)},0)+Math.max(0,groups.length-1)*gap;
   var x=(w-total)/2;
   groups.forEach(function(g){
-   var width=Math.max(120,120+(g.children.length-1)*step),centre=x+width/2;
+   var width=Math.max(150,150+(g.children.length-1)*step),centre=x+width/2;
    g.children.forEach(function(id,i){pos[id]={x:centre+(i-(g.children.length-1)/2)*step,y:y}});
    x+=width+gap;
   });
  }
  // Work from the focused generation upwards so every parent row has positioned children.
- spreadParentGroups(rows.a1,[focusId].concat(rows.siblings),235);
- spreadParentGroups(rows.a2,rows.a1,145);
- spreadParentGroups(rows.a3,rows.a2,55);
- spreadChildGroups(rows.d1,445);spreadChildGroups(rows.d2,535);spreadChildGroups(rows.d3,625);
- spread(inlawLinks.map(function(x){return x.partner}),710,110,w-110);
+ spreadParentGroups(rows.a1,[focusId].concat(rows.siblings),300);
+ spreadParentGroups(rows.a2,rows.a1,185);
+ spreadParentGroups(rows.a3,rows.a2,70);
+ spreadChildGroups(rows.d1,530);spreadChildGroups(rows.d2,645);spreadChildGroups(rows.d3,760);
  var edges=[],edgeKeys={};
  function addEdge(a,b,kind,label){var k=[kind,a,b].join('|');if(edgeKeys[k])return;edgeKeys[k]=1;edges.push({from:a,to:b,kind:kind,label:label||kind})}
  // Route each sibling set as a shared branch instead of drawing every parent-child
  // pair separately. This keeps cousin branches from becoming a stack of crossings.
  var childGroups={};
  Object.keys(visible).forEach(function(cid){
-  if(inlawIds[cid]||!pos[cid])return;
+  if(!pos[cid]||partnerIds[cid])return;
   var pids=(parents[cid]||[]).filter(function(pid){return visible[pid]&&pos[pid]});
   if(!pids.length)return;
   pids.sort();var key=pids.join('|');
@@ -2699,12 +2692,13 @@ function familyTreeHtml(chars,focusId){
   if(cs.length>1)d+=' M '+Math.min.apply(Math,cxList)+' '+lane+' L '+Math.max.apply(Math,cxList)+' '+lane;
   cs.forEach(function(id){d+=' M '+pos[id].x+' '+lane+' L '+pos[id].x+' '+(pos[id].y-32)});
   var parentType=parentTypes[ps[0]+'|'+cs[0]]||'unknown';
-  edges.push({path:d,kind:'parent '+parentType,label:'Shared parent branch'});
+  var bloodBranch=ps.every(function(pid){return cs.some(function(cid){var t=parentTypes[pid+'|'+cid];return t==='biological'||t==='legal'})});
+  edges.push({path:d,kind:'parent '+parentType+(bloodOnly&&!bloodBranch?' is-muted':''),label:'Shared parent branch'});
  });
  // Parent-child branches above already group children by their recorded parents.
   // Siblings are represented by their shared parent branch, not a dense mesh of pairwise lines.
 
- Object.keys(visible).forEach(function(id){(partners[id]||[]).forEach(function(pid){if(visible[pid]&&id<pid)addEdge(id,pid,'partner','married / partnered')})});
+ Object.keys(visible).forEach(function(id){(partners[id]||[]).forEach(function(pid){if(visible[pid]&&id<pid)addEdge(id,pid,'partner'+(bloodOnly&&!bloodMembers[id]&&!bloodMembers[pid]?' is-muted':''),'married / partnered')})});
  var paths=edges.map(function(e){
   if(e.path)return '<path class="family-edge '+e.kind+'" d="'+e.path+'"><title>'+esc(e.label)+'</title></path>';
   var a=pos[e.from],b=pos[e.to];if(!a||!b)return '';
@@ -2715,11 +2709,11 @@ function familyTreeHtml(chars,focusId){
  function node(id,central){
   var c=ids[id],p=pos[id],label=labels[id]||'Family';
   var partnered=partners[id]&&partners[id].length;
-  return '<button class="family-focus-node'+(central?' is-centre':'')+'" style="left:'+(p.x/w*100)+'%;top:'+(p.y/h*100)+'%" data-act="family-focus" data-id="'+id+'"'+(partnered?' title="Married / partnered"':'')+'>'+(showAv()?avatar(c,central?34:26):'')+'<b>'+esc(c.name||'Unnamed')+'</b>'+(partnered?'<small class="family-partner-mark" aria-label="Married or partnered" title="Married / partnered">♥</small>':'')+(central?'<small>'+esc(c.role||'Selected character')+'</small>':'<small>'+esc(label)+'</small>')+(characterAgeLabel(c,storyReferenceYear())?'<small class="family-age">'+esc(characterAgeLabel(c,storyReferenceYear()))+'</small>':'')+'</button>';
+  return '<button class="family-focus-node'+(central?' is-centre':'')+(bloodMembers[id]?' is-blood':'')+(bloodOnly&&!bloodMembers[id]?' is-muted':'')+'" style="left:'+(p.x/w*100)+'%;top:'+(p.y/h*100)+'%" data-act="family-focus" data-id="'+id+'"'+(partnered?' title="Married / partnered"':'')+'>'+(showAv()?avatar(c,central?34:26):'')+'<b>'+esc(c.name||'Unnamed')+'</b>'+(partnered?'<small class="family-partner-mark" aria-label="Married or partnered" title="Married / partnered">♥</small>':'')+(central?'<small>'+esc(c.role||'Selected character')+'</small>':'<small>'+esc(label)+'</small>')+(characterAgeLabel(c,storyReferenceYear())?'<small class="family-age">'+esc(characterAgeLabel(c,storyReferenceYear()))+'</small>':'')+'</button>';
  }
  var all=Object.keys(visible).filter(function(id){return id!==focusId}).map(function(id){return node(id,false)}).join('');
- if(inlawLinks.length)all+='<div class="family-inlaw-label" style="position:absolute;left:50%;top:665px;transform:translateX(-50%)">IN-LAWS &amp; PARTNERS</div>';
- out+='<div class="family-focus-wrap"><div class="family-focus-scroll"><div class="family-focus-canvas" style="width:'+w+'px;height:'+h+'px"><svg class="family-tree-lines" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">'+paths+'</svg>'+all+node(focusId,true)+'</div></div><div class="family-focus-footer"><span>'+(Object.keys(visible).length-1)+' inferred or recorded family connection'+(Object.keys(visible).length===2?'':'s')+' · generations followed up to three levels</span><button class="btn sm" data-act="family-focus-clear">All characters</button></div></div>';
+ 
+ out+='<div class="family-focus-wrap"><div class="family-focus-scroll"><div class="family-focus-canvas'+(bloodOnly?' blood-only':'')+'" style="width:'+w+'px;height:'+h+'px"><svg class="family-tree-lines" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">'+paths+'</svg>'+all+node(focusId,true)+'</div></div><div class="family-focus-footer"><span>'+(Object.keys(visible).length-1)+' inferred or recorded family connection'+(Object.keys(visible).length===2?'':'s')+' · generations followed up to three levels</span><button class="btn sm" data-act="family-focus-clear">All characters</button></div></div>';
  return out;
 }
 var VIEWS={
@@ -5370,6 +5364,7 @@ refresh:function(el){S.refreshId=el.dataset.id;$('#fileRefresh').click()},
 
 'family-focus':function(el){S.charTree=true;S.charTreeFocus=el.dataset.id;S.sel=null;render();},
 'family-focus-clear':function(){S.charTreeFocus=null;S.sel=null;render()},
+'family-blood-toggle':function(){S.familyBloodOnly=!S.familyBloodOnly;render()},
 'char-tier-toggle':function(el){var c=byId('characters',el.dataset.id);if(!c)return;c.secondary=!c.secondary;save('characters',c);render()},
 'family-edge-add':function(){var p=$('#familyParent'),ch=$('#familyChild'),ty=$('#familyType'),ro=$('#familyRole'),sy=$('#familyStartYear'),ey=$('#familyEndYear'),st=$('#familyStatus'),nt=$('#familyNotes');if(!p||!ch||!p.value||!ch.value||p.value===ch.value)return;var exists=P('familyEdges').some(function(e){return e.parentId===p.value&&e.childId===ch.value});if(exists){toast('That parent-child link already exists.');return}var start=sy&&sy.value.trim()!==''?Number(sy.value):null,end=ey&&ey.value.trim()!==''?Number(ey.value):null;if((start!==null&&!Number.isInteger(start))||(end!==null&&!Number.isInteger(end))){toast('Years must be whole numbers.');return}var status=st&&st.value==='ended'?'ended':'ongoing';if(status==='ended'&&end===null){toast('An ended family link needs an end year.');return}if(start!==null&&end!==null&&end<start){toast('The end year cannot be before the start year.');return}mk('familyEdges',{parentId:p.value,childId:ch.value,parentType:ty.value,parentRole:ro.value,startYear:start,endYear:end,status:status,notes:nt?nt.value.trim():'',source:'story'});render();toast('Family link added')},
 'family-edge-del':function(el){var e=byId('familyEdges',el.dataset.id);if(e){dropDoc('familyEdges',e.id);render()}},
