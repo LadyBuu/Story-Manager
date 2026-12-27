@@ -166,6 +166,6 @@ test('Hollow partial updates omit absent fields and do not import legacy parentI
   assert.equal(mapped.name,'Ada Lovelace');
   assert.equal('notes' in mapped,false);
   assert.equal('portrait' in mapped,false);
-  assert.equal('parentIds' in mapped._extra,false);
+  assert.ok(!mapped._extra||!('parentIds' in mapped._extra));
 });
 console.log('\n'+passed+' family relationship tests passed.');
