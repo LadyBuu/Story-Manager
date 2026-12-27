@@ -184,7 +184,7 @@ test('blood filter highlights biological and legal adoption links without hiding
   assert.match(renderer,/parentType!=='biological'&&e\.parentType!=='legal'/);
   assert.match(renderer,/bloodOnly&&!bloodMembers\[id\]/);
   assert.match(renderer,/family-blood-toggle/);
-  assert.match(renderer,/family-blood-toggle':function\(\)\{S\.familyBloodOnly=!S\.familyBloodOnly/);
+  assert.match(source,/'family-blood-toggle':function\(\)\{S\.familyBloodOnly=!S\.familyBloodOnly/);
 });
 test('focused family tree remains capped at three generations above and below',()=>{
   const renderer=declaration('familyTreeHtml');
