@@ -5491,15 +5491,17 @@ function endFamilyPan(){
 var familyNodePress=null;
 document.addEventListener('pointerdown',function(e){
   var node=e.target.closest&&e.target.closest('[data-act="family-focus"]');
-  familyNodePress=node&&e.button===0?{node:node,x:e.clientX,y:e.clientY}:null;
+  familyNodePress=node&&(e.button===0||e.pointerType==='touch')?{node:node,x:e.clientX,y:e.clientY,pointerId:e.pointerId}:null;
 },true);
 document.addEventListener('pointerup',function(e){
-  if(!familyNodePress)return;
+  if(!familyNodePress||familyNodePress.pointerId!==e.pointerId)return;
   var press=familyNodePress;familyNodePress=null;
-  var node=e.target.closest&&e.target.closest('[data-act="family-focus"]');
-  if(node!==press.node||Math.abs(e.clientX-press.x)+Math.abs(e.clientY-press.y)>12)return;
-  node.__familyPointerHandled=true;
-  if(A['family-focus'])A['family-focus'](node,e);
+  // Touch pointerup can be retargeted by mobile browsers. The original node is
+  // still the correct target for a short press; requiring an identical release
+  // target silently drops perfectly ordinary taps.
+  if(Math.abs(e.clientX-press.x)+Math.abs(e.clientY-press.y)>18)return;
+  press.node.__familyPointerHandled=true;
+  if(A['family-focus'])A['family-focus'](press.node,e);
 },true);
 document.addEventListener('pointercancel',function(){familyNodePress=null},true);
 document.addEventListener('pointerup',endFamilyPan);
