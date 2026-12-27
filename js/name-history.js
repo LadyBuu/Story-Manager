@@ -8,10 +8,13 @@
   function clean(v){ return v == null ? '' : String(v).trim(); }
   function parts(value){
     value = value || {};
-    var dp=value.displayParts||{};
-    return {first:clean(value.first),middle:clean(value.middle),last:clean(value.last),
-      display:clean(value.display),nickname:clean(value.nickname),alias:clean(value.alias),
-      displayParts:{first:dp.first!==false,middle:!!dp.middle,last:dp.last!==false,nickname:!!dp.nickname,alias:!!dp.alias}};
+    var out={first:clean(value.first),middle:clean(value.middle),last:clean(value.last),
+      display:clean(value.display),nickname:clean(value.nickname),alias:clean(value.alias)};
+    if(value.displayParts&&typeof value.displayParts==='object'){
+      var dp=value.displayParts;
+      out.displayParts={first:dp.first!==false,middle:!!dp.middle,last:dp.last!==false,nickname:!!dp.nickname,alias:!!dp.alias};
+    }
+    return out;
   }
   function hasName(p){ return ['first','middle','last','display','nickname','alias'].some(function(k){ return !!p[k]; }); }
   function normaliseEntry(entry, index){
@@ -62,7 +65,7 @@
   function current(character){
     character = character || {};
     return parts({first:character.firstName,middle:character.middleName,last:character.lastName,
-      display:character.displayName || character.name,nickname:character.nickname,alias:character.alias,displayParts:character.displayParts});
+      display:character.displayName || character.name,nickname:character.nickname,alias:character.alias,displayParts:character.displayParts||{first:true,middle:false,last:true,nickname:false,alias:false}});
   }
   function migrate(character){
     character = character || {};
