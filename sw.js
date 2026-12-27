@@ -1,5 +1,5 @@
 // Caches the app shell only. Microsoft sign-in, Graph and fonts are never touched.
-var C='so-shell-36';
+var C='so-shell-37';
 var SHELL=[
   './',
   'index.html',
@@ -18,7 +18,8 @@ var SHELL=[
   'vendor/msal-browser.min.js',
   'calendar-engine.js',
   'holiday-engine.js',
-  'shared-utils.js'
+  'shared-utils.js',
+  'js/character-interchange.js'
 ];
 
 self.addEventListener('install',function(e){
