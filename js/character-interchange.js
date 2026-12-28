@@ -22,7 +22,7 @@
     var name=currentsName(source);
     if(!name)return {error:'Character '+text(source.id)+' has no usable name.'};
     var out={name:name,externalIds:{currents:text(source.id)}};
-    ['gender','attraction','birthYear','deathYear','notes','epithet'].forEach(function(key){if(own(source,key)&&source[key]!==undefined)out[key]=clone(source[key]);});
+    ['gender','attraction','birthYear','deathYear','notes','epithet','isLegitimate','traits','features','deathNotes','surnameHistory'].forEach(function(key){if(own(source,key)&&source[key]!==undefined)out[key]=clone(source[key]);});
     if(own(source,'isDeceased'))out.deceased=source.isDeceased===true;
     if(own(source,'deathCauseDetail'))out.deathCause=clone(source.deathCauseDetail);
     else if(own(source,'deathCause'))out.deathCause=clone(source.deathCause);
@@ -76,9 +76,22 @@
   function mergeDefined(existing,incoming){
     return mergeObject(existing||{},incoming||{});
   }
+  function mergeCurrentsNameHistory(existingHistory,surnameHistory){
+    var old=existingHistory&&Array.isArray(existingHistory.entries)?clone(existingHistory.entries):[];
+    old=old.filter(function(entry){return !/^currents-surname-/.test(text(entry&&entry.id));});
+    var prior=text(surnameHistory&&surnameHistory.birthSurname),incoming=Array.isArray(surnameHistory&&surnameHistory.entries)?surnameHistory.entries:[];
+    incoming.forEach(function(entry,index){
+      entry=entry||{};
+      var previous=text(entry.previousSurname)||prior,next=text(entry.surname);
+      if(!next){return;}
+      old.push({id:'currents-surname-'+(text(entry.id)||String(index+1)),from:{last:previous},to:{last:next},year:entry.year==null||entry.year===''?null:Number(entry.year),date:null,reason:text(entry.reason)||'surname-change',notes:text(entry.notes),kind:'surname-change'});
+      prior=next;
+    });
+    return {version:1,entries:old};
+  }
   function currentsEdge(edge){
     if(!edge||typeof edge!=='object'||!text(edge.id)||!text(edge.parentId)||!text(edge.childId)||text(edge.parentId)===text(edge.childId))return null;
     var out=clone(edge);out.externalIds=Object.assign({},out.externalIds||{},{currents:text(edge.id)});delete out.id;return out;
   }
-  root.StoryCharacterInterchange=Object.freeze({detect:detect,currentsName:currentsName,currentsCharacter:currentsCharacter,matchCurrentsCharacters:matchCurrentsCharacters,mergeDefined:mergeDefined,currentsEdge:currentsEdge});
+  root.StoryCharacterInterchange=Object.freeze({detect:detect,currentsName:currentsName,currentsCharacter:currentsCharacter,matchCurrentsCharacters:matchCurrentsCharacters,mergeDefined:mergeDefined,mergeCurrentsNameHistory:mergeCurrentsNameHistory,currentsEdge:currentsEdge});
 })(typeof window!=='undefined'?window:globalThis);

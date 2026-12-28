@@ -21,11 +21,14 @@ test('loads the interchange adapter before the app and includes it in the offlin
  assert.match(serviceWorker,/js\/character-interchange\.js/);
 });
 test('normalises Currents identity, appearance and life fields without importing world domains',()=>{
- const result=I.currentsCharacter({id:'c-1',name:'Ada',surname:'Lovelace',gender:'female',birthYear:1815,isDeceased:true,deathYear:1852,deathCauseDetail:'Illness',appearance:{eyes:'brown',height:'tall'},religionId:'ignored'});
+ const result=I.currentsCharacter({id:'c-1',name:'Ada',surname:'Lovelace',gender:'female',birthYear:1815,isDeceased:true,deathYear:1852,deathCauseDetail:'Illness',appearance:{eyes:'brown',height:'tall'},traits:['brave'],features:['scar'],surnameHistory:{birthSurname:'Byron',entries:[{id:'s1',previousSurname:'Byron',surname:'King',year:1835}]},religionId:'ignored'});
  assert.equal(result.character.name,'Ada Lovelace');
  assert.deepEqual(JSON.parse(JSON.stringify(result.character.externalIds)),{currents:'c-1'});
  assert.equal(result.character.deceased,true);assert.equal(result.character.deathCause,'Illness');
  assert.equal(result.character.eyes,'brown');assert.equal(result.character.height,'tall');
+ assert.deepEqual(JSON.parse(JSON.stringify(result.character.traits)),['brave']);
+ assert.deepEqual(JSON.parse(JSON.stringify(result.character.features)),['scar']);
+ assert.equal(result.character.surnameHistory.entries[0].surname,'King');
  assert.equal('religionId' in result.character,false);
 });
 test('rejects Currents characters without stable IDs or usable names',()=>{
@@ -56,6 +59,12 @@ test('merges only supplied fields and preserves unrelated existing character dat
  assert.equal(merged.name,'New');assert.equal(merged.notes,'keep');
  assert.deepEqual(JSON.parse(JSON.stringify(merged.stats)),{int:15,dex:9});
  assert.deepEqual(JSON.parse(JSON.stringify(merged.externalIds)),{hollow:'h-1',currents:'c-1'});
+});
+test('replaces only Currents-derived surname history while preserving Story name-history entries',()=>{
+ const merged=I.mergeCurrentsNameHistory({version:1,entries:[{id:'story-entry',from:{display:'Old Name'},to:{display:'New Name'}},{id:'currents-surname-old',from:{last:'A'},to:{last:'B'}}]},{birthSurname:'Byron',entries:[{id:'s-1',previousSurname:'Byron',surname:'King',year:1835}]});
+ assert.equal(merged.entries.some(e=>e.id==='story-entry'),true);
+ assert.equal(merged.entries.some(e=>e.id==='currents-surname-old'),false);
+ assert.equal(merged.entries.find(e=>e.id==='currents-surname-s-1').to.last,'King');
 });
 test('retains the complete Currents edge payload and stores its source ID separately',()=>{
  const edge=I.currentsEdge({id:'e-1',parentId:'c-1',childId:'c-2',parentType:'legal',parentRole:'mother',startYear:3,endYear:null,status:'ongoing',notes:'adopted'});

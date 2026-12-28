@@ -4409,7 +4409,7 @@ function hollowName(c){
   if(dp.alias&&c.alias)parts.push('('+c.alias+')');
   return parts.join(' ')||[c.firstName,c.lastName].filter(Boolean).join(' ')||c.nickname||c.alias||'';
 }
-var HOL_KNOWN=['id','firstName','middleName','lastName','nickname','alias','previousNames','nameHistory','displayParts','nameFormat','birthYear','deceased','deathYear','deathCause','deathAge','eyes','hair','skin','height','weight','build','appearanceNotes','gender','attraction','sexuality','specialty','combatNotes','hp','mp','stats','magic','weapons','specialMoves','personality','mode','notes','portrait'];
+var HOL_KNOWN=['id','firstName','middleName','lastName','nickname','alias','previousNames','nameHistory','displayParts','nameFormat','birthYear','deceased','deathYear','deathCause','deathAge','eyes','hair','skin','height','weight','build','appearanceNotes','features','featureNotes','gender','attraction','sexuality','specialty','combatNotes','hp','mp','stats','magic','weapons','specialMoves','personality','mode','notes','portrait'];
 function hollowSourceId(c){return c&&c.externalIds?String(c.externalIds.hollow||'').trim():String(c&&c.id||'').trim()}
 function mapHollow(c,isNew){
   var j=function(x){return x==null?x:JSON.parse(JSON.stringify(x))}, hollowId=hollowSourceId(c), o={externalIds:Object.assign({},c.externalIds||{})};
@@ -4527,7 +4527,8 @@ function holGo(){
         if(!ex){made=mk('characters',normChar(JSON.parse(JSON.stringify(o))));idMap[r.normalized.id]=made.id;added++;}
         else{
           var merged=I.mergeDefined(ex,o),keep={id:ex.id,pid:ex.pid,rels:ex.rels||[]};
-          if(merged.name!==ex.name&&window.CharacterNameHistory){var H=window.CharacterNameHistory,now=new Date();merged.nameHistory=H.append(ex.nameHistory,{id:uid(),from:H.current(ex),to:{display:merged.name},date:now.toISOString().slice(0,10),year:now.getFullYear(),reason:'external-import',kind:'name-change'});}
+          if(r.c.surnameHistory&&typeof r.c.surnameHistory==='object')merged.nameHistory=I.mergeCurrentsNameHistory(ex.nameHistory,r.c.surnameHistory);
+          if(merged.name!==ex.name&&window.CharacterNameHistory){var H=window.CharacterNameHistory,now=new Date();merged.nameHistory=H.append(merged.nameHistory||ex.nameHistory,{id:uid(),from:H.current(ex),to:{display:merged.name},date:now.toISOString().slice(0,10),year:now.getFullYear(),reason:'external-import',kind:'name-change'});}
           Object.assign(ex,merged,keep);save('characters',ex,true);idMap[r.normalized.id]=ex.id;updated++;
         }
         return;
