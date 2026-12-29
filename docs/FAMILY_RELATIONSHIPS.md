@@ -52,3 +52,10 @@ The existing Hollow-compatible export is the transfer format accepted by Current
 - The editor currently exposes parent type and role. The edge schema also carries dates, status and notes for interchange and future editing.
 - The Story-to-Currents transfer format is separate from Currents' full-world backup format. Do not feed a partial character transfer into Currents' destructive full-dataset restore/import flow.
 - Browser, OneDrive and multi-device round trips still require manual verification. Automated tests cover the pure migration and family-tree data path, not live integrations.
+
+
+## Currents social relationship exchange
+
+Currents master imports also read the non-family `data.relationships` collection. When a character is selected in the import preview, Story automatically selects every character directly connected to that selected character and imports all of those direct social relationship records. This includes spouses/partners, friendships, rivalries and other recorded social archetypes. Both sides receive a reciprocal Story `rels` entry, with the Currents relationship ID retained in `externalIds.currents` and the source type, status, dates, attributes and metadata retained in `currentsRelationship`.
+
+Automatic selection is deliberately one relationship step: selecting A brings in A's connected characters, but does not then pull in every other person connected to those newly included characters. The preview distinguishes manually selected characters from automatically selected counterparts. **All** selects every source character as a manual root; **None** clears the roots and their automatic counterparts. Family parent-child edges remain a separate collection and are imported only when both endpoint characters are selected or automatically included.
