@@ -4514,7 +4514,7 @@ function hollowModal(){
   var list=m.rows.map(function(r,i){
     var name=current?(r.normalized&&r.normalized.name||r.error||'Invalid character'):hollowName(r.c);
     var detail=current?(r.autoOn?'Auto-selected: connected to a selected character':r.status==='matched-id'?'Matched by Currents ID':r.status==='matched-name'?'Matched by unique name':r.status==='ambiguous'?'Ambiguous name. Selecting it creates a separate character.':r.status==='invalid'?'Invalid record.':r.status==='duplicate'?'Repeated source ID.':'New character'):(r.ambiguous?'Ambiguous name. Off by default.':r.ex?'Already here. Ticked means it is updated.':'New character');
-    return '<label class="chk"><input type="checkbox" data-change="hol-row" data-i="'+i+'"'+(r.on?' checked':'')+(current&&(!r.normalized||r.status==='duplicate')?' disabled':'')+'><span><b>'+esc(name)+'</b><small>'+esc(detail)+'</small></span></label>';
+    return '<label class="chk"><input type="checkbox" data-change="hol-row" data-i="'+i+'"'+(r.on?' checked':'')+(current&&(!r.normalized||r.status==='duplicate'||r.autoOn)?' disabled':'')+'><span><b>'+esc(name)+'</b><small>'+esc(detail)+'</small></span></label>';
   }).join('');
   var heading=current?'Import from Currents':'Import characters';
   var autoCount=current?m.rows.filter(function(r){return r.autoOn}).length:0, socialCount=current?(m.selectedSocialRelationships||[]).length:0;
