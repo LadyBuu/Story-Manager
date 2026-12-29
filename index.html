@@ -4558,7 +4558,8 @@ function holGo(){
       (m.selectedSocialRelationships||[]).forEach(function(record){
         var a=idMap[record.participantA],b=idMap[record.participantB];
         if(!a||!b||a===b){linksSkipped++;return;}
-        var label=I.currentsSocialLabel(record),details={id:text(record.id),type:record.type,status:record.status,startYear:record.startYear==null?null:record.startYear,endYear:record.endYear==null?null:record.endYear,attributes:Array.isArray(record.attributes)?record.attributes.slice():[],metadata:record.metadata&&typeof record.metadata==='object'?JSON.parse(JSON.stringify(record.metadata)):{}};
+        var label=I.currentsSocialLabel(record),details={id:String(record.id||''),type:record.type,status:record.status,startYear:record.startYear==null?null:record.startYear,endYear:record.endYear==null?null:record.endYear,attributes:Array.isArray(record.attributes)?record.attributes.slice():[],metadata:record.metadata&&typeof record.metadata==='object'?JSON.parse(JSON.stringify(record.metadata)):{}};
+        var existingSocial=!!P('characters').some(function(c){return (c.rels||[]).some(function(rel){return rel.externalIds&&rel.externalIds.currents===details.id;});});
         function upsertSocial(owner,other){
           owner.rels=Array.isArray(owner.rels)?owner.rels:[];
           var found=owner.rels.find(function(rel){return rel.externalIds&&rel.externalIds.currents===details.id;});
@@ -4569,7 +4570,6 @@ function holGo(){
         var ca=byId('characters',a),cb=byId('characters',b);
         if(!ca||!cb){linksSkipped++;return;}
         upsertSocial(ca,b);upsertSocial(cb,a);
-        var existingSocial=!!P('characters').some(function(c){return (c.rels||[]).some(function(rel){return rel.externalIds&&rel.externalIds.currents===details.id;});});
         if(existingSocial)linksUpdated++;else linksAdded++;
       });
     }
