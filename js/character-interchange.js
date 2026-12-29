@@ -93,5 +93,24 @@
     if(!edge||typeof edge!=='object'||!text(edge.id)||!text(edge.parentId)||!text(edge.childId)||text(edge.parentId)===text(edge.childId))return null;
     var out=clone(edge);out.externalIds=Object.assign({},out.externalIds||{},{currents:text(edge.id)});delete out.id;return out;
   }
-  root.StoryCharacterInterchange=Object.freeze({detect:detect,currentsName:currentsName,currentsCharacter:currentsCharacter,matchCurrentsCharacters:matchCurrentsCharacters,mergeDefined:mergeDefined,mergeCurrentsNameHistory:mergeCurrentsNameHistory,currentsEdge:currentsEdge});
+  function expandCurrentsSocialSelection(rootIds,relationships){
+    var roots={},selected={},included=[],seen={};
+    (rootIds||[]).forEach(function(id){id=text(id);if(id){roots[id]=1;selected[id]=1;}});
+    (relationships||[]).forEach(function(record){
+      if(!record||typeof record!=='object')return;
+      var a=text(record.participantA),b=text(record.participantB),id=text(record.id);
+      if(!id||!a||!b||a===b||(!roots[a]&&!roots[b]))return;
+      if(!seen[id]){seen[id]=1;included.push(clone(record));}
+      selected[a]=1;selected[b]=1;
+    });
+    return {characterIds:Object.keys(selected),relationships:included};
+  }
+  function currentsSocialLabel(record){
+    var type=text(record&&record.type).toLowerCase();
+    var attrs=record&&Array.isArray(record.attributes)?record.attributes:[];
+    if(type==='committed'&&attrs.indexOf('married')!==-1)return 'spouse';
+    var labels={committed:'partner',casual_dating:'casual dating',one_night_stand:'one-night stand',friendship:'friend',rivalry:'rival',enmity:'enemy',apprenticeship:'apprentice',mastership:'master',employment:'colleague',guild_membership:'guild member'};
+    return labels[type]||type.replace(/_/g,' ');
+  }
+  root.StoryCharacterInterchange=Object.freeze({detect:detect,currentsName:currentsName,currentsCharacter:currentsCharacter,matchCurrentsCharacters:matchCurrentsCharacters,mergeDefined:mergeDefined,mergeCurrentsNameHistory:mergeCurrentsNameHistory,currentsEdge:currentsEdge,expandCurrentsSocialSelection:expandCurrentsSocialSelection,currentsSocialLabel:currentsSocialLabel});
 })(typeof window!=='undefined'?window:globalThis);
