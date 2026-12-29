@@ -71,4 +71,27 @@ test('retains the complete Currents edge payload and stores its source ID separa
  assert.equal(edge.externalIds.currents,'e-1');assert.equal(edge.parentType,'legal');assert.equal(edge.notes,'adopted');
  assert.equal('id' in edge,false);assert.equal(I.currentsEdge({id:'e',parentId:'a',childId:'a'}),null);
 });
+test('selects every direct social counterpart for selected characters without recursively importing their wider network',()=>{
+ const records=[
+  {id:'r-1',type:'committed',status:'ongoing',participantA:'c-1',participantB:'c-2',attributes:['married']},
+  {id:'r-2',type:'friendship',status:'ongoing',participantA:'c-1',participantB:'c-3',attributes:[]},
+  {id:'r-3',type:'friendship',status:'ongoing',participantA:'c-2',participantB:'c-4',attributes:[]}
+ ];
+ const result=I.expandCurrentsSocialSelection(['c-1'],records);
+ assert.deepEqual(JSON.parse(JSON.stringify(result.characterIds)).sort(),['c-1','c-2','c-3']);
+ assert.deepEqual(JSON.parse(JSON.stringify(result.relationships.map(x=>x.id))),['r-1','r-2']);
+});
+test('labels committed marriage as spouse and preserves other social archetypes',()=>{
+ assert.equal(I.currentsSocialLabel({type:'committed',attributes:['married']}),'spouse');
+ assert.equal(I.currentsSocialLabel({type:'friendship',attributes:[]}),'friend');
+ assert.equal(I.currentsSocialLabel({type:'committed',attributes:[]}),'partner');
+});
+test('Currents import UI and commit path use automatic counterpart selection and persist reciprocal social links',()=>{
+ const page=fs.readFileSync('index.html','utf8');
+ assert.match(page,/expandCurrentsSocialSelection\(roots,m\.socialRelationships/);
+ assert.match(page,/r\.requested=t\.checked;refreshCurrentsSelection\(m\)/);
+ assert.match(page,/selectedSocialRelationships/);
+ assert.match(page,/currentsRelationship:details/);
+ assert.match(page,/externalIds:\{currents:details\.id\}/);
+});
 console.log('Currents interchange tests complete.');
