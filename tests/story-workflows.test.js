@@ -792,3 +792,23 @@ test('PDF reader exposes page navigation and Markdown export', () => {
   assert.match(source, /if\(isPdfSource\(d\)\)h\+='.*?data-act="doc-export-md"/);
   assert.match(source, /function docExportMarkdown\(id\).*?if\(isPdfSource\(d\)\)/);
 });
+
+
+test('arc exports share a selectable chapter/page set across Word, PDF and Markdown', () => {
+  assert.match(source, /function arcSelectedItems\(m\)/);
+  assert.match(source, /data-change="arc-exp-row"/);
+  assert.match(source, /data-act="arc-exp-md"/);
+  assert.match(source, /data-act="arc-exp-pdf"/);
+  assert.match(source, /data-act="arc-export-go"/);
+  assert.match(source, /var all=arcSelectedItems\(modal\)/);
+  assert.match(source, /function arcMarkdownDownload\(m\)/);
+  assert.match(source, /pdfExportItems\('arc',m\.arcId,arcSelectedItems\(m\)\)/);
+});
+test('chapter export exposes Word, PDF and Markdown from both the chapter list and filtered export', () => {
+  assert.match(source, /data-act="ix-export"[^>]*>Export .*? to Word/);
+  assert.match(source, /data-act="ix-md"[^>]*>Export .*? as Markdown/);
+  assert.match(source, /data-act="ix-pdf"[^>]*>Export .*? as PDF/);
+  assert.match(source, /'ix-pdf':function\(\)/);
+  assert.match(source, /'x-md':function\(\)/);
+  assert.match(source, /data-act="x-pdf"/);
+});
