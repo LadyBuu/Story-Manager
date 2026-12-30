@@ -474,7 +474,7 @@ test('both app documents still parse and load the shared calendar engines', () =
     inline.forEach((source,index)=>new vm.Script(source,{filename:file+' inline script '+index}));
   }
 });
-console.log('\n' + passed + ' story workflow regression tests passed.');
+
 
 
 test('character names in document references omit quote marks around nicknames', () => {
@@ -812,3 +812,5 @@ test('chapter export exposes Word, PDF and Markdown from both the chapter list a
   assert.match(source, /'x-md':function\(\)/);
   assert.match(source, /data-act="x-pdf"/);
 });
+
+console.log('\n' + passed + ' story workflow regression tests passed.');
