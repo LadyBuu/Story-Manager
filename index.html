@@ -2845,7 +2845,7 @@ arcs:function(){
   var head='<div class="lhead"><div class="ltitle"><h1>Arcs</h1><span class="cnt">'+arcs.length+'</span></div><div class="lact"><button class="btn" data-act="arc-viz-toggle">'+ic('columns')+'Visualizer</button><button class="btn primary" data-act="new-arc">'+ic('plus')+'New arc</button>'+clearBtn('arcs',P('arcs').length)+'<button class="btn" data-act="routes">'+ic('layers')+'Routes</button></div></div>'+routeBar()+
     '<div class="sbwrap"><p class="hint">Acts, storylines or sections within a route. Open an arc to see and edit its chapters, or assign arcs to chapters in Documents.</p></div><div class="filters">'+visSel()+'</div>';
   var rows=list.length?'<div data-sort="arcs:order">'+list.map(function(a){
-    var n=0;docs.forEach(function(d){if(isTrashed(d))return;var cs=chapters(d);if(cs.length)cs.forEach(function(x){if(chapArc(d,x)===a.id)n++});else if(d.arcId===a.id)n++});
+    var n=0;docs.forEach(function(d){if(isTrashed(d))return;var cs=chapters(d);if(cs.length)cs.forEach(function(x){if(arcIncludes(a.id,chapArc(d,x)))n++});else if(arcIncludes(a.id,d.arcId))n++});
     return '<div class="row'+(canDrag?'':' nohandle')+(S.sel===a.id?' sel':'')+'" style="'+(a.parentId&&byId('arcs',a.parentId)?'margin-left:24px':'')+'" role="listitem" tabindex="0" data-act="select" data-id="'+a.id+'">'+(canDrag?'<button class="handle" data-handle aria-label="Reorder '+esc(a.name)+'. Use arrow keys or drag.">'+ic('grip',16)+'</button>':'')+'<div class="folio"><b>'+pad(ap[a.id])+'</b></div>'+(arcPic(a)?'<img src="'+esc(arcSrc(a))+'" alt="" style="width:34px;height:34px;border-radius:5px;object-fit:cover;margin-right:8px">':'')+'<div class="rb"><div class="rt">'+(esc(a.name)||'Unnamed arc')+'</div>'+entTags(a)+'</div><span class="num">'+n+' chapter'+(n===1?'':'s')+'</span></div>';
   }).join('')+'</div>':'<div class="empty"><h1>No arcs</h1><p>Create an arc, or choose a folder of Word files and let folder names become arcs.</p></div>';
   return {head:head,rows:rows};
@@ -3968,7 +3968,7 @@ function arcTree(arcs){
   add('',0,{});arcs.filter(function(a){return a.parentId&&!ids[a.parentId]}).forEach(function(a){out.push({a:a,depth:0});var seen={};seen[a.id]=1;add(a.id,1,seen)});
   return out;
 }
-function arcPath(a){var p=a.parentId&&byId('arcs',a.parentId);return p?(p.name||'')+' › '+(a.name||''):(a.name||'')}
+function arcPath(a){var parts=[a.name||''],p=a.parentId&&byId('arcs',a.parentId),seen={};while(p&&!seen[p.id]){seen[p.id]=1;parts.unshift(p.name||'');p=p.parentId&&byId('arcs',p.parentId)}return parts.join(' › ')}
 function docGroup(d){
   if(d.arcId&&byId('arcs',d.arcId))return d.arcId;
   var c={},best='',n=0;chapters(d).forEach(function(x){if(x.arcId&&byId('arcs',x.arcId)){c[x.arcId]=(c[x.arcId]||0)+1;if(c[x.arcId]>n){n=c[x.arcId];best=x.arcId}}});
