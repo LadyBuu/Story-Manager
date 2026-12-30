@@ -2125,14 +2125,16 @@ function itemKey(x){
   return autoKey(x.storyDate);
 }
 function chapArc(d,x){return x&&x.arcId==='__unassigned__'?'':(x&&x.arcId||d.arcId||'')}
+function arcDescendantIds(id){var out=[id],seen={};seen[id]=1;var changed=true,arcs=P('arcs');while(changed){changed=false;arcs.forEach(function(a){if(a.parentId&&seen[a.parentId]&&!seen[a.id]){seen[a.id]=1;out.push(a.id);changed=true}})}return out}
+function arcIncludes(parentId,assignedId){return !!assignedId&&arcDescendantIds(parentId).indexOf(assignedId)>-1}
 function docArcs(d){return uniq([d.arcId].concat(allHeads(d).map(function(x){return x.arcId})))}
 function chapWords(d,x){var hs=d.headings||[],i=hs.indexOf(x);if(i<0||x.words==null)return null;var t=x.words||0;for(var j=i+1;j<hs.length&&hs[j].level>x.level;j++)t+=hs[j].words||0;return t}
 function arcWords(a){
   var t=0;
   P('documents').filter(function(d){return !isTrashed(d)}).forEach(function(d){
     var chs=chapters(d);
-    if(chs.some(function(x){return x.words!=null}))chs.forEach(function(x){if(chapArc(d,x)===a.id){var w=chapWords(d,x);if(w!=null)t+=w}});
-    else if(d.arcId===a.id)t+=(d.file&&d.file.words)||0;
+    if(chs.some(function(x){return x.words!=null}))chs.forEach(function(x){if(arcIncludes(a.id,chapArc(d,x))){var w=chapWords(d,x);if(w!=null)t+=w}});
+    else if(arcIncludes(a.id,d.arcId))t+=(d.file&&d.file.words)||0;
   });
   return t;
 }
@@ -3209,7 +3211,7 @@ function arcCover(a){
     '<span style="display:flex;flex-wrap:wrap;gap:6px"><button class="btn sm" data-act="arc-cover" data-id="'+a.id+'">'+(a.cover?'Replace cover picture':'Add a cover picture')+'</button>'+(a.cover?'<a class="btn sm" download="'+esc(picName(a.name)||'cover')+'.jpg" href="'+a.cover+'">Download</a>'+(S.mode==='od'&&(proj()||{}).portraitFolder?'<button class="btn sm" data-act="arc-cover-od" data-id="'+a.id+'">Save to portraits folder</button>':'')+'<button class="btn sm" data-act="arc-cover-del" data-id="'+a.id+'">Remove</button>':'')+'</span></div>'+(S.mode==='od'&&(proj()||{}).portraitFolder?'<p class="hint" style="margin:-6px 0 10px">Or drop a picture named “'+esc(picName(a.name))+'” in your portraits folder and it is picked up automatically.</p>':'');
 }
 function arcWordFiles(a){
-  var docs=sortBy(P('documents').filter(function(d){return !isTrashed(d)&&docArcs(d).indexOf(a.id)>-1}),'order'),seen={},out=[];
+  var docs=sortBy(P('documents').filter(function(d){return !isTrashed(d)&&docArcs(d).some(function(id){return arcIncludes(a.id,id)})}),'order'),seen={},out=[];
   docs.forEach(function(d){var u=safeUrl(d.file&&d.file.url);if(!u||seen[d.id])return;seen[d.id]=1;out.push({id:d.id,title:d.title||d.file.name||'Untitled document',url:u})});
   return out;
 }
@@ -3219,8 +3221,8 @@ function arcWordModal(){
 }
 function arcCard(a){
   var docs=sortBy(P('documents').filter(function(d){return !isTrashed(d)}),'order'), rp=posMap('documents','order');
-  var mine=docs.filter(function(d){return docArcs(d).indexOf(a.id)>-1}), aw=arcWords(a);
-  var achs=[];docs.forEach(function(d){chapters(d).forEach(function(x){if(chapArc(d,x)===a.id)achs.push({d:d,h:x})})});
+  var mine=docs.filter(function(d){return docArcs(d).some(function(id){return arcIncludes(a.id,id)})}), aw=arcWords(a);
+  var achs=[];docs.forEach(function(d){chapters(d).forEach(function(x){if(arcIncludes(a.id,chapArc(d,x)))achs.push({d:d,h:x})})});
   var cnt={};STATUSES.forEach(function(s){cnt[s]=0});mine.forEach(function(d){cnt[d.status||'Idea']++});
   var h=dbar('Arc','arcs',a.id);
   h+='<input class="title-in" data-bind="arcs:'+a.id+':name" value="'+esc(a.name)+'" aria-label="Arc name" placeholder="Arc name">';
@@ -3232,7 +3234,7 @@ function arcCard(a){
   if(mine.length)h+='<div class="sbar" role="img" aria-label="Progress by status">'+STATUSES.filter(function(s){return cnt[s]}).map(function(s){return '<i style="flex:'+cnt[s]+';--st:var(--st-'+s.toLowerCase()+')"></i>'}).join('')+'</div><div class="legend">'+STATUSES.filter(function(s){return cnt[s]}).map(function(s){return '<span><i style="--st:var(--st-'+s.toLowerCase()+')"></i>'+cnt[s]+' '+s+'</span>'}).join('')+'</div>';
   h+='<div class="fgrid"><div class="span2"><label class="lab" for="asu-'+a.id+'">Summary</label><textarea class="in" id="asu-'+a.id+'" rows="3" data-bind="arcs:'+a.id+':summary" placeholder="What this arc is about, in a few lines">'+esc(a.summary||'')+'</textarea></div></div>';
   h+=entityNotesHtml('arcs',a.id,a.notes||[]);
-  var bare=mine.filter(function(d){return !chapters(d).length&&!(d.headings||[]).some(function(x){return x.titlePage&&chapArc(d,x)===a.id})});
+  var bare=mine.filter(function(d){return !chapters(d).length&&!(d.headings||[]).some(function(x){return x.titlePage&&arcIncludes(a.id,chapArc(d,x))})});
   var byDoc={};achs.forEach(function(x){(byDoc[x.d.id]=byDoc[x.d.id]||{d:x.d,l:[]}).l.push(x.h)});
   var ords=Object.keys(byDoc).map(function(k){return byDoc[k]}), arcOrder=(proj()||{}).arcChapterOrder||'document';
   if(arcOrder==='date'){
@@ -3280,7 +3282,7 @@ function pdfExportOpen(kind,id){
       // Keep it exportable even when it is excluded from reading order.
       items=isPdf?[{d:source,h:null}]:heads.length?heads.map(function(h){return {d:source,h:h}}):[{d:source,h:null}];
     }
-  }else items=rdItems().filter(function(it){return kind==='story'?true:((it.arcPage&&it.d.arcId===id)||(!it.arcPage&&chapArc(it.d,it.h||{})===id))});
+  }else items=rdItems().filter(function(it){return kind==='story'?true:((it.arcPage&&arcIncludes(id,it.d.arcId))||(!it.arcPage&&arcIncludes(id,chapArc(it.d,it.h||{}))))});
   if(!items.length){toast('There is no readable content in that selection.');return}
   PDFX={doc:null,previewUrl:'',finalUrl:'',fontName:'',fontBase64:'',finalBlob:null};
   S.modal={type:'pdfexp',kind:kind,id:id,items:items.map(function(it){return {key:rdKey(it),docId:it.d.id,hid:it.h&&it.h.id||'',label:it.arcPage?(it.arcPage.title||it.arcPage.arcName||'Arc page'):(it.h?it.h.title:(it.d.title||'Whole document')),source:it.d.title||it.d.file&&it.d.file.name||'',selected:true}}),generated:false,applied:false};
@@ -3961,7 +3963,9 @@ async function mvRun(){
 }
 function arcTree(arcs){
   var ids={};arcs.forEach(function(a){ids[a.id]=1});
-  var out=[];arcs.filter(function(a){return !a.parentId||!ids[a.parentId]}).forEach(function(a){out.push({a:a,depth:0});arcs.filter(function(c){return c.parentId===a.id}).forEach(function(c){out.push({a:c,depth:1})})});
+  var out=[];
+  function add(parent,depth,seen){arcs.filter(function(a){return (a.parentId||'')===parent&&!seen[a.id]}).sort(function(a,b){return (a.order||0)-(b.order||0)}).forEach(function(a){var next=Object.assign({},seen);next[a.id]=1;out.push({a:a,depth:depth});add(a.id,depth+1,next)})}
+  add('',0,{});arcs.filter(function(a){return a.parentId&&!ids[a.parentId]}).forEach(function(a){out.push({a:a,depth:0});var seen={};seen[a.id]=1;add(a.id,1,seen)});
   return out;
 }
 function arcPath(a){var p=a.parentId&&byId('arcs',a.parentId);return p?(p.name||'')+' › '+(a.name||''):(a.name||'')}
@@ -3970,10 +3974,7 @@ function docGroup(d){
   var c={},best='',n=0;chapters(d).forEach(function(x){if(x.arcId&&byId('arcs',x.arcId)){c[x.arcId]=(c[x.arcId]||0)+1;if(c[x.arcId]>n){n=c[x.arcId];best=x.arcId}}});
   return best;
 }
-function arcHas(d,id){
-  var set={};set[id]=1;P('arcs').forEach(function(a){if(a.parentId===id)set[a.id]=1});
-  return docArcs(d).some(function(x){return x&&set[x]});
-}
+function arcHas(d,id){return docArcs(d).some(function(x){return arcIncludes(id,x)})}
 
 /* ---------- repeated chapters ---------- */
 function dupNorm(t){return String(t||'').toLowerCase().replace(/[^a-z0-9À-￿]+/g,' ').trim()}
@@ -6181,18 +6182,18 @@ function arcSourceChapter(d,h){
   return found;
 }
 function arcExportItems(id){
-  var base=[],docs=sortBy(P('documents').filter(function(d){return !isTrashed(d)}),'order'),a=byId('arcs',id);
+  var base=[],docs=sortBy(P('documents').filter(function(d){return !isTrashed(d)}),'order'),a=byId('arcs',id),included=arcDescendantIds(id),seenPages={};
   docs.forEach(function(d){
-    var hs=chapters(d).filter(function(h){return chapArc(d,h)===id});
+    var hs=chapters(d).filter(function(h){return arcIncludes(id,chapArc(d,h))});
     hs.forEach(function(h){base.push({d:d,h:h})});
-    if(!hs.length&&a&&d.arcId===id&&isPdfSource(d))base.push({d:d,h:null,pdfSource:true});
+    if(!hs.length&&included.indexOf(d.arcId)>-1&&isPdfSource(d))base.push({d:d,h:null,pdfSource:true});
   });
-  var out=rdAttachPages(base),seen={};
-  out.forEach(function(x){if(x.arcPage)seen[x.arcPage.id]=1});
-  if(a)arcNormalizePages(a).forEach(function(p){
-    if(!seen[p.id]){var d={id:'arcpage:'+p.id,title:p.title||a.name||'Arc page',arcId:a.id,routeId:routeOf(a)};out.push({d:d,h:null,arcPage:Object.assign({arcName:a.name||''},p)});seen[p.id]=1}
-  });
-  return out.filter(function(x){return x.arcPage?x.d.arcId===id:x.pdfSource?x.d.arcId===id:!!(x.h&&chapArc(x.d,x.h)===id)});
+  var out=rdAttachPages(base);
+  out.forEach(function(x){if(x.arcPage)seenPages[x.arcPage.id]=1});
+  included.forEach(function(arcId){var owner=byId('arcs',arcId);if(!owner)return;arcNormalizePages(owner).forEach(function(p){
+    if(!seenPages[p.id]){var d={id:'arcpage:'+p.id,title:p.title||owner.name||'Arc page',arcId:owner.id,routeId:routeOf(owner)};out.push({d:d,h:null,arcPage:Object.assign({arcName:owner.name||''},p)});seenPages[p.id]=1}
+  })});
+  return out.filter(function(x){return x.arcPage?arcIncludes(id,x.d.arcId):x.pdfSource?arcIncludes(id,x.d.arcId):!!(x.h&&arcIncludes(id,chapArc(x.d,x.h)))});
 }
 function arcExportOrder(all,mode){if(mode!=='date')return all;var units=[],pending=[];all.forEach(function(x){if(x.arcPage){if(x.arcPage.position==='after'&&units.length&&units[units.length-1].item)units[units.length-1].after.push(x);else pending.push(x);return}var key=autoKey(x.h&&x.h.storyDate||x.d.storyDate);units.push({before:pending.splice(0),after:[],item:x,key:key,seq:units.length})});if(pending.length)units.push({before:pending,after:[],item:null,key:null,seq:units.length});units.sort(function(a,b){if(!a.item)return 1;if(!b.item)return -1;if(a.key==null&&b.key!=null)return 1;if(a.key!=null&&b.key==null)return -1;if(a.key!=null&&b.key!=null&&a.key!==b.key)return a.key-b.key;return a.seq-b.seq});var out=[];units.forEach(function(u){out.push.apply(out,u.before);if(u.item)out.push(u.item);out.push.apply(out,u.after)});return out}
 function arcMarkdownModal(){var m=S.modal;return '<h2>Export arc as Markdown</h2><p class="hint">The filename is prefilled with the arc number and name. Edit it to override the default. The .md extension is added automatically.</p><label class="lab" for="arcMdName">Filename</label><input class="in" id="arcMdName" value="'+esc(m.filename||'')+'" placeholder="'+esc(cleanName((byId('arcs',m.arcId)||{}).name||'Arc'))+'"><label class="chk"><input type="checkbox" id="arcMdNotes"'+(m.notes?' checked':'')+'><span>Include notes after each chapter</span></label><label class="lab" for="arcMdOrder" style="margin-top:12px">Chapter order</label><select class="in" id="arcMdOrder"><option value="doc"'+(m.order!=='date'?' selected':'')+'>Document order</option><option value="date"'+(m.order==='date'?' selected':'')+'>Story date</option></select><div class="actions"><button class="btn" data-act="close">Cancel</button><button class="btn primary" data-act="arc-md-go">Export</button></div>';}
