@@ -36,6 +36,12 @@ function sandbox(names, stubs) {
   return context;
 }
 
+let passed = 0;
+function test(name, fn) {
+  try { fn(); passed++; console.log('✓ ' + name); }
+  catch (error) { console.error('✗ ' + name + '\n' + error.stack); process.exitCode = 1; }
+}
+
 test('OneDrive load normalises malformed note fields without blocking the library', () => {
   const state={projects:[],documents:[],characters:[],locations:[],events:[],arcs:[],routes:[],familyEdges:[]};
   const cols=['projects','documents','characters','locations','events','arcs','routes','familyEdges'];
@@ -61,11 +67,6 @@ test('parent arcs aggregate chapters from child and nested sub-arcs', () => {
   const tree=Array.from(ctx.arcTree(arcs),x=>({id:x.a.id,depth:x.depth}));
   assert.deepEqual(tree,[{id:'main',depth:0},{id:'sub',depth:1},{id:'nested',depth:2}]);
 });
-let passed = 0;
-function test(name, fn) {
-  try { fn(); passed++; console.log('✓ ' + name); }
-  catch (error) { console.error('✗ ' + name + '\n' + error.stack); process.exitCode = 1; }
-}
 
 test('project trackers are standalone editable references, separate from revision notes', () => {
   assert.match(source, /\['trackers','Trackers','bookmark'\]/);
