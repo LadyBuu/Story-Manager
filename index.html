@@ -3275,7 +3275,7 @@ function isPdfSource(d){var f=d&&d.file||{};return !!(f.sourceType==='pdf'||/\.p
 function pdfExportItems(kind,id,items){
   if(!items||!items.length){toast('There is no readable content in that selection.');return}
   PDFX={doc:null,previewUrl:'',finalUrl:'',fontName:'',fontBase64:'',finalBlob:null};
-  S.modal={type:'pdfexp',kind:kind,id:id,filename:cleanName(kind==='arc'?(byId('arcs',id)||{}).name:(byId('documents',id)||{}).title),items:items.map(function(it){return {key:rdKey(it),docId:it.d.id,hid:it.h&&it.h.id||'',label:it.arcPage?(it.arcPage.title||it.arcPage.arcName||'Arc page'):(it.h?it.h.title:(it.d.title||'Whole document')),source:it.d.title||it.d.file&&it.d.file.name||'',selected:true}}),generated:false,applied:false};
+  S.modal={type:'pdfexp',kind:kind,id:id,filename:cleanName(kind==='story'?'Chapters':kind==='arc'?(byId('arcs',id)||{}).name:(byId('documents',id)||{}).title),items:items.map(function(it){return {key:rdKey(it),docId:it.d.id,hid:it.h&&it.h.id||'',label:it.arcPage?(it.arcPage.title||it.arcPage.arcName||'Arc page'):(it.h?it.h.title:(it.d.title||'Whole document')),source:it.d.title||it.d.file&&it.d.file.name||'',selected:true}}),generated:false,applied:false};
   renderModal();
 }
 function pdfExportOpen(kind,id){
@@ -4710,7 +4710,7 @@ clear:function(el){
 'gh-off':function(){var p=proj();if(!p)return;askConfirm('Disconnect GitHub','This removes the key from this browser and unlinks the repository from this story. Nothing is deleted on GitHub.','Disconnect',function(){ghSetTok(p.id,'');delete p.gh;save('projects',p);closeModal();render();toast('GitHub disconnected.')})},
 'ix-md':function(){if(!ixSelected().length)return;if(!ghLinked()){ghOpenSetup(function(){S.modal={type:'mdexp',lay:'chap',date:true};renderModal()});return}S.modal={type:'mdexp',lay:'chap',date:true};renderModal()},
 'ix-pdf':function(){var selected=ixSelected();if(!selected.length)return;pdfExportItems('story','',selected.map(function(x){return {d:x.d,h:x.h}}))},
-'x-md':function(){var m=S.modal,items=xSort(xItems().filter(function(it){return xPass(it,m.sel)})),on={};items.forEach(function(it){if(it.h)on[rdKey(it)]=1});ixSt().on=on;ixSt().sort='read';if(!Object.keys(on).length){toast('Select at least one chapter to export as Markdown.');return}if(!ghLinked()){ghOpenSetup(function(){S.modal={type:'mdexp',lay:'chap',date:true};renderModal()});return}S.modal={type:'mdexp',lay:'chap',date:true};renderModal()},
+'x-md':function(){var m=S.modal,items=xSort(xItems().filter(function(it){return xPass(it,m.sel)})),on={};items.forEach(function(it){if(it.h)on[rdKey(it)]=1});ixSt().on=on;ixSt().sort='read';ixSt().from='';ixSt().to='';ixSt().arc='';ixSt().route='';ixSt().tag='';ixSt().unassigned=false;if(!Object.keys(on).length){toast('Select at least one chapter to export as Markdown.');return}if(!ghLinked()){ghOpenSetup(function(){S.modal={type:'mdexp',lay:'chap',date:true};renderModal()});return}S.modal={type:'mdexp',lay:'chap',date:true};renderModal()},
 'md-go':function(){mdRun()},
 'gh-refresh':async function(el){
   var d=byId('documents',el.dataset.id);if(!d||!d.file||!d.file.gh)return;
