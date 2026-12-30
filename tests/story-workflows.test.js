@@ -801,7 +801,7 @@ test('arc exports share a selectable chapter/page set across Word, PDF and Markd
   assert.match(source, /data-act="arc-exp-pdf"/);
   assert.match(source, /data-act="arc-export-go"/);
   assert.match(source, /var all=arcSelectedItems\(modal\)/);
-  assert.match(source, /function arcMarkdownDownload\(m\)/);
+  assert.match(source, /async function arcExportMarkdownRun\(id,chosenName,order\)/);
   assert.match(source, /pdfExportItems\('arc',m\.arcId,arcSelectedItems\(m\)\)/);
 });
 test('chapter export exposes Word, PDF and Markdown from both the chapter list and filtered export', () => {
