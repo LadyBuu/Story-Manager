@@ -3396,22 +3396,6 @@ async function pdfDownload(){
   name=String(name||'Story').replace(/[\\/:*?"<>|]+/g,' ').trim()||'Story';
   try{await downloadBlob(name+'.pdf',PDFX.finalBlob);toast('PDF downloaded. It was not uploaded to OneDrive or GitHub.')}catch(e){toast('The PDF download was cancelled or failed.')}
 }
-async function arcMarkdownDownload(m){
-  var a=byId('arcs',m.arcId),all=arcSelectedItems(m);if(!a||!all.length){toast('Select at least one item to export.');return}
-  var docs=[],seen={},cache={},lines=['# '+(a.name||'Arc'),''];
-  all.forEach(function(x){if(!x.arcPage&&!x.pdfSource&&!seen[x.d.id]){seen[x.d.id]=1;docs.push(x.d)}});
-  try{
-    S.modal={type:'busy',msg:'Preparing Markdown.'};renderModal();
-    for(var i=0;i<docs.length;i++){S.modal={type:'busy',msg:'Reading '+(i+1)+' of '+docs.length+'.'};renderModal();var p=await rdParas(docs[i],true);if(!p)throw new Error('Could not read '+docs[i].title+'.');cache[docs[i].id]=p}
-    for(var j=0;j<all.length;j++){
-      var x=all[j];if(j)lines.push('','---','');
-      if(x.arcPage){var pg=x.arcPage;if(pg.title)lines.push('## '+pg.title,'');var body=pg.text||pg.passage||pg.body||pg.content||'';String(body).split(/\n+/).forEach(function(t){if(t.trim())lines.push(t,'')});if(pg.kind==='image')lines.push('> Illustration: '+(pg.image&&pg.image.name||'image not selected'),'')}
-      else if(x.pdfSource){var od=x.d.file&&x.d.file.od,blob=null;if(od&&od.id){var response=await gfetch(odPath(od)+'/content');if(!response.ok)throw new Error('Could not fetch '+x.d.title+'.');blob=await response.blob()}else{var stored=await sourceGet(x.d.id);blob=stored&&stored.blob}if(!blob)throw new Error('Original PDF unavailable: '+x.d.title);var pdf=await window.pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise;lines.push('## '+x.d.title,'');for(var pn=1;pn<=pdf.numPages;pn++){var page=await pdf.getPage(pn),tc=await page.getTextContent(),txt=(tc.items||[]).map(function(it){return String(it.str||'').trim()}).filter(Boolean).join(' ').replace(/\s+/g,' ').trim();lines.push('### Page '+pn,'',txt||'*(No selectable text found on this page.)*','');page.cleanup()}}
-      else{var seg=x.h?rdSlice(x.d,x.h,cache[x.d.id]):cache[x.d.id];if(!seg)throw new Error('Could not locate '+(x.h&&x.h.title||x.d.title)+'.');seg.forEach(function(p){var lv=Math.max(0,Math.min(6,p.lv||0));lines.push(lv?'#'.repeat(lv+1)+' '+p.text:p.text,'')});if(m.notes){var ns=(x.d.notes||[]).filter(function(n){return !x.h||!n.h||n.h===x.h.title});if(ns.length){lines.push('## Notes','');ns.forEach(function(n){lines.push('- **'+mdEscape(n.kind||'Revision')+'**: '+mdEscape(n.text||''),'')})}}}
-    }
-    var name=cleanName(m.name||a.name||'Arc').replace(/\.md$/i,'')+'.md';await downloadBlob(name,new Blob([lines.join('\n').replace(/\n{3,}/g,'\n\n').trim()+'\n'],{type:'text/markdown;charset=utf-8'}));closeModal();toast('Markdown downloaded.');
-  }catch(e){closeModal();toast('Markdown export failed: '+String(e&&e.message||e))}
-}
 function nameHistoryDisplay(p){p=p||{};if(p.displayParts){var dp=p.displayParts,out=[];if(dp.first!==false&&p.first)out.push(p.first);if(dp.middle&&p.middle)out.push(p.middle);if(dp.last!==false&&p.last)out.push(p.last);if(dp.nickname&&p.nickname)out.push(p.nickname);if(dp.alias&&p.alias)out.push('('+p.alias+')');return out.join(' ')}return [p.first,p.middle,p.last].filter(Boolean).join(' ')||p.nickname||p.alias||p.display||'';}
 function nameHistoryChecks(entry,side){var dp=entry[side].displayParts||{first:true,middle:false,last:true,nickname:false,alias:false};return '<div class="cks name-history-parts">'+[['first','First'],['middle','Middle'],['last','Surname'],['nickname','Nickname'],['alias','Alias']].map(function(x){return '<label class="chk"><input type="checkbox" data-nh="'+esc(entry.id)+'|'+side+'|displayParts.'+x[0]+'"'+(dp[x[0]]?' checked':'')+'><span>'+x[1]+'</span></label>'}).join('')+'</div>';}
 function nameHistoryField(entry,side,key,label){
