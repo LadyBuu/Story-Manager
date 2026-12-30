@@ -6633,7 +6633,8 @@ function odPayload(){
 }
 function odNormaliseNotes(owner){
   if(!owner||typeof owner!=='object')return;
-  if(owner.notes!=null&&!Array.isArray(owner.notes)){
+  if(owner.notes==null)owner.notes=[];
+  if(!Array.isArray(owner.notes)){
     var raw=owner.notes,values=[];
     if(typeof raw==='string'){
       if(raw.trim())values=[{text:raw.trim(),kind:'Revision',state:'open'}];
