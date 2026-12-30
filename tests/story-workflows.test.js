@@ -36,6 +36,21 @@ function sandbox(names, stubs) {
   return context;
 }
 
+test('OneDrive load normalises malformed note fields without blocking the library', () => {
+  const state={projects:[],documents:[],characters:[],locations:[],events:[],arcs:[],routes:[],familyEdges:[]};
+  const cols=['projects','documents','characters','locations','events','arcs','routes','familyEdges'];
+  const ctx=sandbox(['odNormaliseNotes','odApply'],{COLLS:cols,S:state});
+  ctx.odApply({data:{
+    documents:[{id:'d1',notes:{first:{text:'Keep this note'},second:'Legacy note'},headings:[{id:'h1',notes:'Chapter note'}]}],
+    arcs:[{id:'a1',notes:'Arc note'}],
+    projects:[{id:'p1',notes:null}]
+  }});
+  assert.deepEqual(Array.from(state.documents[0].notes,x=>x.text),['Keep this note','Legacy note']);
+  assert.deepEqual(Array.from(state.documents[0].headings[0].notes,x=>x.text),['Chapter note']);
+  assert.deepEqual(Array.from(state.arcs[0].notes,x=>x.text),['Arc note']);
+  assert.deepEqual(Array.from(state.projects[0].notes),[]);
+  assert.doesNotThrow(()=>state.documents[0].notes.forEach(()=>{}));
+});
 let passed = 0;
 function test(name, fn) {
   try { fn(); passed++; console.log('✓ ' + name); }
