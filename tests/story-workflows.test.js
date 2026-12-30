@@ -51,6 +51,16 @@ test('OneDrive load normalises malformed note fields without blocking the librar
   assert.deepEqual(Array.from(state.projects[0].notes),[]);
   assert.doesNotThrow(()=>state.documents[0].notes.forEach(()=>{}));
 });
+
+test('parent arcs aggregate chapters from child and nested sub-arcs', () => {
+  const arcs=[{id:'main'},{id:'sub',parentId:'main'},{id:'nested',parentId:'sub'}];
+  const ctx=sandbox(['arcDescendantIds','arcIncludes','arcTree'],{P:coll=>coll==='arcs'?arcs:[]});
+  assert.deepEqual(Array.from(ctx.arcDescendantIds('main')),['main','sub','nested']);
+  assert.equal(ctx.arcIncludes('main','nested'),true);
+  assert.equal(ctx.arcIncludes('sub','main'),false);
+  const tree=Array.from(ctx.arcTree(arcs),x=>({id:x.a.id,depth:x.depth}));
+  assert.deepEqual(tree,[{id:'main',depth:0},{id:'sub',depth:1},{id:'nested',depth:2}]);
+});
 let passed = 0;
 function test(name, fn) {
   try { fn(); passed++; console.log('✓ ' + name); }
