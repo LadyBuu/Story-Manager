@@ -7,7 +7,7 @@ A browser-based organiser for long fiction. It manages your story structure whil
 - Organises Word documents and their chapters, with project-specific reading order and story-date order.
 - Tracks arcs, nested sub-arcs, routes, variants, characters, locations, events, tags, notes and timelines.
 - Builds arc reading sequences with title/front-matter pages, passages and illustrated pages.
-- Exports chapter selections and whole arcs to Word, PDF and Markdown. Arc exports use one shared chapter/page selection across all three formats; Markdown downloads locally, while the separate GitHub Markdown workflow remains available for versioned text diffs.
+- Exports chapter selections and whole arcs to Word, PDF and Markdown. Arc exports use one shared chapter/page selection across all three formats; Markdown is written to the connected GitHub repository under `arcs/`, preserving the existing versioned export workflow.
 - Reads and updates .docx headings and chapter metadata. It writes into existing Word files only when you explicitly use a write tool; it creates a backup first.
 - Supports real or custom calendars, character relationships, birthdays, world/sky details and a separate school-planner view.
 - Offers local browser storage or OneDrive-backed project data, with backups, restore and undo.
