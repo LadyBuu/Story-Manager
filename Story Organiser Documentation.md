@@ -146,7 +146,7 @@ Every chapter on its own row, with the same fields as Documents.
 
 An arc can contain pages as well as chapters. Add an arc title/front-matter page, insert passage text into a page, or add an illustrated page. Pages belong to the arc and appear in its reading sequence, either before its first chapter or after its final chapter. Illustrations can be selected from the configured OneDrive images folder; the app stores the image reference rather than manuscript prose.
 
-From an arc, choose **Export arc…** to select the exact chapters and arc pages to include. The same selection is available in Word, PDF and Markdown. You can select all or none, change between document order and story-date order, and optionally include notes in the Word or Markdown output. Word creates a new document; PDF offers a preview, Unicode font embedding and physical-page selection; Markdown downloads as a `.md` file. The source chapters and files are not changed unless you explicitly choose to mark the selected chapters as extracted in the Word export.
+From an arc, choose **Export arc…** to select the exact chapters and arc pages to include. The same selection is available in Word, PDF and Markdown. You can select all or none, change between document order and story-date order, and optionally include notes in the Word or Markdown output. Word creates a new document; PDF offers a preview, Unicode font embedding and physical-page selection; Markdown writes the selected content to the connected GitHub repository under `arcs/`, updating the matching arc file for versioned diffs. The source chapters and files are not changed unless you explicitly choose to mark the selected chapters as extracted in the Word export.
 
 ### Other ways to work with chapters
 
