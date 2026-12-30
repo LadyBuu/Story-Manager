@@ -6630,9 +6630,30 @@ function odPayload(){
   var d={};COLLS.forEach(function(c){d[c]=S[c]});
   return {app:'story-organiser',v:1,saved:new Date().toISOString(),data:d};
 }
+function odNormaliseNotes(owner){
+  if(!owner||typeof owner!=='object')return;
+  if(owner.notes!=null&&!Array.isArray(owner.notes)){
+    var raw=owner.notes,values=[];
+    if(typeof raw==='string'){
+      if(raw.trim())values=[{text:raw.trim(),kind:'Revision',state:'open'}];
+    }else if(raw&&typeof raw==='object'){
+      Object.keys(raw).forEach(function(k){
+        var value=raw[k];
+        if(value&&typeof value==='object')values.push(value);
+        else if(value!=null&&String(value).trim())values.push({text:String(value),kind:'Revision',state:'open'});
+      });
+    }
+    owner.notes=values;
+  }
+  if(Array.isArray(owner.headings))owner.headings.forEach(odNormaliseNotes);
+}
 function odApply(o){
   var d=(o&&o.data)||{};
-  COLLS.forEach(function(c){S[c]=d[c]||[]});
+  COLLS.forEach(function(c){
+    var rows=Array.isArray(d[c])?d[c]:[];
+    rows.forEach(odNormaliseNotes);
+    S[c]=rows;
+  });
 }
 async function odLoad(hold){
   var m=await gfetch(DATA_PATH);
