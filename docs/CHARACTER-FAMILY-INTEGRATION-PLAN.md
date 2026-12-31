@@ -1,6 +1,6 @@
 # Character and Family Relationship Integration Plan
 
-**Status:** Story's canonical character/family model, Currents master-export importer, and Hollow character/family importer/exporter are merged into their respective `main` branches. Story imports are non-destructive; Hollow now recognises Story's `hollow-blades` transfer separately from full backup restore and merges selected characters and family links. Automated regression suites pass on the merged PR heads. Live browser and real-data round-trip verification remain outstanding; Currents V05 remains read-only.  
+**Status:** Story's canonical character/family model, Currents master-export importer, and Hollow character/family importer/exporter are merged into their respective `main` branches. Story imports are non-destructive; Hollow recognises Story's `hollow-blades` transfer separately from full backup restore. Currents V05 now has a dedicated merge-only Story importer and a separate character/family export. Both applications persist source identifiers for matching across transfers. Automated regression suites pass on the merged PR heads. Live browser and real-data round-trip verification remain outstanding.  
 **Scope:** Story Manager and Hollow Manager 2  
 **Reference format:** Currents V05  
 **Currents V05:** Read-only reference. No changes are planned in that repository.
@@ -19,7 +19,7 @@ The family relationship model should be based on the richer edge-based structure
 |---|---|
 | Story Manager | Add the canonical character/family relationship model, Hollow and Currents adapters, safe import/merge/export workflows, and compatibility with existing Story data. |
 | Hollow Manager 2 | Replace the clunky family-link representation with a first-class parent-child edge collection; migrate existing parentIds; update character editing, family display/queries, deletion behaviour, and character JSON import/export. |
-| Currents V05 | No code changes. Use its existing character and parentChildEdges formats as the reference and preserve compatibility with them. |
+| Currents V05 | Dedicated merge-only Story import and character/family export. The full-world master importer remains replacement-based and must not be used for partial Story payloads. |
 
 Hollow's unrelated systems (academy, missions, teams, tournaments, departments, and so on) must remain intact. Story exports must never be treated as a replacement for Hollow's complete dataset.
 
@@ -158,9 +158,9 @@ The collection should be the source of truth for family links. Character records
 
 ## 6. Currents compatibility constraint
 
-Currents V05 currently imports a full masterData envelope by replacing its current dataset. A partial Story character/family payload cannot safely be fed into that importer: missing domains could be lost.
+Currents V05's full-world master importer remains replacement-based, so partial Story payloads must never be routed through it. Currents now provides a separate merge-only Story importer in Character Manager and a separate character/family export. The dedicated importer updates only explicitly supplied supported fields, merges family edges additively, and preserves unrelated simulation data.
 
-Because Currents is out of scope for code changes, Story's existing `hollow-blades` character/family export is accepted by Currents' dedicated additive **Story** importer. That importer matches existing Currents characters by unique exact name and does not persist Story external IDs or update matched records. Consequently, a rename in Story may not match the existing Currents record on the next transfer. Do not feed this partial export into Currents' full-world importer. This limitation must be visible in the UI/documentation; do not describe the exchange as fully bidirectional when it is not.
+Story's `hollow-blades` character/family export is accepted by Currents' dedicated additive **Story** importer. Currents matches incoming records by `externalIds.currents` first, then its stored `externalIds.storyOrganiser` reference, then cautious unique case-insensitive name matching for legacy transfers. It stores the Story ID in the canonical character's `externalIds.storyOrganiser` object and merges only supported, explicitly supplied, non-empty fields. Currents' separate Story export produces a master-shaped character/family/social payload recognised by Story's Currents adapter, which stores Currents character IDs as `externalIds.currents`. Both directions therefore have durable character source references; name matching is a legacy fallback, not the primary identity mechanism. Story's current `hollow-blades` export carries characters and family edges but not Story-native social relationships, so social relationship interchange is currently Currents-to-Story rather than fully symmetric. Do not feed partial Story payloads into Currents' full-world importer. Real-data browser round-trip verification is still outstanding, so do not claim lossless interchange yet.
 
 Hollow is included in the implementation scope specifically so its importer can be made merge-aware without replacing academy, mission, team, or other data.
 
@@ -216,4 +216,4 @@ Place the edge schema, migration, queries, UI integration, and import/export cha
 - Missing fields and missing edges in partial exports do not erase existing data.
 - Legacy Story rels and Hollow parentIds remain readable during migration.
 - Family trees in both applications remain correct after migration, edits, imports, and character deletion.
-- Currents is not modified, and its full-dataset replacement import limitation is clearly documented.
+- Currents' full-dataset replacement import remains separate from its additive Story importer. Source IDs persist in both directions, and the replacement-import limitation is clearly documented.

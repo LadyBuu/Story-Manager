@@ -820,7 +820,8 @@ test('custom GitHub Markdown filenames replace generated chapter and document ti
 test('arc reading order numbers and drag reordering are scoped to sibling arcs', () => {
   assert.ok(source.includes("if(c==='arcs'){var siblings={}"));
   assert.ok(source.includes("if(coll==='arcs'&&moving)items=items.filter"));
-  assert.ok(source.includes("if(s[0]==='arcs'&&moving){rest=rest.filter"));
+  assert.ok(source.includes("if(s[0]==='arcs'&&moving){var allRows=rs;ni=0;"));
+  assert.ok(source.includes("rest=rest.filter(function(x){return (x.parentId||'')===(moving.parentId||'')});"));
 });
 
 console.log('\n' + passed + ' story workflow regression tests passed.');
