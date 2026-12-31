@@ -186,6 +186,7 @@ function visOk(o){var v=o.variant||'canon',s=S.vis;if(s==='trash')return v==='tr
 function inOrder(d){if(d.inOrder===true)return true;if(d.inOrder===false)return false;return AUX_KINDS.indexOf(kindOf(d))<0}
 var posMap=function(c,k){
   var m={},l=sortBy(eff(c),k).filter(function(x){return c!=='documents'||inOrder(x)});
+  if(c==='arcs'){var siblings={};l.forEach(function(x){var parent=x.parentId||'',n=(siblings[parent]||0)+1;siblings[parent]=n;m[x.id]=n});return m}
   if(c!=='documents'){l.forEach(function(x,i){m[x.id]=i+1});return m}
   var ch={};l.forEach(function(x){var r=routeOf(x);if(!ch[r]){ch[r]={};chainOf(r).forEach(function(i){ch[r][i]=1})}});
   var cnt={};l.forEach(function(x){var r=routeOf(x),n=0;Object.keys(cnt).forEach(function(q){if(ch[r][q])n+=cnt[q]});m[x.id]=n+1;cnt[r]=(cnt[r]||0)+1});
@@ -867,7 +868,7 @@ async function mdSave(sel,lay,wd,filename,notesOn){
     if(lay==='chap'){
       sel.forEach(function(x,j){
         var c=chapMd(x);if(!c){skipped++;return}
-        var pos=rdPosOf(x.d,x.h),nm=String(pos||(j+1)).padStart(3,'0')+'-'+(prefix?prefix+'-':'')+mdSlug(x.h?x.h.title:x.d.title,j+1),n=nm,k=2;
+        var pos=rdPosOf(x.d,x.h),nm=prefix?prefix+(sel.length>1?'-'+String(j+1).padStart(3,'0'):''):String(pos||(j+1)).padStart(3,'0')+'-'+mdSlug(x.h?x.h.title:x.d.title,j+1),n=nm,k=2;
         while(used[n])n=nm+'-'+(k++);used[n]=1;
         files.push({path:folder+'/'+n+'.md',content:c});
       });
@@ -875,7 +876,7 @@ async function mdSave(sel,lay,wd,filename,notesOn){
       docs.forEach(function(d,j){
         var parts=[];sel.filter(function(x){return x.d.id===d.id}).forEach(function(x){var c=chapMd(x);if(c)parts.push(c);else skipped++});
         if(!parts.length)return;
-        var nm=(prefix?prefix+'-':'')+mdSlug(d.title,j+1),n=nm,k=2;while(used[n])n=nm+'-'+(k++);used[n]=1;
+        var nm=prefix?(docs.length>1?prefix+'-'+String(j+1).padStart(3,'0'):prefix):mdSlug(d.title,j+1),n=nm,k=2;while(used[n])n=nm+'-'+(k++);used[n]=1;
         files.push({path:folder+'/'+n+'.md',content:parts.join('\n')});
       });
     }
@@ -4265,7 +4266,9 @@ function reorder(coll,k,id,newIndex){
   if(coll==='documents'&&k==='order')rdSyncDocMove(id);
 }
 function reorder0(coll,k,id,newIndex){
-  var items=sortBy(eff(coll),k), idx=items.findIndex(function(x){return x.id===id});
+  var moving=byId(coll,id),items=sortBy(eff(coll),k);
+  if(coll==='arcs'&&moving)items=items.filter(function(x){return (x.parentId||'')===(moving.parentId||'')});
+  var idx=items.findIndex(function(x){return x.id===id});
   if(idx<0)return;
   var me=items.splice(idx,1)[0];
   newIndex=Math.max(0,Math.min(items.length,newIndex));
@@ -5801,8 +5804,8 @@ document.addEventListener('pointerdown',function(e){
     if(ev.type==='pointerup'&&target!=null){
       if(s[0]==='chapters')rdMoveTo(id,target);
       else{
-        var rs=others(), ni;
-        var rest=sortBy(eff(s[0]),s[1]).filter(function(x){return x.id!==id});
+        var rs=others(), ni, moving=byId(s[0],id), rest=sortBy(eff(s[0]),s[1]).filter(function(x){return x.id!==id});
+        if(s[0]==='arcs'&&moving){rest=rest.filter(function(x){return (x.parentId||'')===(moving.parentId||'')});rs=rs.filter(function(r){var x=byId('arcs',r.dataset.id);return x&&(x.parentId||'')===(moving.parentId||'')});}
         if(target<rs.length){ni=rest.findIndex(function(x){return x.id===rs[target].dataset.id})}
         else if(rs.length){ni=rest.findIndex(function(x){return x.id===rs[rs.length-1].dataset.id});if(ni>=0)ni++}
         else ni=-1;
