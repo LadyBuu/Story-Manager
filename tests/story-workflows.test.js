@@ -813,4 +813,14 @@ test('chapter export exposes Word, PDF and Markdown from both the chapter list a
   assert.match(source, /data-act="x-pdf"/);
 });
 
+test('custom GitHub Markdown filenames replace generated chapter and document titles', () => {
+  assert.ok(source.includes("nm=prefix?prefix+(sel.length>1?'-'+String(j+1).padStart(3,'0'):''):String(pos||(j+1)).padStart(3,'0')+'-'+mdSlug(x.h?x.h.title:x.d.title,j+1)"));
+  assert.ok(source.includes("var nm=prefix?(docs.length>1?prefix+'-'+String(j+1).padStart(3,'0'):prefix):mdSlug(d.title,j+1)"));
+});
+test('arc reading order numbers and drag reordering are scoped to sibling arcs', () => {
+  assert.ok(source.includes("if(c==='arcs'){var siblings={}"));
+  assert.ok(source.includes("if(coll==='arcs'&&moving)items=items.filter"));
+  assert.ok(source.includes("if(s[0]==='arcs'&&moving){rest=rest.filter"));
+});
+
 console.log('\n' + passed + ' story workflow regression tests passed.');
